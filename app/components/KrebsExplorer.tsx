@@ -1,0 +1,1366 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  CYCLE_NODES,
+  CYCLE_STEPS,
+  FUEL_ROUTES,
+  stepStatus,
+  summarizeCycle,
+  type FuelRoute,
+  type StepStatus,
+} from "../../lib/cycle";
+import {
+  CATEGORY_ORDER,
+  EMPTY_MEASUREMENT,
+  EVIDENCE_LINKS,
+  METABOLITES,
+  enteredMeasurementCount,
+  measurementStatus,
+  type DatasetPayload,
+  type Measurement,
+  type MeasurementStatus,
+  type MetaboliteCategory,
+} from "../../lib/metabolism";
+
+const EMPTY_DATASET: DatasetPayload = {
+  name: "",
+  sampleDate: "",
+  labName: "",
+  notes: "",
+  measurements: {},
+};
+
+const DEMO_DATASET: DatasetPayload = {
+  name: "Illustrative pattern",
+  sampleDate: "2026-07-29",
+  labName: "Demonstration only",
+  notes:
+    "Fictional values used to demonstrate the color and transition logic. They are not reference data.",
+  measurements: {
+    citrate: { value: "460", unit: "mmol/mol Cr", low: "100", high: "350" },
+    aconitate: { value: "19", unit: "mmol/mol Cr", low: "10", high: "30" },
+    isocitrate: { value: "26", unit: "mmol/mol Cr", low: "10", high: "35" },
+    "alpha-ketoglutarate": {
+      value: "180",
+      unit: "mmol/mol Cr",
+      low: "20",
+      high: "100",
+    },
+    succinate: { value: "22", unit: "mmol/mol Cr", low: "5", high: "40" },
+    fumarate: { value: "8", unit: "mmol/mol Cr", low: "2", high: "15" },
+    malate: { value: "7", unit: "mmol/mol Cr", low: "2", high: "15" },
+    lactate: { value: "65", unit: "mmol/mol Cr", low: "5", high: "45" },
+    pyruvate: { value: "12", unit: "mmol/mol Cr", low: "5", high: "20" },
+    methylmalonate: {
+      value: "4.5",
+      unit: "mmol/mol Cr",
+      low: "0",
+      high: "3.5",
+    },
+    "vitamin-d-25oh": { value: "34", unit: "ng/mL", low: "30", high: "100" },
+  },
+};
+
+const STATUS_COPY: Record<
+  MeasurementStatus | StepStatus,
+  { label: string; description: string }
+> = {
+  high: {
+    label: "Above range",
+    description: "Value is above the laboratory range entered.",
+  },
+  normal: {
+    label: "Within range",
+    description: "Value is within the laboratory range entered.",
+  },
+  low: {
+    label: "Below range",
+    description: "Value is below the laboratory range entered.",
+  },
+  unscored: {
+    label: "Range needed",
+    description: "A value is present, but no laboratory range was entered.",
+  },
+  unmeasured: {
+    label: "Not measured",
+    description: "No value has been entered.",
+  },
+  bottleneck: {
+    label: "Pattern flag",
+    description:
+      "The measured upstream metabolite is high while the measured downstream metabolite is not high.",
+  },
+  balanced: {
+    label: "Measured pair in range",
+    description: "Both measured metabolites are within their entered ranges.",
+  },
+  watch: {
+    label: "Mixed pattern",
+    description: "The measured pair does not fit the simple pattern rule.",
+  },
+  insufficient: {
+    label: "More data needed",
+    description: "One or both metabolites are missing a value or range.",
+  },
+};
+
+function datasetCopy(dataset: DatasetPayload): DatasetPayload {
+  return {
+    ...dataset,
+    measurements: Object.fromEntries(
+      Object.entries(dataset.measurements).map(([key, value]) => [
+        key,
+        { ...value },
+      ]),
+    ),
+  };
+}
+
+function formattedDate(value?: string) {
+  if (!value) return "No sample date";
+  const parsed = new Date(`${value}T00:00:00`);
+  return Number.isNaN(parsed.getTime())
+    ? value
+    : new Intl.DateTimeFormat("en", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }).format(parsed);
+}
+
+function statusOfNode(
+  measurementId: string | undefined,
+  measurements: Record<string, Measurement>,
+) {
+  return measurementId
+    ? measurementStatus(measurements[measurementId])
+    : "unmeasured";
+}
+
+function routeObservation(
+  route: FuelRoute,
+  measurements: Record<string, Measurement>,
+) {
+  const idsByRoute: Record<FuelRoute, string[]> = {
+    carbohydrate: [
+      "lactate",
+      "pyruvate",
+      "3-hydroxybutyrate",
+      "acetoacetate",
+    ],
+    lipid: METABOLITES.filter((item) =>
+      item.category.startsWith("Fatty acids"),
+    ).map((item) => item.id),
+    protein: [
+      "methylmalonate",
+      "3-hydroxyisovalerate",
+      "4-hydroxyphenylpyruvate",
+      "3-hydroxy-3-methylglutarate",
+    ],
+  };
+  const ids = idsByRoute[route];
+  const measured = ids.filter(
+    (id) => measurementStatus(measurements[id]) !== "unmeasured",
+  );
+  const high = ids.filter(
+    (id) => measurementStatus(measurements[id]) === "high",
+  );
+
+  if (!measured.length) {
+    return {
+      tone: "insufficient" as const,
+      text: "No route-specific measurements entered yet.",
+    };
+  }
+  if (high.length) {
+    return {
+      tone: "watch" as const,
+      text: `${high.length} route-specific result${high.length === 1 ? "" : "s"} above the entered range. Treat this as context, not a single-enzyme diagnosis.`,
+    };
+  }
+  return {
+    tone: "balanced" as const,
+    text: `${measured.length} route-specific result${measured.length === 1 ? "" : "s"} reviewed; none are above the entered ranges.`,
+  };
+}
+
+function exportDataset(dataset: DatasetPayload) {
+  const rows = [
+    ["Metabolite", "Value", "Unit", "Reference low", "Reference high"],
+    ...METABOLITES.map((definition) => {
+      const measurement = dataset.measurements[definition.id];
+      return [
+        definition.name,
+        measurement?.value ?? "",
+        measurement?.unit ?? "",
+        measurement?.low ?? "",
+        measurement?.high ?? "",
+      ];
+    }),
+  ];
+  const csv = rows
+    .map((row) =>
+      row
+        .map((cell) => `"${String(cell).replaceAll('"', '""')}"`)
+        .join(","),
+    )
+    .join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `${dataset.name || "mitotrace-dataset"}.csv`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+function StatusLegend() {
+  return (
+    <div className="status-legend" aria-label="Color key">
+      <span>
+        <i className="legend-dot status-high" /> red · accumulation pattern
+      </span>
+      <span>
+        <i className="legend-dot status-normal" /> green · within range
+      </span>
+      <span>
+        <i className="legend-dot status-unscored" /> blue · needs context
+      </span>
+      <span>
+        <i className="legend-dot status-watch" /> amber · mixed
+      </span>
+    </div>
+  );
+}
+
+function FuelSelector({
+  activeRoute,
+  onRouteChange,
+  measurements,
+}: {
+  activeRoute: FuelRoute;
+  onRouteChange: (route: FuelRoute) => void;
+  measurements: Record<string, Measurement>;
+}) {
+  const route = FUEL_ROUTES[activeRoute];
+  const observation = routeObservation(activeRoute, measurements);
+
+  return (
+    <section className="fuel-section" aria-labelledby="fuel-heading">
+      <div className="section-heading-row">
+        <div>
+          <span className="section-kicker">Stage 1 · choose an energy route</span>
+          <h2 id="fuel-heading">Three entrances. One mitochondrial core.</h2>
+        </div>
+        <div className="fuel-tabs" role="tablist" aria-label="Energy source">
+          {(["carbohydrate", "lipid", "protein"] as FuelRoute[]).map(
+            (routeId) => (
+              <button
+                key={routeId}
+                className={activeRoute === routeId ? "active" : ""}
+                onClick={() => onRouteChange(routeId)}
+                role="tab"
+                aria-selected={activeRoute === routeId}
+              >
+                {routeId === "carbohydrate"
+                  ? "Carbohydrates"
+                  : routeId === "lipid"
+                    ? "Lipids"
+                    : "Proteins"}
+              </button>
+            ),
+          )}
+        </div>
+      </div>
+
+      <div className={`fuel-route route-${activeRoute}`}>
+        <div className="route-copy">
+          <span className="route-eyebrow">{route.eyebrow}</span>
+          <h3>{route.title}</h3>
+          <p>{route.description}</p>
+          <a href={route.evidence} target="_blank" rel="noreferrer">
+            View pathway evidence <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <div className="route-flow">
+          {route.stages.map((stage, index) => (
+            <div className="route-stage-wrap" key={stage.label}>
+              <article className="route-stage">
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <strong>{stage.label}</strong>
+                <small>{stage.detail}</small>
+                <em>{stage.helpers}</em>
+              </article>
+              {index < route.stages.length - 1 && (
+                <div className="flow-arrow" aria-hidden="true">
+                  <i />
+                  <b>›</b>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        <div className={`route-observation status-${observation.tone}`}>
+          <span>Dataset signal</span>
+          <p>{observation.text}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CycleMap({
+  measurements,
+  activeStepId,
+  onSelectStep,
+}: {
+  measurements: Record<string, Measurement>;
+  activeStepId: string;
+  onSelectStep: (id: string) => void;
+}) {
+  const summary = summarizeCycle(measurements);
+
+  return (
+    <div className="cycle-scroll">
+      <div className="cycle-map" aria-label="Interactive Krebs cycle">
+        <div className="cycle-orbit" aria-hidden="true">
+          <i />
+        </div>
+
+        {CYCLE_STEPS.map((step) => {
+          const status = stepStatus(step, measurements);
+          const lineStyle = {
+            "--line-x": `${step.lineX}px`,
+            "--line-y": `${step.lineY}px`,
+            "--line-width": `${step.lineWidth}px`,
+            "--line-angle": `${step.lineAngle}deg`,
+          } as React.CSSProperties;
+          const chipStyle = {
+            "--chip-x": `${step.chipX}px`,
+            "--chip-y": `${step.chipY}px`,
+          } as React.CSSProperties;
+          return (
+            <div key={step.id}>
+              <span
+                className={`cycle-segment status-${status}`}
+                style={lineStyle}
+                aria-hidden="true"
+              />
+              <button
+                className={`reaction-chip status-${status} ${
+                  activeStepId === step.id ? "selected" : ""
+                }`}
+                style={chipStyle}
+                onClick={() => onSelectStep(step.id)}
+                aria-label={`${step.enzyme}: ${STATUS_COPY[status].label}`}
+              >
+                {step.compact}
+              </button>
+            </div>
+          );
+        })}
+
+        {CYCLE_NODES.map((node) => {
+          const status = statusOfNode(node.measurementId, measurements);
+          const measurement = node.measurementId
+            ? measurements[node.measurementId]
+            : undefined;
+          const outgoing = CYCLE_STEPS.find((step) => step.from === node.id);
+          const style = {
+            "--node-x": `${node.x}px`,
+            "--node-y": `${node.y}px`,
+          } as React.CSSProperties;
+          return (
+            <button
+              key={node.id}
+              className={`cycle-node status-${status}`}
+              style={style}
+              onClick={() => outgoing && onSelectStep(outgoing.id)}
+              aria-label={`${node.label}: ${STATUS_COPY[status].label}`}
+            >
+              <i aria-hidden="true" />
+              <strong>{node.shortLabel}</strong>
+              <small>
+                {measurement?.value
+                  ? `${measurement.value} ${measurement.unit}`.trim()
+                  : node.measurementId
+                    ? "No value"
+                    : "Not in panel"}
+              </small>
+            </button>
+          );
+        })}
+
+        <div className="cycle-center">
+          <span>Krebs cycle</span>
+          <strong>
+            {summary.bottlenecks.length
+              ? `${summary.bottlenecks.length} pattern ${
+                  summary.bottlenecks.length === 1 ? "flag" : "flags"
+                }`
+              : "Core view"}
+          </strong>
+          <small>Click any reaction to inspect it</small>
+          <div className="energy-pulse" aria-hidden="true">
+            ATP
+          </div>
+        </div>
+
+        <div className="acetyl-entry" aria-hidden="true">
+          <span>Acetyl-CoA</span>
+          <i />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StepInspector({
+  stepId,
+  measurements,
+}: {
+  stepId: string;
+  measurements: Record<string, Measurement>;
+}) {
+  const step = CYCLE_STEPS.find((item) => item.id === stepId) ?? CYCLE_STEPS[0];
+  const status = stepStatus(step, measurements);
+  const fromNode = CYCLE_NODES.find((node) => node.id === step.from);
+  const toNode = CYCLE_NODES.find((node) => node.id === step.to);
+  const fromMeasurement = fromNode?.measurementId
+    ? measurements[fromNode.measurementId]
+    : undefined;
+  const toMeasurement = toNode?.measurementId
+    ? measurements[toNode.measurementId]
+    : undefined;
+  const fromStatus = statusOfNode(fromNode?.measurementId, measurements);
+  const toStatus = statusOfNode(toNode?.measurementId, measurements);
+
+  return (
+    <aside className="step-inspector" aria-live="polite">
+      <div className="inspector-status-row">
+        <span className={`status-badge status-${status}`}>
+          {STATUS_COPY[status].label}
+        </span>
+        <span>Step {CYCLE_STEPS.indexOf(step) + 1} of {CYCLE_STEPS.length}</span>
+      </div>
+      <h3>{step.enzyme}</h3>
+      <p className="reaction-equation">{step.reaction}</p>
+
+      <div className="pair-reading">
+        <div>
+          <span>Upstream</span>
+          <strong className={`text-${fromStatus}`}>{fromNode?.label}</strong>
+          <small>
+            {fromMeasurement?.value
+              ? `${fromMeasurement.value} ${fromMeasurement.unit}`.trim()
+              : "Not measured"}
+          </small>
+        </div>
+        <b aria-hidden="true">→</b>
+        <div>
+          <span>Downstream</span>
+          <strong className={`text-${toStatus}`}>{toNode?.label}</strong>
+          <small>
+            {toMeasurement?.value
+              ? `${toMeasurement.value} ${toMeasurement.unit}`.trim()
+              : "Not measured"}
+          </small>
+        </div>
+      </div>
+
+      <p className="logic-note">{STATUS_COPY[status].description}</p>
+
+      <dl className="reaction-details">
+        <div>
+          <dt>Inputs</dt>
+          <dd>{step.inputs.join(" · ")}</dd>
+        </div>
+        <div>
+          <dt>Outputs</dt>
+          <dd>{step.outputs.join(" · ")}</dd>
+        </div>
+        <div>
+          <dt>Cofactors / helpers</dt>
+          <dd>{step.cofactors.join(" · ")}</dd>
+        </div>
+      </dl>
+
+      {step.foodPrompt && (
+        <div className="food-prompt">
+          <span>Food-first prompt</span>
+          <p>{step.foodPrompt}</p>
+        </div>
+      )}
+      {step.caution && <p className="inspector-caution">{step.caution}</p>}
+      <a
+        className="evidence-link"
+        href={step.evidence}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Open scientific source <span aria-hidden="true">↗</span>
+      </a>
+    </aside>
+  );
+}
+
+function MeasurementDrawer({
+  open,
+  dataset,
+  onChange,
+  onClose,
+  onSave,
+  saving,
+}: {
+  open: boolean;
+  dataset: DatasetPayload;
+  onChange: (dataset: DatasetPayload) => void;
+  onClose: () => void;
+  onSave: () => void;
+  saving: boolean;
+}) {
+  const [category, setCategory] =
+    useState<MetaboliteCategory>("Krebs cycle");
+  const [query, setQuery] = useState("");
+  const [enteredOnly, setEnteredOnly] = useState(false);
+
+  const visible = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    return METABOLITES.filter((item) => {
+      const matchesCategory = query ? true : item.category === category;
+      const matchesQuery =
+        !normalized ||
+        [item.name, item.shortName, ...(item.aliases ?? [])]
+          .filter(Boolean)
+          .some((value) => value!.toLowerCase().includes(normalized));
+      const matchesEntered =
+        !enteredOnly ||
+        Boolean(dataset.measurements[item.id]?.value.trim());
+      return matchesCategory && matchesQuery && matchesEntered;
+    });
+  }, [category, dataset.measurements, enteredOnly, query]);
+
+  if (!open) return null;
+
+  function updateMeasurement(
+    id: string,
+    field: keyof Measurement,
+    value: string,
+  ) {
+    const current = dataset.measurements[id] ?? EMPTY_MEASUREMENT;
+    onChange({
+      ...dataset,
+      measurements: {
+        ...dataset.measurements,
+        [id]: { ...current, [field]: value },
+      },
+    });
+  }
+
+  return (
+    <div className="drawer-backdrop" role="presentation">
+      <section
+        className="measurement-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="entry-title"
+      >
+        <header className="drawer-header">
+          <div>
+            <span className="section-kicker">Private dataset</span>
+            <h2 id="entry-title">Enter laboratory results</h2>
+            <p>
+              Use the exact units and reference interval printed by the same
+              laboratory. Ranges are not interchangeable.
+            </p>
+          </div>
+          <button className="icon-button" onClick={onClose} aria-label="Close">
+            ×
+          </button>
+        </header>
+
+        <div className="dataset-meta-form">
+          <label>
+            Dataset name
+            <input
+              value={dataset.name}
+              onChange={(event) =>
+                onChange({ ...dataset, name: event.target.value })
+              }
+              placeholder="e.g. Baseline · July 2026"
+            />
+          </label>
+          <label>
+            Sample date
+            <input
+              type="date"
+              value={dataset.sampleDate}
+              onChange={(event) =>
+                onChange({ ...dataset, sampleDate: event.target.value })
+              }
+            />
+          </label>
+          <label>
+            Laboratory
+            <input
+              value={dataset.labName}
+              onChange={(event) =>
+                onChange({ ...dataset, labName: event.target.value })
+              }
+              placeholder="Laboratory name"
+            />
+          </label>
+        </div>
+
+        <div className="entry-tools">
+          <label className="search-field">
+            <span aria-hidden="true">⌕</span>
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search all metabolites and aliases"
+              aria-label="Search metabolites"
+            />
+          </label>
+          <label className="entered-toggle">
+            <input
+              type="checkbox"
+              checked={enteredOnly}
+              onChange={(event) => setEnteredOnly(event.target.checked)}
+            />
+            Entered only
+          </label>
+        </div>
+
+        <div className="category-strip" aria-label="Metabolite categories">
+          {CATEGORY_ORDER.map((item) => (
+            <button
+              key={item}
+              className={category === item && !query ? "active" : ""}
+              onClick={() => {
+                setCategory(item);
+                setQuery("");
+              }}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+
+        <div className="measurement-table-wrap">
+          <table className="measurement-table">
+            <thead>
+              <tr>
+                <th>Metabolite</th>
+                <th>Result</th>
+                <th>Unit</th>
+                <th>Lab range</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((definition) => {
+                const measurement =
+                  dataset.measurements[definition.id] ?? EMPTY_MEASUREMENT;
+                const status = measurementStatus(measurement);
+                return (
+                  <tr key={definition.id}>
+                    <th scope="row">
+                      <strong>{definition.name}</strong>
+                      {definition.note && <small>{definition.note}</small>}
+                    </th>
+                    <td>
+                      <input
+                        inputMode="decimal"
+                        value={measurement.value}
+                        onChange={(event) =>
+                          updateMeasurement(
+                            definition.id,
+                            "value",
+                            event.target.value,
+                          )
+                        }
+                        aria-label={`${definition.name} result`}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        value={measurement.unit}
+                        onChange={(event) =>
+                          updateMeasurement(
+                            definition.id,
+                            "unit",
+                            event.target.value,
+                          )
+                        }
+                        placeholder={definition.unitHint ?? "unit"}
+                        aria-label={`${definition.name} unit`}
+                      />
+                    </td>
+                    <td>
+                      <div className="range-inputs">
+                        <input
+                          inputMode="decimal"
+                          value={measurement.low}
+                          onChange={(event) =>
+                            updateMeasurement(
+                              definition.id,
+                              "low",
+                              event.target.value,
+                            )
+                          }
+                          placeholder="low"
+                          aria-label={`${definition.name} reference low`}
+                        />
+                        <span>–</span>
+                        <input
+                          inputMode="decimal"
+                          value={measurement.high}
+                          onChange={(event) =>
+                            updateMeasurement(
+                              definition.id,
+                              "high",
+                              event.target.value,
+                            )
+                          }
+                          placeholder="high"
+                          aria-label={`${definition.name} reference high`}
+                        />
+                      </div>
+                    </td>
+                    <td>
+                      <span className={`table-status status-${status}`}>
+                        {STATUS_COPY[status].label}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {!visible.length && (
+            <div className="empty-table">
+              No metabolites match this view.
+            </div>
+          )}
+        </div>
+
+        <label className="notes-field">
+          Context notes
+          <textarea
+            value={dataset.notes}
+            onChange={(event) =>
+              onChange({ ...dataset, notes: event.target.value })
+            }
+            placeholder="Optional: fasting status, sample type, symptoms or clinician notes. Avoid identifiers you do not need."
+          />
+        </label>
+
+        <footer className="drawer-footer">
+          <p>
+            {enteredMeasurementCount(dataset.measurements)} of{" "}
+            {METABOLITES.length} measurements entered
+          </p>
+          <div>
+            <button className="button secondary" onClick={onClose}>
+              Review cycle
+            </button>
+            <button
+              className="button primary"
+              onClick={onSave}
+              disabled={saving}
+            >
+              {saving ? "Saving…" : dataset.id ? "Update dataset" : "Save dataset"}
+            </button>
+          </div>
+        </footer>
+      </section>
+    </div>
+  );
+}
+
+function DatasetDrawer({
+  open,
+  datasets,
+  onClose,
+  onLoad,
+  onDelete,
+}: {
+  open: boolean;
+  datasets: DatasetPayload[];
+  onClose: () => void;
+  onLoad: (dataset: DatasetPayload) => void;
+  onDelete: (dataset: DatasetPayload) => void;
+}) {
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  if (!open) return null;
+
+  return (
+    <div className="drawer-backdrop" role="presentation">
+      <section
+        className="saved-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="saved-title"
+      >
+        <header className="drawer-header">
+          <div>
+            <span className="section-kicker">Dataset library</span>
+            <h2 id="saved-title">Saved measurements</h2>
+            <p>Load an earlier sample to revisit or compare its cycle pattern.</p>
+          </div>
+          <button className="icon-button" onClick={onClose} aria-label="Close">
+            ×
+          </button>
+        </header>
+
+        <div className="saved-list">
+          {datasets.map((dataset) => (
+            <article className="saved-item" key={dataset.id}>
+              <div className="saved-item-main">
+                <span>{formattedDate(dataset.sampleDate)}</span>
+                <h3>{dataset.name}</h3>
+                <p>
+                  {dataset.labName || "Laboratory not noted"} ·{" "}
+                  {enteredMeasurementCount(dataset.measurements)} results
+                </p>
+              </div>
+              <div className="saved-item-actions">
+                <button
+                  className="button secondary"
+                  onClick={() => onLoad(dataset)}
+                >
+                  Load
+                </button>
+                {deleteId === dataset.id ? (
+                  <>
+                    <button
+                      className="button danger"
+                      onClick={() => {
+                        onDelete(dataset);
+                        setDeleteId(null);
+                      }}
+                    >
+                      Confirm delete
+                    </button>
+                    <button
+                      className="text-button"
+                      onClick={() => setDeleteId(null)}
+                    >
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    className="text-button danger-text"
+                    onClick={() => setDeleteId(dataset.id ?? null)}
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+          {!datasets.length && (
+            <div className="saved-empty">
+              <span aria-hidden="true">◎</span>
+              <h3>No saved datasets yet</h3>
+              <p>
+                Enter results, include the laboratory ranges, and save the
+                sample here.
+              </p>
+            </div>
+          )}
+        </div>
+        <footer className="privacy-footer">
+          <span aria-hidden="true">◉</span>
+          <p>
+            Datasets are stored in this private app and separated by signed-in
+            account.
+          </p>
+        </footer>
+      </section>
+    </div>
+  );
+}
+
+function ResearchSection() {
+  const sources = [
+    {
+      tag: "Core pathway",
+      title: "Human citric acid cycle",
+      source: "Reactome",
+      href: EVIDENCE_LINKS.tca,
+    },
+    {
+      tag: "Fuel route",
+      title: "Mitochondrial fatty-acid β-oxidation",
+      source: "Reactome",
+      href: EVIDENCE_LINKS.betaOxidation,
+    },
+    {
+      tag: "Laboratory practice",
+      title: "Organic-acid analysis technical standard",
+      source: "ACMG · PubMed",
+      href: EVIDENCE_LINKS.organicAcids,
+    },
+    {
+      tag: "Nutrition",
+      title: "Thiamin food sources and safety",
+      source: "NIH Office of Dietary Supplements",
+      href: EVIDENCE_LINKS.thiamin,
+    },
+  ];
+
+  return (
+    <section className="research-section" id="evidence">
+      <div className="section-heading-row">
+        <div>
+          <span className="section-kicker">Evidence shelf</span>
+          <h2>Trace every claim to its source.</h2>
+        </div>
+        <p>
+          Pathway chemistry uses curated human reactions. Laboratory pattern
+          interpretation stays deliberately conservative.
+        </p>
+      </div>
+      <div className="source-grid">
+        {sources.map((source) => (
+          <a
+            className="source-card"
+            href={source.href}
+            target="_blank"
+            rel="noreferrer"
+            key={source.title}
+          >
+            <span>{source.tag}</span>
+            <h3>{source.title}</h3>
+            <p>{source.source}</p>
+            <b aria-hidden="true">↗</b>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default function KrebsExplorer() {
+  const [activeRoute, setActiveRoute] =
+    useState<FuelRoute>("carbohydrate");
+  const [activeStepId, setActiveStepId] = useState(
+    "isocitrate-dehydrogenase",
+  );
+  const [dataset, setDataset] = useState<DatasetPayload>(() =>
+    datasetCopy(DEMO_DATASET),
+  );
+  const [datasets, setDatasets] = useState<DatasetPayload[]>([]);
+  const [entryOpen, setEntryOpen] = useState(false);
+  const [savedOpen, setSavedOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [isDemo, setIsDemo] = useState(true);
+  const [notice, setNotice] = useState("");
+
+  const summary = useMemo(
+    () => summarizeCycle(dataset.measurements),
+    [dataset.measurements],
+  );
+  const entered = enteredMeasurementCount(dataset.measurements);
+  const missingRanges = Object.values(dataset.measurements).filter(
+    (measurement) =>
+      measurement.value.trim() &&
+      !measurement.low.trim() &&
+      !measurement.high.trim(),
+  ).length;
+
+  useEffect(() => {
+    void refreshDatasets();
+  }, []);
+
+  async function refreshDatasets() {
+    try {
+      const response = await fetch("/api/datasets");
+      const payload = (await response.json()) as {
+        datasets?: DatasetPayload[];
+      };
+      if (response.ok) setDatasets(payload.datasets ?? []);
+    } catch {
+      // The live cycle remains usable if the private store is temporarily offline.
+    }
+  }
+
+  async function saveDataset() {
+    if (!dataset.name.trim()) {
+      setNotice("Give the dataset a name before saving.");
+      setEntryOpen(true);
+      return;
+    }
+    setSaving(true);
+    setNotice("");
+    try {
+      const response = await fetch(
+        dataset.id ? `/api/datasets/${dataset.id}` : "/api/datasets",
+        {
+          method: dataset.id ? "PUT" : "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(dataset),
+        },
+      );
+      const payload = (await response.json()) as {
+        dataset?: DatasetPayload;
+        error?: string;
+      };
+      if (!response.ok) throw new Error(payload.error || "Save failed.");
+
+      if (payload.dataset) {
+        setDataset(datasetCopy(payload.dataset));
+      }
+      setIsDemo(false);
+      setEntryOpen(false);
+      setNotice(dataset.id ? "Dataset updated." : "Dataset saved privately.");
+      await refreshDatasets();
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "The dataset could not be saved.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteDataset(item: DatasetPayload) {
+    if (!item.id) return;
+    try {
+      const response = await fetch(`/api/datasets/${item.id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error();
+      if (dataset.id === item.id) {
+        setDataset(datasetCopy(EMPTY_DATASET));
+        setIsDemo(false);
+      }
+      setNotice("Dataset deleted.");
+      await refreshDatasets();
+    } catch {
+      setNotice("The dataset could not be deleted.");
+    }
+  }
+
+  function newDataset() {
+    setDataset(datasetCopy(EMPTY_DATASET));
+    setIsDemo(false);
+    setNotice("");
+    setEntryOpen(true);
+  }
+
+  function loadDataset(item: DatasetPayload) {
+    setDataset(datasetCopy(item));
+    setIsDemo(false);
+    setSavedOpen(false);
+    setNotice(`Loaded “${item.name}”.`);
+  }
+
+  function restoreDemo() {
+    setDataset(datasetCopy(DEMO_DATASET));
+    setIsDemo(true);
+    setNotice("Illustrative values restored.");
+  }
+
+  return (
+    <main>
+      <header className="site-header">
+        <a className="brand" href="#top" aria-label="MitoTrace home">
+          <span className="brand-mark" aria-hidden="true">
+            M
+          </span>
+          <span>
+            <strong>MitoTrace</strong>
+            <small>Metabolic pathway explorer</small>
+          </span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="#cycle">Cycle map</a>
+          <a href="#interpretation">Interpretation</a>
+          <a href="#evidence">Evidence</a>
+        </nav>
+        <div className="header-actions">
+          <button
+            className="button secondary compact"
+            onClick={() => setSavedOpen(true)}
+          >
+            Saved <span className="count-pill">{datasets.length}</span>
+          </button>
+          <button className="button primary compact" onClick={newDataset}>
+            <span aria-hidden="true">＋</span> New dataset
+          </button>
+        </div>
+      </header>
+
+      <div id="top" className="hero-shell">
+        <section className="hero">
+          <div className="hero-copy">
+            <span className="hero-eyebrow">
+              From laboratory value to pathway question
+            </span>
+            <h1>
+              See where energy
+              <br />
+              <em>meets resistance.</em>
+            </h1>
+            <p>
+              Map a metabolite panel onto the Krebs cycle, follow every input
+              and cofactor, and inspect transparent pattern flags without
+              mistaking them for a diagnosis.
+            </p>
+            <div className="hero-actions">
+              <button
+                className="button primary large"
+                onClick={() => setEntryOpen(true)}
+              >
+                Enter measurements <span aria-hidden="true">→</span>
+              </button>
+              <button className="text-button" onClick={restoreDemo}>
+                Replay illustrative data
+              </button>
+            </div>
+            <div className="trust-line">
+              <span aria-hidden="true">◉</span>
+              Private saved datasets · no advertising · export anytime
+            </div>
+          </div>
+
+          <div className="hero-preview">
+            <div className="preview-topline">
+              <div>
+                <span>{isDemo ? "Illustrative data" : "Current dataset"}</span>
+                <strong>{dataset.name || "Untitled dataset"}</strong>
+              </div>
+              <span className={isDemo ? "demo-badge" : "private-badge"}>
+                {isDemo ? "DEMO" : "PRIVATE"}
+              </span>
+            </div>
+            <div className="mini-cycle" aria-hidden="true">
+              <div className="mini-orbit" />
+              {[
+                ["Citrate", "high"],
+                ["Isocitrate", "normal"],
+                ["α-KG", "high"],
+                ["Succinate", "normal"],
+                ["Fumarate", "normal"],
+                ["Malate", "normal"],
+              ].map(([label, status], index) => (
+                <span
+                  key={label}
+                  className={`mini-node mini-${index} status-${status}`}
+                >
+                  {label}
+                </span>
+              ))}
+              <strong>
+                {summary.bottlenecks.length}
+                <small>pattern flags</small>
+              </strong>
+            </div>
+            <div className="preview-footer">
+              <span>Animated pathway preview</span>
+              <i />
+              <span>{entered} results entered</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {notice && (
+        <div className="notice" role="status">
+          {notice}
+          <button onClick={() => setNotice("")} aria-label="Dismiss">
+            ×
+          </button>
+        </div>
+      )}
+
+      <div className="content-shell">
+        <FuelSelector
+          activeRoute={activeRoute}
+          onRouteChange={setActiveRoute}
+          measurements={dataset.measurements}
+        />
+
+        <section className="cycle-section" id="cycle">
+          <div className="section-heading-row cycle-heading">
+            <div>
+              <span className="section-kicker">
+                Stage 2 · inspect the shared core
+              </span>
+              <h2>Follow carbon. Watch the hand-offs.</h2>
+            </div>
+            <div className="dataset-summary">
+              <div>
+                <span>Viewing</span>
+                <strong>{dataset.name || "Untitled dataset"}</strong>
+                <small>
+                  {formattedDate(dataset.sampleDate)} ·{" "}
+                  {dataset.labName || "lab not noted"}
+                </small>
+              </div>
+              <button
+                className="button secondary compact"
+                onClick={() => setEntryOpen(true)}
+              >
+                Edit values
+              </button>
+            </div>
+          </div>
+
+          <StatusLegend />
+
+          <div className="cycle-workbench">
+            <CycleMap
+              measurements={dataset.measurements}
+              activeStepId={activeStepId}
+              onSelectStep={setActiveStepId}
+            />
+            <StepInspector
+              stepId={activeStepId}
+              measurements={dataset.measurements}
+            />
+          </div>
+        </section>
+
+        <section className="interpretation-section" id="interpretation">
+          <div className="interpretation-copy">
+            <span className="section-kicker">Stage 3 · interpret carefully</span>
+            <h2>A flag is a question, not an answer.</h2>
+            <p>
+              Metabolite concentrations reflect production, use, transport,
+              kidney handling, collection conditions, diet and medications.
+              They do not directly measure mitochondrial reaction speed.
+            </p>
+            <a
+              href={EVIDENCE_LINKS.organicAcids}
+              target="_blank"
+              rel="noreferrer"
+              className="evidence-link"
+            >
+              Read the ACMG laboratory standard <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <div className="interpretation-grid">
+            <article>
+              <span className="metric-number">
+                {summary.highNodes.length.toString().padStart(2, "0")}
+              </span>
+              <h3>Above-range core values</h3>
+              <p>
+                These metabolite names appear in red because they exceed the
+                exact lab range entered—not because a specific enzyme has been
+                diagnosed.
+              </p>
+            </article>
+            <article>
+              <span className="metric-number">
+                {summary.bottlenecks.length.toString().padStart(2, "0")}
+              </span>
+              <h3>Paired pattern flags</h3>
+              <p>
+                A red transition requires a high measured upstream value and a
+                measured downstream value that is not high.
+              </p>
+            </article>
+            <article>
+              <span className="metric-number">
+                {missingRanges.toString().padStart(2, "0")}
+              </span>
+              <h3>Values needing a range</h3>
+              <p>
+                Blue means the app cannot classify the result. Add the
+                laboratory’s own reference interval before comparing.
+              </p>
+            </article>
+          </div>
+
+          <div className="care-banner">
+            <div>
+              <span aria-hidden="true">!</span>
+            </div>
+            <p>
+              <strong>Before changing food or supplements:</strong> review
+              repeated or striking abnormalities with a clinician or
+              registered dietitian, especially during pregnancy, kidney or
+              liver disease, diabetes, eating disorders, medication use, or
+              suspected inherited metabolic disease. Do not start iron,
+              manganese or high-dose B vitamins from this screen alone.
+            </p>
+          </div>
+        </section>
+
+        <ResearchSection />
+
+        <section className="dataset-callout">
+          <div>
+            <span className="section-kicker">Build a timeline</span>
+            <h2>One panel is a snapshot. Saved panels show the story.</h2>
+            <p>
+              Store each laboratory result as its own dataset, reload it later,
+              and export a clean CSV for a clinical conversation.
+            </p>
+          </div>
+          <div className="callout-actions">
+            <button
+              className="button secondary"
+              onClick={() => setSavedOpen(true)}
+            >
+              Browse saved datasets
+            </button>
+            <button
+              className="button primary"
+              onClick={() => exportDataset(dataset)}
+              disabled={!entered}
+            >
+              Export current CSV
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <footer className="site-footer">
+        <div className="brand footer-brand">
+          <span className="brand-mark" aria-hidden="true">
+            M
+          </span>
+          <span>
+            <strong>MitoTrace</strong>
+            <small>Educational pathway explorer</small>
+          </span>
+        </div>
+        <p>
+          Not a diagnostic device. It does not calculate metabolic flux,
+          identify deficiencies, or prescribe treatment.
+        </p>
+        <a href="#top">Back to top ↑</a>
+      </footer>
+
+      <MeasurementDrawer
+        open={entryOpen}
+        dataset={dataset}
+        onChange={(next) => {
+          setDataset(next);
+          setIsDemo(false);
+        }}
+        onClose={() => setEntryOpen(false)}
+        onSave={saveDataset}
+        saving={saving}
+      />
+      <DatasetDrawer
+        open={savedOpen}
+        datasets={datasets}
+        onClose={() => setSavedOpen(false)}
+        onLoad={loadDataset}
+        onDelete={deleteDataset}
+      />
+    </main>
+  );
+}

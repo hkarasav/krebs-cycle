@@ -1,0 +1,1 @@
+CREATE INDEX `metabolite_datasets_owner_updated_idx` ON `metabolite_datasets` (`owner_email`,`updated_at`);
