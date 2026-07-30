@@ -22,6 +22,9 @@ export type Measurement = {
   unit: string;
   low: string;
   high: string;
+  doctorLow?: string;
+  doctorHigh?: string;
+  notDetected?: boolean;
 };
 
 export type DatasetPayload = {
@@ -40,7 +43,10 @@ export type MeasurementStatus =
   | "normal"
   | "low"
   | "unscored"
+  | "not-detected"
   | "unmeasured";
+
+export type RangeBasis = "lab" | "doctor";
 
 export const CATEGORY_ORDER: MetaboliteCategory[] = [
   "Krebs cycle",
@@ -378,24 +384,71 @@ export const EMPTY_MEASUREMENT: Measurement = {
   unit: "",
   low: "",
   high: "",
+  doctorLow: "",
+  doctorHigh: "",
+  notDetected: false,
 };
+
+export function parseLocalizedNumber(value?: string) {
+  if (!value?.trim()) return null;
+  const normalized = value.trim().replace(/\s/g, "").replace(",", ".");
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export function normalizeDecimal(value?: string) {
+  const trimmed = value?.trim() ?? "";
+  if (!trimmed) return "";
+  return parseLocalizedNumber(trimmed) === null
+    ? trimmed
+    : trimmed.replace(".", ",");
+}
+
+export function normalizeMeasurement(
+  measurement?: Partial<Measurement>,
+): Measurement {
+  const notDetected = Boolean(measurement?.notDetected);
+  return {
+    value: notDetected ? "" : normalizeDecimal(measurement?.value),
+    unit: measurement?.unit?.trim() ?? "",
+    low: normalizeDecimal(measurement?.low),
+    high: normalizeDecimal(measurement?.high),
+    doctorLow: normalizeDecimal(measurement?.doctorLow),
+    doctorHigh: normalizeDecimal(measurement?.doctorHigh),
+    notDetected,
+  };
+}
+
+export function normalizeMeasurementsForStorage(
+  measurements?: Record<string, Measurement>,
+) {
+  return Object.fromEntries(
+    Object.entries(measurements ?? {}).map(([id, measurement]) => [
+      id,
+      normalizeMeasurement(measurement),
+    ]),
+  );
+}
 
 export function measurementStatus(
   measurement?: Measurement,
+  basis: RangeBasis = "lab",
 ): MeasurementStatus {
+  if (measurement?.notDetected) return "not-detected";
   if (!measurement || measurement.value.trim() === "") return "unmeasured";
 
-  const value = Number(measurement.value);
-  const low = measurement.low.trim() === "" ? null : Number(measurement.low);
-  const high = measurement.high.trim() === "" ? null : Number(measurement.high);
+  const value = parseLocalizedNumber(measurement.value);
+  const low = parseLocalizedNumber(
+    basis === "doctor" ? measurement.doctorLow : measurement.low,
+  );
+  const high = parseLocalizedNumber(
+    basis === "doctor" ? measurement.doctorHigh : measurement.high,
+  );
 
-  if (!Number.isFinite(value)) return "unmeasured";
-  if (high !== null && Number.isFinite(high) && value > high) return "high";
-  if (low !== null && Number.isFinite(low) && value < low) return "low";
-  if (
-    (low !== null && Number.isFinite(low)) ||
-    (high !== null && Number.isFinite(high))
-  ) {
+  if (value === null) return "unmeasured";
+  if (high !== null && value > high) return "high";
+  if (low !== null && value < low) return "low";
+  if (low !== null || high !== null) {
     return "normal";
   }
   return "unscored";
@@ -405,7 +458,8 @@ export function enteredMeasurementCount(
   measurements: Record<string, Measurement>,
 ) {
   return Object.values(measurements).filter(
-    (measurement) => measurement.value.trim() !== "",
+    (measurement) =>
+      measurement.notDetected || measurement.value.trim() !== "",
   ).length;
 }
 
@@ -422,5 +476,15 @@ export const EVIDENCE_LINKS = {
   niacin: "https://ods.od.nih.gov/factsheets/Niacin-HealthProfessional/",
   pantothenate:
     "https://ods.od.nih.gov/factsheets/PantothenicAcid-HealthProfessional/",
+  vitaminB12:
+    "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
+  hva: "https://www.mayocliniclabs.com/test-catalog/Overview/9253",
+  fiveHiaa:
+    "https://www.mayocliniclabs.com/test-catalog/Overview/616090",
+  hippurate: "https://pubmed.ncbi.nlm.nih.gov/39746606/",
+  dglA: "https://pubmed.ncbi.nlm.nih.gov/39877445/",
+  fattyAcids: "https://pubmed.ncbi.nlm.nih.gov/18435934/",
+  omega3:
+    "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-HealthProfessional/",
+  detectionLimits: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2556583/",
 } as const;
-

@@ -1,5 +1,8 @@
 import { ensureDatasetSchema, getD1 } from "../../../../db";
-import type { DatasetPayload } from "../../../../lib/metabolism";
+import {
+  normalizeMeasurementsForStorage,
+  type DatasetPayload,
+} from "../../../../lib/metabolism";
 
 function ownerForRequest(request: Request) {
   const email = request.headers.get("oai-authenticated-user-email");
@@ -39,10 +42,11 @@ export async function PUT(
       );
     }
 
-    const measurements =
+    const rawMeasurements =
       payload.measurements && typeof payload.measurements === "object"
         ? payload.measurements
         : {};
+    const measurements = normalizeMeasurementsForStorage(rawMeasurements);
     const serialized = JSON.stringify(measurements);
     if (serialized.length > 250_000) {
       return Response.json(
@@ -116,4 +120,3 @@ export async function DELETE(
     );
   }
 }
-

@@ -2,6 +2,7 @@ import {
   EVIDENCE_LINKS,
   type Measurement,
   type MeasurementStatus,
+  type RangeBasis,
   measurementStatus,
 } from "./metabolism";
 
@@ -26,6 +27,11 @@ export type CycleStep = {
   inputs: string[];
   outputs: string[];
   cofactors: string[];
+  nutrients: {
+    vitamins: string[];
+    minerals: string[];
+    other: string[];
+  };
   evidence: string;
   foodPrompt?: string;
   caution?: string;
@@ -123,7 +129,16 @@ export const CYCLE_STEPS: CycleStep[] = [
     inputs: ["Oxaloacetate", "Acetyl-CoA", "H₂O"],
     outputs: ["Citrate", "CoA-SH"],
     cofactors: ["No vitamin-derived coenzyme is consumed"],
+    nutrients: {
+      vitamins: ["B5 supports CoA synthesis upstream"],
+      minerals: [],
+      other: ["Acetyl-CoA", "Oxaloacetate", "H₂O"],
+    },
     evidence: EVIDENCE_LINKS.tca,
+    foodPrompt:
+      "This step uses acetyl-CoA and oxaloacetate directly. A varied diet normally supplies pantothenate (B5) used to make CoA.",
+    caution:
+      "B5 supports CoA biology, but it is not consumed as a vitamin tablet at this reaction.",
     chipX: 370,
     chipY: 42,
     lineX: 285,
@@ -141,6 +156,11 @@ export const CYCLE_STEPS: CycleStep[] = [
     inputs: ["Citrate"],
     outputs: ["cis-Aconitate", "H₂O"],
     cofactors: ["[4Fe–4S] enzyme cluster"],
+    nutrients: {
+      vitamins: [],
+      minerals: ["Iron in the enzyme’s Fe–S cluster"],
+      other: ["Sulfur-containing Fe–S cluster"],
+    },
     evidence: EVIDENCE_LINKS.tca,
     foodPrompt:
       "Food-first check: include varied iron-containing foods, but do not add iron unless deficiency is confirmed.",
@@ -163,6 +183,11 @@ export const CYCLE_STEPS: CycleStep[] = [
     inputs: ["cis-Aconitate", "H₂O"],
     outputs: ["Isocitrate"],
     cofactors: ["[4Fe–4S] enzyme cluster"],
+    nutrients: {
+      vitamins: [],
+      minerals: ["Iron in the enzyme’s Fe–S cluster"],
+      other: ["H₂O", "Sulfur-containing Fe–S cluster"],
+    },
     evidence: EVIDENCE_LINKS.tca,
     foodPrompt:
       "Food-first check: use a varied diet with legumes, whole grains, seafood or lean meats according to your dietary pattern.",
@@ -186,6 +211,11 @@ export const CYCLE_STEPS: CycleStep[] = [
     inputs: ["Isocitrate", "NAD⁺"],
     outputs: ["α-Ketoglutarate", "CO₂", "NADH", "H⁺"],
     cofactors: ["Mg²⁺ or Mn²⁺", "NAD⁺ is derived from niacin (B3)"],
+    nutrients: {
+      vitamins: ["B3 (niacin) supports NAD⁺"],
+      minerals: ["Mg²⁺ or Mn²⁺"],
+      other: ["NAD⁺"],
+    },
     evidence: EVIDENCE_LINKS.tca,
     foodPrompt:
       "Food-first check: magnesium-rich foods include legumes, nuts, seeds, whole grains and leafy greens.",
@@ -215,6 +245,11 @@ export const CYCLE_STEPS: CycleStep[] = [
       "NAD⁺ (B3)",
       "CoA (B5)",
     ],
+    nutrients: {
+      vitamins: ["B1 → TPP", "B2 → FAD", "B3 → NAD⁺", "B5 → CoA"],
+      minerals: [],
+      other: ["Lipoamide", "CoA-SH"],
+    },
     evidence: EVIDENCE_LINKS.pdh,
     foodPrompt:
       "Food-first check: combine whole or enriched grains/legumes (B1), eggs or dairy (B2), lean protein (B3), and varied plant and animal foods (B5).",
@@ -238,7 +273,16 @@ export const CYCLE_STEPS: CycleStep[] = [
     inputs: ["Succinyl-CoA", "GDP or ADP", "Pi"],
     outputs: ["Succinate", "CoA-SH", "GTP or ATP"],
     cofactors: ["Mg²⁺ supports nucleotide handling"],
+    nutrients: {
+      vitamins: [],
+      minerals: ["Mg²⁺"],
+      other: ["GDP or ADP", "Inorganic phosphate (Pi)"],
+    },
     evidence: EVIDENCE_LINKS.tca,
+    foodPrompt:
+      "Magnesium is widely available from legumes, nuts, seeds, whole grains and leafy greens.",
+    caution:
+      "The reaction also needs GDP/ADP and phosphate made and recycled by cells; they are not supplement targets from this result.",
     chipX: 295,
     chipY: 507,
     lineX: 385,
@@ -256,6 +300,11 @@ export const CYCLE_STEPS: CycleStep[] = [
     inputs: ["Succinate", "Ubiquinone (Q)"],
     outputs: ["Fumarate", "Ubiquinol (QH₂)"],
     cofactors: ["FAD (derived from B2)", "Fe–S centers"],
+    nutrients: {
+      vitamins: ["B2 (riboflavin) supports FAD"],
+      minerals: ["Iron in Fe–S centres"],
+      other: ["Ubiquinone (coenzyme Q)"],
+    },
     evidence: EVIDENCE_LINKS.tca,
     foodPrompt:
       "Food-first check: riboflavin sources include eggs, milk or yogurt, lean meats, almonds, mushrooms and fortified grains.",
@@ -278,7 +327,16 @@ export const CYCLE_STEPS: CycleStep[] = [
     inputs: ["Fumarate", "H₂O"],
     outputs: ["Malate"],
     cofactors: ["No vitamin-derived coenzyme is consumed"],
+    nutrients: {
+      vitamins: [],
+      minerals: [],
+      other: ["H₂O"],
+    },
     evidence: EVIDENCE_LINKS.tca,
+    foodPrompt:
+      "Water is the direct reaction input. This display does not imply that isolated fumarate or malate values diagnose hydration.",
+    caution:
+      "No vitamin-derived coenzyme is consumed in this reaction.",
     chipX: 28,
     chipY: 288,
     lineX: 75,
@@ -296,6 +354,11 @@ export const CYCLE_STEPS: CycleStep[] = [
     inputs: ["Malate", "NAD⁺"],
     outputs: ["Oxaloacetate", "NADH", "H⁺"],
     cofactors: ["NAD⁺ is derived from niacin (B3)"],
+    nutrients: {
+      vitamins: ["B3 (niacin) supports NAD⁺"],
+      minerals: [],
+      other: ["NAD⁺"],
+    },
     evidence: EVIDENCE_LINKS.tca,
     foodPrompt:
       "Food-first check: niacin is available from poultry, fish, meat, nuts, legumes and enriched grains.",
@@ -388,18 +451,20 @@ export const FUEL_ROUTES = {
 function nodeStatus(
   nodeId: string,
   measurements: Record<string, Measurement>,
+  rangeBasis: RangeBasis,
 ): MeasurementStatus {
   const node = CYCLE_NODES.find((item) => item.id === nodeId);
   if (!node?.measurementId) return "unmeasured";
-  return measurementStatus(measurements[node.measurementId]);
+  return measurementStatus(measurements[node.measurementId], rangeBasis);
 }
 
 export function stepStatus(
   step: CycleStep,
   measurements: Record<string, Measurement>,
+  rangeBasis: RangeBasis = "lab",
 ): StepStatus {
-  const upstream = nodeStatus(step.from, measurements);
-  const downstream = nodeStatus(step.to, measurements);
+  const upstream = nodeStatus(step.from, measurements, rangeBasis);
+  const downstream = nodeStatus(step.to, measurements, rangeBasis);
 
   if (upstream === "high" && (downstream === "normal" || downstream === "low")) {
     return "bottleneck";
@@ -408,6 +473,8 @@ export function stepStatus(
   if (
     upstream === "unmeasured" ||
     downstream === "unmeasured" ||
+    upstream === "not-detected" ||
+    downstream === "not-detected" ||
     upstream === "unscored" ||
     downstream === "unscored"
   ) {
@@ -416,18 +483,21 @@ export function stepStatus(
   return "watch";
 }
 
-export function summarizeCycle(measurements: Record<string, Measurement>) {
+export function summarizeCycle(
+  measurements: Record<string, Measurement>,
+  rangeBasis: RangeBasis = "lab",
+) {
   const statuses = CYCLE_STEPS.map((step) => ({
     step,
-    status: stepStatus(step, measurements),
+    status: stepStatus(step, measurements, rangeBasis),
   }));
   const bottlenecks = statuses.filter((item) => item.status === "bottleneck");
   const balanced = statuses.filter((item) => item.status === "balanced");
   const highNodes = CYCLE_NODES.filter(
     (node) =>
       node.measurementId &&
-      measurementStatus(measurements[node.measurementId]) === "high",
+      measurementStatus(measurements[node.measurementId], rangeBasis) ===
+        "high",
   );
   return { statuses, bottlenecks, balanced, highNodes };
 }
-

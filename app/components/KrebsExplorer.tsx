@@ -11,16 +11,25 @@ import {
   type StepStatus,
 } from "../../lib/cycle";
 import {
+  getMetaboliteInterpretation,
+  type MetaboliteInterpretation,
+} from "../../lib/interpretations";
+import {
   CATEGORY_ORDER,
   EMPTY_MEASUREMENT,
   EVIDENCE_LINKS,
   METABOLITES,
   enteredMeasurementCount,
   measurementStatus,
+  normalizeDecimal,
+  normalizeMeasurement,
+  normalizeMeasurementsForStorage,
   type DatasetPayload,
   type Measurement,
   type MeasurementStatus,
   type MetaboliteCategory,
+  type MetaboliteDefinition,
+  type RangeBasis,
 } from "../../lib/metabolism";
 
 const EMPTY_DATASET: DatasetPayload = {
@@ -53,10 +62,10 @@ const DEMO_DATASET: DatasetPayload = {
     lactate: { value: "65", unit: "mmol/mol Cr", low: "5", high: "45" },
     pyruvate: { value: "12", unit: "mmol/mol Cr", low: "5", high: "20" },
     methylmalonate: {
-      value: "4.5",
+      value: "4,5",
       unit: "mmol/mol Cr",
       low: "0",
-      high: "3.5",
+      high: "3,5",
     },
     "vitamin-d-25oh": { value: "34", unit: "ng/mL", low: "30", high: "100" },
   },
@@ -86,6 +95,11 @@ const STATUS_COPY: Record<
     label: "Not measured",
     description: "No value has been entered.",
   },
+  "not-detected": {
+    label: "Not detected",
+    description:
+      "The laboratory could not detect this substance with the examination used. It is not treated as zero.",
+  },
   bottleneck: {
     label: "Pattern flag",
     description:
@@ -108,12 +122,7 @@ const STATUS_COPY: Record<
 function datasetCopy(dataset: DatasetPayload): DatasetPayload {
   return {
     ...dataset,
-    measurements: Object.fromEntries(
-      Object.entries(dataset.measurements).map(([key, value]) => [
-        key,
-        { ...value },
-      ]),
-    ),
+    measurements: normalizeMeasurementsForStorage(dataset.measurements),
   };
 }
 
@@ -122,9 +131,9 @@ function formattedDate(value?: string) {
   const parsed = new Date(`${value}T00:00:00`);
   return Number.isNaN(parsed.getTime())
     ? value
-    : new Intl.DateTimeFormat("en", {
+    : new Intl.DateTimeFormat("en-GB", {
         day: "2-digit",
-        month: "short",
+        month: "2-digit",
         year: "numeric",
       }).format(parsed);
 }
@@ -132,15 +141,17 @@ function formattedDate(value?: string) {
 function statusOfNode(
   measurementId: string | undefined,
   measurements: Record<string, Measurement>,
+  rangeBasis: RangeBasis = "lab",
 ) {
   return measurementId
-    ? measurementStatus(measurements[measurementId])
+    ? measurementStatus(measurements[measurementId], rangeBasis)
     : "unmeasured";
 }
 
 function routeObservation(
   route: FuelRoute,
   measurements: Record<string, Measurement>,
+  rangeBasis: RangeBasis,
 ) {
   const idsByRoute: Record<FuelRoute, string[]> = {
     carbohydrate: [
@@ -161,10 +172,13 @@ function routeObservation(
   };
   const ids = idsByRoute[route];
   const measured = ids.filter(
-    (id) => measurementStatus(measurements[id]) !== "unmeasured",
+    (id) =>
+      !["unmeasured", "not-detected"].includes(
+        measurementStatus(measurements[id], rangeBasis),
+      ),
   );
   const high = ids.filter(
-    (id) => measurementStatus(measurements[id]) === "high",
+    (id) => measurementStatus(measurements[id], rangeBasis) === "high",
   );
 
   if (!measured.length) {
@@ -187,15 +201,31 @@ function routeObservation(
 
 function exportDataset(dataset: DatasetPayload) {
   const rows = [
-    ["Metabolite", "Value", "Unit", "Reference low", "Reference high"],
+    ["Dataset", dataset.name],
+    ["Sample date", formattedDate(dataset.sampleDate)],
+    ["Laboratory", dataset.labName],
+    [],
+    [
+      "Metabolite",
+      "Value",
+      "Unit",
+      "Not detected",
+      "Lab low",
+      "Lab high",
+      "Doctor low",
+      "Doctor high",
+    ],
     ...METABOLITES.map((definition) => {
       const measurement = dataset.measurements[definition.id];
       return [
         definition.name,
-        measurement?.value ?? "",
+        measurement?.notDetected ? "" : normalizeDecimal(measurement?.value),
         measurement?.unit ?? "",
-        measurement?.low ?? "",
-        measurement?.high ?? "",
+        measurement?.notDetected ? "Yes" : "",
+        normalizeDecimal(measurement?.low),
+        normalizeDecimal(measurement?.high),
+        normalizeDecimal(measurement?.doctorLow),
+        normalizeDecimal(measurement?.doctorHigh),
       ];
     }),
   ];
@@ -203,10 +233,12 @@ function exportDataset(dataset: DatasetPayload) {
     .map((row) =>
       row
         .map((cell) => `"${String(cell).replaceAll('"', '""')}"`)
-        .join(","),
+        .join(";"),
     )
     .join("\r\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob([`\uFEFF${csv}`], {
+    type: "text/csv;charset=utf-8",
+  });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
@@ -215,11 +247,12 @@ function exportDataset(dataset: DatasetPayload) {
   URL.revokeObjectURL(url);
 }
 
-function StatusLegend() {
+function StatusLegend({ rangeBasis }: { rangeBasis: RangeBasis }) {
   return (
     <div className="status-legend" aria-label="Color key">
       <span>
-        <i className="legend-dot status-high" /> red · accumulation pattern
+        <i className="legend-dot status-high" /> red · above{" "}
+        {rangeBasis === "lab" ? "lab" : "doctor"} range
       </span>
       <span>
         <i className="legend-dot status-normal" /> green · within range
@@ -230,7 +263,49 @@ function StatusLegend() {
       <span>
         <i className="legend-dot status-watch" /> amber · mixed
       </span>
+      <span>
+        <i className="legend-dot status-not-detected" /> grey · not detected
+      </span>
     </div>
+  );
+}
+
+function MetaboliteTooltip({
+  definition,
+  compact = false,
+}: {
+  definition: MetaboliteDefinition;
+  compact?: boolean;
+}) {
+  const guide: MetaboliteInterpretation =
+    getMetaboliteInterpretation(definition);
+
+  return (
+    <details className={`metabolite-help ${compact ? "compact" : ""}`}>
+      <summary aria-label={`What ${definition.name} means`}>i</summary>
+      <div className="metabolite-tooltip" role="tooltip">
+        <strong>{guide.commonName}</strong>
+        <p>{guide.meaning}</p>
+        <dl>
+          <div>
+            <dt>When high</dt>
+            <dd>{guide.high}</dd>
+          </div>
+          <div>
+            <dt>When low</dt>
+            <dd>{guide.low}</dd>
+          </div>
+          <div>
+            <dt>Works with</dt>
+            <dd>{guide.synergies}</dd>
+          </div>
+        </dl>
+        <p className="tooltip-caution">{guide.caution}</p>
+        <a href={guide.source} target="_blank" rel="noreferrer">
+          {guide.sourceLabel} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </details>
   );
 }
 
@@ -238,13 +313,15 @@ function FuelSelector({
   activeRoute,
   onRouteChange,
   measurements,
+  rangeBasis,
 }: {
   activeRoute: FuelRoute;
   onRouteChange: (route: FuelRoute) => void;
   measurements: Record<string, Measurement>;
+  rangeBasis: RangeBasis;
 }) {
   const route = FUEL_ROUTES[activeRoute];
-  const observation = routeObservation(activeRoute, measurements);
+  const observation = routeObservation(activeRoute, measurements, rangeBasis);
 
   return (
     <section className="fuel-section" aria-labelledby="fuel-heading">
@@ -314,12 +391,21 @@ function CycleMap({
   measurements,
   activeStepId,
   onSelectStep,
+  rangeBasis,
 }: {
   measurements: Record<string, Measurement>;
   activeStepId: string;
   onSelectStep: (id: string) => void;
+  rangeBasis: RangeBasis;
 }) {
-  const summary = summarizeCycle(measurements);
+  const summary = summarizeCycle(measurements, rangeBasis);
+  const activeStep =
+    CYCLE_STEPS.find((step) => step.id === activeStepId) ?? CYCLE_STEPS[0];
+  const activeNutrients = [
+    ...activeStep.nutrients.vitamins,
+    ...activeStep.nutrients.minerals,
+    ...activeStep.nutrients.other,
+  ];
 
   return (
     <div className="cycle-scroll">
@@ -329,7 +415,7 @@ function CycleMap({
         </div>
 
         {CYCLE_STEPS.map((step) => {
-          const status = stepStatus(step, measurements);
+          const status = stepStatus(step, measurements, rangeBasis);
           const lineStyle = {
             "--line-x": `${step.lineX}px`,
             "--line-y": `${step.lineY}px`,
@@ -362,9 +448,16 @@ function CycleMap({
         })}
 
         {CYCLE_NODES.map((node) => {
-          const status = statusOfNode(node.measurementId, measurements);
+          const status = statusOfNode(
+            node.measurementId,
+            measurements,
+            rangeBasis,
+          );
           const measurement = node.measurementId
             ? measurements[node.measurementId]
+            : undefined;
+          const definition = node.measurementId
+            ? METABOLITES.find((item) => item.id === node.measurementId)
             : undefined;
           const outgoing = CYCLE_STEPS.find((step) => step.from === node.id);
           const style = {
@@ -378,11 +471,18 @@ function CycleMap({
               style={style}
               onClick={() => outgoing && onSelectStep(outgoing.id)}
               aria-label={`${node.label}: ${STATUS_COPY[status].label}`}
+              title={
+                definition
+                  ? getMetaboliteInterpretation(definition).commonName
+                  : node.label
+              }
             >
               <i aria-hidden="true" />
               <strong>{node.shortLabel}</strong>
               <small>
-                {measurement?.value
+                {measurement?.notDetected
+                  ? "Not detected"
+                  : measurement?.value
                   ? `${measurement.value} ${measurement.unit}`.trim()
                   : node.measurementId
                     ? "No value"
@@ -411,6 +511,11 @@ function CycleMap({
           <span>Acetyl-CoA</span>
           <i />
         </div>
+
+        <div className="active-nutrients">
+          <span>Needed for this hand-off</span>
+          <strong>{activeNutrients.join(" · ")}</strong>
+        </div>
       </div>
     </div>
   );
@@ -419,12 +524,14 @@ function CycleMap({
 function StepInspector({
   stepId,
   measurements,
+  rangeBasis,
 }: {
   stepId: string;
   measurements: Record<string, Measurement>;
+  rangeBasis: RangeBasis;
 }) {
   const step = CYCLE_STEPS.find((item) => item.id === stepId) ?? CYCLE_STEPS[0];
-  const status = stepStatus(step, measurements);
+  const status = stepStatus(step, measurements, rangeBasis);
   const fromNode = CYCLE_NODES.find((node) => node.id === step.from);
   const toNode = CYCLE_NODES.find((node) => node.id === step.to);
   const fromMeasurement = fromNode?.measurementId
@@ -433,8 +540,22 @@ function StepInspector({
   const toMeasurement = toNode?.measurementId
     ? measurements[toNode.measurementId]
     : undefined;
-  const fromStatus = statusOfNode(fromNode?.measurementId, measurements);
-  const toStatus = statusOfNode(toNode?.measurementId, measurements);
+  const fromStatus = statusOfNode(
+    fromNode?.measurementId,
+    measurements,
+    rangeBasis,
+  );
+  const toStatus = statusOfNode(
+    toNode?.measurementId,
+    measurements,
+    rangeBasis,
+  );
+  const fromDefinition = fromNode?.measurementId
+    ? METABOLITES.find((item) => item.id === fromNode.measurementId)
+    : undefined;
+  const toDefinition = toNode?.measurementId
+    ? METABOLITES.find((item) => item.id === toNode.measurementId)
+    : undefined;
 
   return (
     <aside className="step-inspector" aria-live="polite">
@@ -450,9 +571,16 @@ function StepInspector({
       <div className="pair-reading">
         <div>
           <span>Upstream</span>
-          <strong className={`text-${fromStatus}`}>{fromNode?.label}</strong>
+          <div className="reading-title">
+            <strong className={`text-${fromStatus}`}>{fromNode?.label}</strong>
+            {fromDefinition && (
+              <MetaboliteTooltip definition={fromDefinition} compact />
+            )}
+          </div>
           <small>
-            {fromMeasurement?.value
+            {fromMeasurement?.notDetected
+              ? "Not detected by this examination"
+              : fromMeasurement?.value
               ? `${fromMeasurement.value} ${fromMeasurement.unit}`.trim()
               : "Not measured"}
           </small>
@@ -460,9 +588,16 @@ function StepInspector({
         <b aria-hidden="true">→</b>
         <div>
           <span>Downstream</span>
-          <strong className={`text-${toStatus}`}>{toNode?.label}</strong>
+          <div className="reading-title">
+            <strong className={`text-${toStatus}`}>{toNode?.label}</strong>
+            {toDefinition && (
+              <MetaboliteTooltip definition={toDefinition} compact />
+            )}
+          </div>
           <small>
-            {toMeasurement?.value
+            {toMeasurement?.notDetected
+              ? "Not detected by this examination"
+              : toMeasurement?.value
               ? `${toMeasurement.value} ${toMeasurement.unit}`.trim()
               : "Not measured"}
           </small>
@@ -470,6 +605,30 @@ function StepInspector({
       </div>
 
       <p className="logic-note">{STATUS_COPY[status].description}</p>
+
+      <div className="nutrient-panel">
+        <span>Nutrients and molecules needed at this step</span>
+        <div>
+          {step.nutrients.vitamins.map((item) => (
+            <em className="nutrient vitamin" key={item}>
+              {item}
+            </em>
+          ))}
+          {step.nutrients.minerals.map((item) => (
+            <em className="nutrient mineral" key={item}>
+              {item}
+            </em>
+          ))}
+          {step.nutrients.other.map((item) => (
+            <em className="nutrient molecule" key={item}>
+              {item}
+            </em>
+          ))}
+        </div>
+        <small>
+          These are biochemical requirements, not suggested supplement doses.
+        </small>
+      </div>
 
       <dl className="reaction-details">
         <div>
@@ -481,7 +640,7 @@ function StepInspector({
           <dd>{step.outputs.join(" · ")}</dd>
         </div>
         <div>
-          <dt>Cofactors / helpers</dt>
+          <dt>Reaction helpers</dt>
           <dd>{step.cofactors.join(" · ")}</dd>
         </div>
       </dl>
@@ -536,7 +695,10 @@ function MeasurementDrawer({
           .some((value) => value!.toLowerCase().includes(normalized));
       const matchesEntered =
         !enteredOnly ||
-        Boolean(dataset.measurements[item.id]?.value.trim());
+        Boolean(
+          dataset.measurements[item.id]?.value.trim() ||
+            dataset.measurements[item.id]?.notDetected,
+        );
       return matchesCategory && matchesQuery && matchesEntered;
     });
   }, [category, dataset.measurements, enteredOnly, query]);
@@ -546,14 +708,20 @@ function MeasurementDrawer({
   function updateMeasurement(
     id: string,
     field: keyof Measurement,
-    value: string,
+    value: Measurement[keyof Measurement],
   ) {
-    const current = dataset.measurements[id] ?? EMPTY_MEASUREMENT;
+    const current = normalizeMeasurement(
+      dataset.measurements[id] ?? EMPTY_MEASUREMENT,
+    );
+    const nextMeasurement = { ...current, [field]: value };
+    if (field === "notDetected" && value === true) {
+      nextMeasurement.value = "";
+    }
     onChange({
       ...dataset,
       measurements: {
         ...dataset.measurements,
-        [id]: { ...current, [field]: value },
+        [id]: nextMeasurement,
       },
     });
   }
@@ -572,7 +740,9 @@ function MeasurementDrawer({
             <h2 id="entry-title">Enter laboratory results</h2>
             <p>
               Use the exact units and reference interval printed by the same
-              laboratory. Ranges are not interchangeable.
+              laboratory. Add your doctor’s targets separately; the two ranges
+              are never overwritten or mixed. Decimal points are stored as
+              decimal commas.
             </p>
           </div>
           <button className="icon-button" onClick={onClose} aria-label="Close">
@@ -600,6 +770,7 @@ function MeasurementDrawer({
                 onChange({ ...dataset, sampleDate: event.target.value })
               }
             />
+            <small>Displayed as day/month/year.</small>
           </label>
           <label>
             Laboratory
@@ -648,6 +819,22 @@ function MeasurementDrawer({
           ))}
         </div>
 
+        <div className="non-detect-note">
+          <span>ND</span>
+          <p>
+            If the examination could not detect a substance, select{" "}
+            <strong>Not detected</strong>. It is stored as a distinct result,
+            not as zero, and is excluded from bottleneck calculations.
+          </p>
+          <a
+            href={EVIDENCE_LINKS.detectionLimits}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Detection-limit explanation ↗
+          </a>
+        </div>
+
         <div className="measurement-table-wrap">
           <table className="measurement-table">
             <thead>
@@ -656,24 +843,35 @@ function MeasurementDrawer({
                 <th>Result</th>
                 <th>Unit</th>
                 <th>Lab range</th>
+                <th>Doctor target</th>
                 <th>Status</th>
               </tr>
             </thead>
             <tbody>
               {visible.map((definition) => {
                 const measurement =
-                  dataset.measurements[definition.id] ?? EMPTY_MEASUREMENT;
-                const status = measurementStatus(measurement);
+                  normalizeMeasurement(
+                    dataset.measurements[definition.id] ?? EMPTY_MEASUREMENT,
+                  );
+                const labStatus = measurementStatus(measurement, "lab");
+                const doctorStatus = measurementStatus(
+                  measurement,
+                  "doctor",
+                );
                 return (
                   <tr key={definition.id}>
                     <th scope="row">
-                      <strong>{definition.name}</strong>
+                      <div className="metabolite-name-row">
+                        <strong>{definition.name}</strong>
+                        <MetaboliteTooltip definition={definition} />
+                      </div>
                       {definition.note && <small>{definition.note}</small>}
                     </th>
-                    <td>
+                    <td className="result-cell">
                       <input
                         inputMode="decimal"
                         value={measurement.value}
+                        disabled={measurement.notDetected}
                         onChange={(event) =>
                           updateMeasurement(
                             definition.id,
@@ -681,8 +879,29 @@ function MeasurementDrawer({
                             event.target.value,
                           )
                         }
+                        onBlur={(event) =>
+                          updateMeasurement(
+                            definition.id,
+                            "value",
+                            normalizeDecimal(event.target.value),
+                          )
+                        }
                         aria-label={`${definition.name} result`}
                       />
+                      <label className="not-detected-toggle">
+                        <input
+                          type="checkbox"
+                          checked={measurement.notDetected}
+                          onChange={(event) =>
+                            updateMeasurement(
+                              definition.id,
+                              "notDetected",
+                              event.target.checked,
+                            )
+                          }
+                        />
+                        Not detected
+                      </label>
                     </td>
                     <td>
                       <input
@@ -710,6 +929,13 @@ function MeasurementDrawer({
                               event.target.value,
                             )
                           }
+                          onBlur={(event) =>
+                            updateMeasurement(
+                              definition.id,
+                              "low",
+                              normalizeDecimal(event.target.value),
+                            )
+                          }
                           placeholder="low"
                           aria-label={`${definition.name} reference low`}
                         />
@@ -724,15 +950,74 @@ function MeasurementDrawer({
                               event.target.value,
                             )
                           }
+                          onBlur={(event) =>
+                            updateMeasurement(
+                              definition.id,
+                              "high",
+                              normalizeDecimal(event.target.value),
+                            )
+                          }
                           placeholder="high"
                           aria-label={`${definition.name} reference high`}
                         />
                       </div>
                     </td>
                     <td>
-                      <span className={`table-status status-${status}`}>
-                        {STATUS_COPY[status].label}
-                      </span>
+                      <div className="range-inputs">
+                        <input
+                          inputMode="decimal"
+                          value={measurement.doctorLow ?? ""}
+                          onChange={(event) =>
+                            updateMeasurement(
+                              definition.id,
+                              "doctorLow",
+                              event.target.value,
+                            )
+                          }
+                          onBlur={(event) =>
+                            updateMeasurement(
+                              definition.id,
+                              "doctorLow",
+                              normalizeDecimal(event.target.value),
+                            )
+                          }
+                          placeholder="low"
+                          aria-label={`${definition.name} doctor target low`}
+                        />
+                        <span>–</span>
+                        <input
+                          inputMode="decimal"
+                          value={measurement.doctorHigh ?? ""}
+                          onChange={(event) =>
+                            updateMeasurement(
+                              definition.id,
+                              "doctorHigh",
+                              event.target.value,
+                            )
+                          }
+                          onBlur={(event) =>
+                            updateMeasurement(
+                              definition.id,
+                              "doctorHigh",
+                              normalizeDecimal(event.target.value),
+                            )
+                          }
+                          placeholder="high"
+                          aria-label={`${definition.name} doctor target high`}
+                        />
+                      </div>
+                    </td>
+                    <td>
+                      <div className="dual-status">
+                        <span className={`table-status status-${labStatus}`}>
+                          Lab · {STATUS_COPY[labStatus].label}
+                        </span>
+                        <span
+                          className={`table-status status-${doctorStatus}`}
+                        >
+                          Doctor · {STATUS_COPY[doctorStatus].label}
+                        </span>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -960,17 +1245,20 @@ export default function KrebsExplorer() {
   const [saving, setSaving] = useState(false);
   const [isDemo, setIsDemo] = useState(true);
   const [notice, setNotice] = useState("");
+  const [rangeBasis, setRangeBasis] = useState<RangeBasis>("lab");
 
   const summary = useMemo(
-    () => summarizeCycle(dataset.measurements),
-    [dataset.measurements],
+    () => summarizeCycle(dataset.measurements, rangeBasis),
+    [dataset.measurements, rangeBasis],
   );
   const entered = enteredMeasurementCount(dataset.measurements);
   const missingRanges = Object.values(dataset.measurements).filter(
     (measurement) =>
+      !measurement.notDetected &&
       measurement.value.trim() &&
-      !measurement.low.trim() &&
-      !measurement.high.trim(),
+      !(rangeBasis === "lab"
+        ? measurement.low.trim() || measurement.high.trim()
+        : measurement.doctorLow?.trim() || measurement.doctorHigh?.trim()),
   ).length;
 
   useEffect(() => {
@@ -983,7 +1271,9 @@ export default function KrebsExplorer() {
       const payload = (await response.json()) as {
         datasets?: DatasetPayload[];
       };
-      if (response.ok) setDatasets(payload.datasets ?? []);
+      if (response.ok) {
+        setDatasets((payload.datasets ?? []).map(datasetCopy));
+      }
     } catch {
       // The live cycle remains usable if the private store is temporarily offline.
     }
@@ -998,12 +1288,16 @@ export default function KrebsExplorer() {
     setSaving(true);
     setNotice("");
     try {
+      const storageDataset = {
+        ...dataset,
+        measurements: normalizeMeasurementsForStorage(dataset.measurements),
+      };
       const response = await fetch(
         dataset.id ? `/api/datasets/${dataset.id}` : "/api/datasets",
         {
           method: dataset.id ? "PUT" : "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify(dataset),
+          body: JSON.stringify(storageDataset),
         },
       );
       const payload = (await response.json()) as {
@@ -1012,9 +1306,7 @@ export default function KrebsExplorer() {
       };
       if (!response.ok) throw new Error(payload.error || "Save failed.");
 
-      if (payload.dataset) {
-        setDataset(datasetCopy(payload.dataset));
-      }
+      setDataset(datasetCopy(payload.dataset ?? storageDataset));
       setIsDemo(false);
       setEntryOpen(false);
       setNotice(dataset.id ? "Dataset updated." : "Dataset saved privately.");
@@ -1186,6 +1478,7 @@ export default function KrebsExplorer() {
           activeRoute={activeRoute}
           onRouteChange={setActiveRoute}
           measurements={dataset.measurements}
+          rangeBasis={rangeBasis}
         />
 
         <section className="cycle-section" id="cycle">
@@ -1196,35 +1489,56 @@ export default function KrebsExplorer() {
               </span>
               <h2>Follow carbon. Watch the hand-offs.</h2>
             </div>
-            <div className="dataset-summary">
-              <div>
-                <span>Viewing</span>
-                <strong>{dataset.name || "Untitled dataset"}</strong>
-                <small>
-                  {formattedDate(dataset.sampleDate)} ·{" "}
-                  {dataset.labName || "lab not noted"}
-                </small>
+            <div className="cycle-controls">
+              <div className="range-basis" aria-label="Comparison range">
+                <span>Compare against</span>
+                <div>
+                  <button
+                    className={rangeBasis === "lab" ? "active" : ""}
+                    onClick={() => setRangeBasis("lab")}
+                  >
+                    Lab range
+                  </button>
+                  <button
+                    className={rangeBasis === "doctor" ? "active" : ""}
+                    onClick={() => setRangeBasis("doctor")}
+                  >
+                    Doctor target
+                  </button>
+                </div>
               </div>
-              <button
-                className="button secondary compact"
-                onClick={() => setEntryOpen(true)}
-              >
-                Edit values
-              </button>
+              <div className="dataset-summary">
+                <div>
+                  <span>Viewing</span>
+                  <strong>{dataset.name || "Untitled dataset"}</strong>
+                  <small>
+                    {formattedDate(dataset.sampleDate)} ·{" "}
+                    {dataset.labName || "lab not noted"}
+                  </small>
+                </div>
+                <button
+                  className="button secondary compact"
+                  onClick={() => setEntryOpen(true)}
+                >
+                  Edit values
+                </button>
+              </div>
             </div>
           </div>
 
-          <StatusLegend />
+          <StatusLegend rangeBasis={rangeBasis} />
 
           <div className="cycle-workbench">
             <CycleMap
               measurements={dataset.measurements}
               activeStepId={activeStepId}
               onSelectStep={setActiveStepId}
+              rangeBasis={rangeBasis}
             />
             <StepInspector
               stepId={activeStepId}
               measurements={dataset.measurements}
+              rangeBasis={rangeBasis}
             />
           </div>
         </section>
@@ -1256,8 +1570,8 @@ export default function KrebsExplorer() {
               <h3>Above-range core values</h3>
               <p>
                 These metabolite names appear in red because they exceed the
-                exact lab range entered—not because a specific enzyme has been
-                diagnosed.
+                selected {rangeBasis === "lab" ? "lab range" : "doctor target"}
+                —not because a specific enzyme has been diagnosed.
               </p>
             </article>
             <article>
@@ -1277,7 +1591,9 @@ export default function KrebsExplorer() {
               <h3>Values needing a range</h3>
               <p>
                 Blue means the app cannot classify the result. Add the
-                laboratory’s own reference interval before comparing.
+                selected {rangeBasis === "lab" ? "laboratory range" : "doctor target"}
+                {" "}before comparing. Grey “not detected” values are kept
+                separate from zero and excluded from paired flags.
               </p>
             </article>
           </div>

@@ -1,5 +1,9 @@
 import { ensureDatasetSchema, getD1 } from "../../../db";
-import type { DatasetPayload, Measurement } from "../../../lib/metabolism";
+import {
+  normalizeMeasurementsForStorage,
+  type DatasetPayload,
+  type Measurement,
+} from "../../../lib/metabolism";
 
 type DatasetRow = {
   id: string;
@@ -26,10 +30,9 @@ function ownerForRequest(request: Request) {
 function toDataset(row: DatasetRow): DatasetPayload {
   let measurements: Record<string, Measurement> = {};
   try {
-    measurements = JSON.parse(row.measurements_json) as Record<
-      string,
-      Measurement
-    >;
+    measurements = normalizeMeasurementsForStorage(
+      JSON.parse(row.measurements_json) as Record<string, Measurement>,
+    );
   } catch {
     measurements = {};
   }
@@ -53,10 +56,11 @@ function validatePayload(payload: Partial<DatasetPayload>) {
     return { error: "Dataset names must be 120 characters or fewer." } as const;
   }
 
-  const measurements =
+  const rawMeasurements =
     payload.measurements && typeof payload.measurements === "object"
       ? payload.measurements
       : {};
+  const measurements = normalizeMeasurementsForStorage(rawMeasurements);
   const serialized = JSON.stringify(measurements);
   if (serialized.length > 250_000) {
     return { error: "This dataset is too large to save." } as const;
@@ -164,4 +168,3 @@ export async function POST(request: Request) {
     );
   }
 }
-

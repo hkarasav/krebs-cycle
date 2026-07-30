@@ -1078,6 +1078,12 @@ textarea:focus-visible {
   color: var(--blue);
 }
 
+.cycle-node.status-not-detected {
+  border-color: #8b949b;
+  background: #f1f3f4;
+  color: #626b72;
+}
+
 .cycle-center {
   position: absolute;
   z-index: 3;
@@ -1289,6 +1295,10 @@ textarea:focus-visible {
 .text-unscored,
 .text-unmeasured {
   color: var(--blue);
+}
+
+.text-not-detected {
+  color: #626b72;
 }
 
 .logic-note {
@@ -1870,6 +1880,12 @@ textarea:focus-visible {
   color: var(--blue);
 }
 
+.table-status.status-not-detected {
+  border-color: #8b949b;
+  background: #eef0f1;
+  color: #626b72;
+}
+
 .empty-table {
   display: grid;
   min-height: 230px;
@@ -2004,6 +2020,431 @@ textarea:focus-visible {
   margin: 0;
   font-size: 9px;
   line-height: 1.4;
+}
+
+/* Readability and clinical-data additions */
+.cycle-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 22px;
+}
+
+.range-basis {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.range-basis > span {
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.range-basis > div {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-strong);
+}
+
+.range-basis button {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.range-basis button.active {
+  background: var(--ink);
+  color: white;
+}
+
+.legend-dot.status-not-detected {
+  background: #778087;
+}
+
+.active-nutrients {
+  position: absolute;
+  z-index: 12;
+  top: 604px;
+  left: 80px;
+  width: 600px;
+  padding: 12px 16px;
+  border: 1px solid #c9b994;
+  background: rgba(255, 251, 238, 0.97);
+  box-shadow: 0 8px 24px rgba(23, 35, 55, 0.08);
+  text-align: center;
+}
+
+.active-nutrients span {
+  display: block;
+  color: #7a642a;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.active-nutrients strong {
+  display: block;
+  margin-top: 5px;
+  color: #4e452f;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cycle-map {
+  height: 680px;
+}
+
+.step-inspector {
+  min-height: 698px;
+}
+
+.nutrient-panel {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #d8cba9;
+  background: #fffaf0;
+}
+
+.nutrient-panel > span {
+  display: block;
+  color: #79622a;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nutrient-panel > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.nutrient {
+  padding: 6px 8px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 750;
+}
+
+.nutrient.vitamin {
+  border-color: #d6a9a2;
+  background: #fff5f3;
+  color: #8f4138;
+}
+
+.nutrient.mineral {
+  border-color: #99b6ca;
+  background: #f2f8fc;
+  color: #315d7c;
+}
+
+.nutrient.molecule {
+  border-color: #a7c4b7;
+  background: #f2f9f5;
+  color: #285a48;
+}
+
+.nutrient-panel > small {
+  display: block;
+  margin-top: 10px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.reading-title,
+.metabolite-name-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.reading-title {
+  align-items: flex-start;
+}
+
+.metabolite-help {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.metabolite-help > summary {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border: 1px solid #8da9bd;
+  border-radius: 50%;
+  background: #f3f8fb;
+  color: var(--blue);
+  cursor: help;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 700;
+  list-style: none;
+}
+
+.metabolite-help > summary::-webkit-details-marker {
+  display: none;
+}
+
+.metabolite-help.compact > summary {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+
+.metabolite-tooltip {
+  position: absolute;
+  z-index: 80;
+  top: 28px;
+  left: -8px;
+  width: min(390px, 72vw);
+  padding: 17px;
+  border: 1px solid #9db1c0;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 18px 45px rgba(23, 35, 55, 0.2);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.5;
+  text-align: left;
+  text-transform: none;
+}
+
+.metabolite-help > .metabolite-tooltip {
+  display: none;
+}
+
+.metabolite-help[open] > .metabolite-tooltip,
+.metabolite-help:hover > .metabolite-tooltip,
+.metabolite-help:focus-within > .metabolite-tooltip {
+  display: block;
+}
+
+.metabolite-tooltip > strong {
+  display: block;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.metabolite-tooltip p {
+  margin: 7px 0 0;
+}
+
+.metabolite-tooltip dl {
+  display: grid;
+  gap: 8px;
+  margin: 13px 0;
+}
+
+.metabolite-tooltip dl div {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px;
+}
+
+.metabolite-tooltip dt {
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.metabolite-tooltip dd {
+  margin: 0;
+}
+
+.metabolite-tooltip .tooltip-caution {
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  color: #745f3c;
+}
+
+.metabolite-tooltip a {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--blue);
+  font-weight: 800;
+}
+
+.result-cell {
+  min-width: 145px;
+}
+
+.not-detected-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.not-detected-toggle input {
+  width: 14px;
+  height: 14px;
+  accent-color: #626b72;
+}
+
+.non-detect-note {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 11px;
+  margin: 0 34px 12px;
+  padding: 10px 12px;
+  border: 1px solid #c7cdd1;
+  background: #f4f6f7;
+}
+
+.non-detect-note > span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid #8b949b;
+  border-radius: 50%;
+  color: #626b72;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.non-detect-note p {
+  margin: 0;
+  color: #505960;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.non-detect-note a {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dual-status {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.measurement-drawer {
+  width: min(100%, 1280px);
+}
+
+.measurement-table {
+  min-width: 1180px;
+}
+
+.measurement-table th:first-child {
+  width: 24%;
+}
+
+.measurement-table th:nth-child(2) {
+  width: 14%;
+}
+
+.measurement-table th:nth-child(3) {
+  width: 13%;
+}
+
+.measurement-table th:nth-child(4),
+.measurement-table th:nth-child(5) {
+  width: 18%;
+}
+
+.measurement-table th:last-child {
+  width: 13%;
+}
+
+.dataset-meta-form label > small {
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Raise the smallest interface labels without changing the editorial hierarchy. */
+.brand small,
+.dataset-summary span,
+.dataset-summary small,
+.status-legend span,
+.reaction-chip,
+.cycle-node small,
+.cycle-center > span,
+.cycle-center > small,
+.acetyl-entry,
+.inspector-status-row > span:last-child,
+.status-badge,
+.table-status,
+.pair-reading span,
+.pair-reading small,
+.logic-note,
+.reaction-details dt,
+.reaction-details dd,
+.food-prompt span,
+.inspector-caution,
+.source-card > span,
+.source-card p,
+.site-footer > p,
+.site-footer > a,
+.drawer-header p,
+.dataset-meta-form label,
+.notes-field,
+.search-field input,
+.entered-toggle,
+.category-strip button,
+.measurement-table thead th,
+.measurement-table tbody th small,
+.measurement-table input,
+.notes-field textarea,
+.drawer-footer > p,
+.saved-item-main > span,
+.saved-item p,
+.privacy-footer p {
+  font-size: max(11px, 0.72rem);
+}
+
+.measurement-table tbody th strong {
+  font-size: 15px;
+}
+
+.reaction-chip {
+  padding: 7px 9px;
+}
+
+.cycle-node small,
+.cycle-center > small {
+  font-size: 11px;
 }
 
 @keyframes orbit-spin {
