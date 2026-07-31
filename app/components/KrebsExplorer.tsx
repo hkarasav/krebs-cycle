@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CYCLE_NODES,
   CYCLE_STEPS,
@@ -10,6 +10,7 @@ import {
   type FuelRoute,
   type StepStatus,
 } from "../../lib/cycle";
+import { importDatasetCsv } from "../../lib/csv";
 import {
   getMetaboliteInterpretation,
   type MetaboliteInterpretation,
@@ -204,6 +205,7 @@ function exportDataset(dataset: DatasetPayload) {
     ["Dataset", dataset.name],
     ["Sample date", formattedDate(dataset.sampleDate)],
     ["Laboratory", dataset.labName],
+    ["Notes", dataset.notes],
     [],
     [
       "Metabolite",
@@ -671,6 +673,7 @@ function MeasurementDrawer({
   onClose,
   onSave,
   saving,
+  notice,
 }: {
   open: boolean;
   dataset: DatasetPayload;
@@ -678,6 +681,7 @@ function MeasurementDrawer({
   onClose: () => void;
   onSave: () => void;
   saving: boolean;
+  notice?: string;
 }) {
   const [category, setCategory] =
     useState<MetaboliteCategory>("Krebs cycle");
@@ -749,6 +753,12 @@ function MeasurementDrawer({
             ×
           </button>
         </header>
+
+        {notice && (
+          <div className="entry-notice" role="status">
+            {notice}
+          </div>
+        )}
 
         <div className="dataset-meta-form">
           <label>
@@ -1246,6 +1256,7 @@ export default function KrebsExplorer() {
   const [isDemo, setIsDemo] = useState(true);
   const [notice, setNotice] = useState("");
   const [rangeBasis, setRangeBasis] = useState<RangeBasis>("lab");
+  const csvInputRef = useRef<HTMLInputElement>(null);
 
   const summary = useMemo(
     () => summarizeCycle(dataset.measurements, rangeBasis),
@@ -1360,6 +1371,41 @@ export default function KrebsExplorer() {
     setNotice("Illustrative values restored.");
   }
 
+  async function importCsv(file?: File) {
+    if (!file) return;
+    if (file.size > 5_000_000) {
+      setNotice("That CSV is larger than 5 MB. Please choose a smaller file.");
+      if (csvInputRef.current) csvInputRef.current.value = "";
+      return;
+    }
+
+    try {
+      const result = importDatasetCsv(await file.text(), file.name);
+      setDataset(datasetCopy(result.dataset));
+      setIsDemo(false);
+      setSavedOpen(false);
+      setEntryOpen(true);
+      const skipped = result.skippedCount
+        ? ` ${result.skippedCount} unrecognised row${
+            result.skippedCount === 1 ? " was" : "s were"
+          } skipped.`
+        : "";
+      setNotice(
+        `Imported ${result.importedCount} metabolite result${
+          result.importedCount === 1 ? "" : "s"
+        }. Review them, then choose Save dataset.${skipped}`,
+      );
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "The selected CSV could not be imported.",
+      );
+    } finally {
+      if (csvInputRef.current) csvInputRef.current.value = "";
+    }
+  }
+
   return (
     <main>
       <header className="site-header">
@@ -1378,6 +1424,20 @@ export default function KrebsExplorer() {
           <a href="#evidence">Evidence</a>
         </nav>
         <div className="header-actions">
+          <input
+            ref={csvInputRef}
+            className="visually-hidden"
+            type="file"
+            accept=".csv,text/csv"
+            onChange={(event) => void importCsv(event.target.files?.[0])}
+            aria-label="Choose a CSV dataset to import"
+          />
+          <button
+            className="button secondary compact"
+            onClick={() => csvInputRef.current?.click()}
+          >
+            <span aria-hidden="true">↑</span> Import CSV
+          </button>
           <button
             className="button secondary compact"
             onClick={() => setSavedOpen(true)}
@@ -1621,10 +1681,17 @@ export default function KrebsExplorer() {
             <h2>One panel is a snapshot. Saved panels show the story.</h2>
             <p>
               Store each laboratory result as its own dataset, reload it later,
-              and export a clean CSV for a clinical conversation.
+              export a clean CSV for a clinical conversation, or import that
+              CSV again on another visit.
             </p>
           </div>
           <div className="callout-actions">
+            <button
+              className="button secondary"
+              onClick={() => csvInputRef.current?.click()}
+            >
+              Import CSV
+            </button>
             <button
               className="button secondary"
               onClick={() => setSavedOpen(true)}
@@ -1669,6 +1736,7 @@ export default function KrebsExplorer() {
         onClose={() => setEntryOpen(false)}
         onSave={saveDataset}
         saving={saving}
+        notice={notice}
       />
       <DatasetDrawer
         open={savedOpen}

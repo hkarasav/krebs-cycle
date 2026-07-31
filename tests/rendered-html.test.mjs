@@ -3,8 +3,16 @@ import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
 test("ships the MitoTrace explorer instead of the starter preview", async () => {
-  const [component, layout, css, hosting, metabolism, interpretations, cycle] =
-    await Promise.all([
+  const [
+    component,
+    layout,
+    css,
+    hosting,
+    metabolism,
+    interpretations,
+    cycle,
+    csv,
+  ] = await Promise.all([
     readFile(
       new URL("../app/components/KrebsExplorer.tsx", import.meta.url),
       "utf8",
@@ -15,6 +23,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     readFile(new URL("../lib/metabolism.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/interpretations.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/cycle.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/csv.ts", import.meta.url), "utf8"),
   ]);
 
   assert.match(layout, /MitoTrace · Krebs Cycle Explorer/);
@@ -43,6 +52,13 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(cycle, /nutrients:/);
   assert.match(cycle, /B1 → TPP/);
   assert.match(css, /metabolite-tooltip/);
+  assert.match(component, /Import CSV/);
+  assert.match(component, /accept="\.csv,text\/csv"/);
+  assert.match(component, /Review them, then choose Save dataset/);
+  assert.match(csv, /export function importDatasetCsv/);
+  assert.match(csv, /Doctor target|doctor target/);
+  assert.match(csv, /notDetected/);
+  assert.match(csv, /replaceAll\("α", "alpha"\)/);
 
   await access(new URL("../dist/server/index.js", import.meta.url));
 });

@@ -28,6 +28,18 @@
   box-sizing: border-box;
 }
 
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+
 html {
   scroll-behavior: smooth;
   background: var(--paper);
@@ -1638,6 +1650,16 @@ textarea:focus-visible {
   color: var(--ink-soft);
   font-size: 11px;
   line-height: 1.5;
+}
+
+.entry-notice {
+  padding: 11px 34px;
+  border-bottom: 1px solid #b6cabc;
+  background: var(--green-soft);
+  color: #285a48;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
 }
 
 .icon-button {
