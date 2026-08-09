@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { access, readFile } from "node:fs/promises";
+import test from "node:test";
+
+test("ships the MitoTrace explorer instead of the starter preview", async () => {
+  const [
+    component,
+    layout,
+    css,
+    hosting,
+    metabolism,
+    interpretations,
+    cycle,
+    csv,
+    longitudinalComponent,
+    longitudinal,
+  ] = await Promise.all([
+    readFile(
+      new URL("../app/components/KrebsExplorer.tsx", import.meta.url),
+      "utf8",
+    ),
+    readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../.openai/hosting.json", import.meta.url), "utf8"),
+    readFile(new URL("../lib/metabolism.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/interpretations.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/cycle.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/csv.ts", import.meta.url), "utf8"),
+    readFile(
+      new URL("../app/components/LongitudinalDashboard.tsx", import.meta.url),
+      "utf8",
+    ),
+    readFile(new URL("../lib/longitudinal.ts", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(layout, /MitoTrace · Longitudinal Metabolomics Timeline/);
+  assert.match(component, /See how your pattern/);
+  assert.match(component, /Three entrances\. One mitochondrial core\./);
+  assert.match(component, /Not a diagnostic device/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(hosting, /"d1": "DB"/);
+  assert.doesNotMatch(component, /react-loading-skeleton|codex-preview/i);
+  assert.match(component, /Doctor target/);
+  assert.match(component, /Not detected/);
+  assert.match(component, /Decimal points are stored as\s+decimal commas/);
+  assert.match(component, /MetaboliteTooltip/);
+  assert.match(metabolism, /normalizeMeasurementsForStorage/);
+  assert.match(metabolism, /replace\("\.", ","\)/);
+  assert.match(interpretations, /Dopamine metabolite · HVA/);
+  assert.match(interpretations, /Serotonin metabolite · 5-HIAA/);
+  assert.match(
+    interpretations,
+    /High hippurate does not by itself mean “leaky gut”/,
+  );
+  assert.match(
+    interpretations,
+    /does not diagnose either condition/,
+  );
+  assert.match(cycle, /nutrients:/);
+  assert.match(cycle, /B1 → TPP/);
+  assert.match(css, /metabolite-tooltip/);
+  assert.match(component, /Import CSV/);
+  assert.match(component, /accept="\.csv,text\/csv"/);
+  assert.match(component, /Review them, then choose Save dataset/);
+  assert.match(csv, /export function importDatasetCsv/);
+  assert.match(csv, /Doctor target|doctor target/);
+  assert.match(csv, /notDetected/);
+  assert.match(csv, /replaceAll\("α", "alpha"\)/);
+  assert.match(component, /Sample comparability/);
+  assert.match(component, /Diet and intervention/);
+  assert.match(component, /Patient outcomes/);
+  assert.match(component, /Below quantification limit/);
+  assert.match(longitudinalComponent, /Play cycle changes/);
+  assert.match(longitudinalComponent, /Clinician report/);
+  assert.match(longitudinalComponent, /Same units only/);
+  assert.match(longitudinal, /comparisonQuality/);
+  assert.match(longitudinal, /metaboliteChanges/);
+  assert.match(css, /@media print/);
+
+  await access(new URL("../dist/server/index.js", import.meta.url));
+});

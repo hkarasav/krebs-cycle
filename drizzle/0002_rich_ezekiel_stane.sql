@@ -1,0 +1,1 @@
+ALTER TABLE `metabolite_datasets` ADD `metadata_json` text DEFAULT '{}' NOT NULL;

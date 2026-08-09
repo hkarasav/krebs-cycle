@@ -1,0 +1,533 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  comparisonQuality,
+  displayNumber,
+  metaboliteChanges,
+  normalizeLongitudinalDataset,
+  outcomeAverage,
+  sortedDatasets,
+} from "../../lib/longitudinal";
+import {
+  METABOLITES,
+  measurementStatus,
+  parseLocalizedNumber,
+  type DatasetPayload,
+  type RangeBasis,
+} from "../../lib/metabolism";
+
+const CORE_IDS = [
+  "citrate",
+  "aconitate",
+  "isocitrate",
+  "alpha-ketoglutarate",
+  "succinate",
+  "fumarate",
+  "malate",
+];
+
+const DEMO_SERIES: DatasetPayload[] = [
+  {
+    name: "Baseline",
+    sampleDate: "2025-08-01",
+    labName: "Illustrative laboratory",
+    notes: "Fictional values for the longitudinal demonstration.",
+    sampleContext: {
+      specimenType: "Urine",
+      laboratoryMethod: "GC-MS organic-acid panel",
+      collectionKind: "First morning spot",
+      collectionTime: "07:30",
+      fastingHours: "10",
+      urineNormalization: "Creatinine corrected",
+      exercise: "Usual activity",
+      recentIllness: "",
+      medicationContext: "No change",
+      menstrualContext: "Not recorded",
+    },
+    intervention: {
+      planName: "Clinician-guided Mediterranean pattern",
+      startDate: "2025-08-08",
+      foodsIncreased: "Legumes, vegetables, fish",
+      foodsReduced: "Ultra-processed snacks",
+      supplements: "Recorded by clinician",
+      medicationChanges: "None",
+      exerciseChanges: "Three walks weekly",
+      adherence: "",
+      significantEvents: "",
+      clinicianNote: "Illustrative plan only; not dietary advice.",
+    },
+    outcomes: {
+      energy: "4",
+      sleep: "5",
+      digestion: "4",
+      mood: "6",
+      exerciseTolerance: "4",
+      pain: "4",
+      weightKg: "79,4",
+      waistCm: "94",
+      primaryGoals: "Energy, digestion, exercise tolerance",
+    },
+    measurements: {
+      citrate: { value: "460", unit: "mmol/mol Cr", low: "100", high: "350" },
+      aconitate: { value: "38", unit: "mmol/mol Cr", low: "10", high: "30" },
+      isocitrate: { value: "26", unit: "mmol/mol Cr", low: "10", high: "35" },
+      "alpha-ketoglutarate": { value: "180", unit: "mmol/mol Cr", low: "20", high: "100" },
+      succinate: { value: "52", unit: "mmol/mol Cr", low: "5", high: "40" },
+      fumarate: { value: "8", unit: "mmol/mol Cr", low: "2", high: "15" },
+      malate: { value: "7", unit: "mmol/mol Cr", low: "2", high: "15" },
+    },
+  },
+  {
+    name: "Month 4",
+    sampleDate: "2025-12-01",
+    labName: "Illustrative laboratory",
+    notes: "Fictional values for the longitudinal demonstration.",
+    sampleContext: {
+      specimenType: "Urine",
+      laboratoryMethod: "GC-MS organic-acid panel",
+      collectionKind: "First morning spot",
+      collectionTime: "07:40",
+      fastingHours: "10",
+      urineNormalization: "Creatinine corrected",
+      exercise: "No intense exercise for 36 hours",
+      recentIllness: "",
+      medicationContext: "No change",
+      menstrualContext: "Not recorded",
+    },
+    intervention: {
+      planName: "Clinician-guided Mediterranean pattern",
+      startDate: "2025-08-08",
+      foodsIncreased: "Legumes, vegetables, fish",
+      foodsReduced: "Ultra-processed snacks",
+      supplements: "Recorded by clinician",
+      medicationChanges: "None",
+      exerciseChanges: "Three walks weekly",
+      adherence: "78",
+      significantEvents: "One week of travel",
+      clinicianNote: "Continue and reassess tolerability.",
+    },
+    outcomes: {
+      energy: "6",
+      sleep: "6",
+      digestion: "6",
+      mood: "7",
+      exerciseTolerance: "6",
+      pain: "3",
+      weightKg: "77,8",
+      waistCm: "91",
+      primaryGoals: "Energy, digestion, exercise tolerance",
+    },
+    measurements: {
+      citrate: { value: "390", unit: "mmol/mol Cr", low: "100", high: "350" },
+      aconitate: { value: "31", unit: "mmol/mol Cr", low: "10", high: "30" },
+      isocitrate: { value: "29", unit: "mmol/mol Cr", low: "10", high: "35" },
+      "alpha-ketoglutarate": { value: "132", unit: "mmol/mol Cr", low: "20", high: "100" },
+      succinate: { value: "41", unit: "mmol/mol Cr", low: "5", high: "40" },
+      fumarate: { value: "9", unit: "mmol/mol Cr", low: "2", high: "15" },
+      malate: { value: "8", unit: "mmol/mol Cr", low: "2", high: "15" },
+    },
+  },
+  {
+    name: "Month 8",
+    sampleDate: "2026-04-01",
+    labName: "Illustrative laboratory",
+    notes: "Fictional values for the longitudinal demonstration.",
+    sampleContext: {
+      specimenType: "Urine",
+      laboratoryMethod: "GC-MS organic-acid panel",
+      collectionKind: "First morning spot",
+      collectionTime: "07:25",
+      fastingHours: "11",
+      urineNormalization: "Creatinine corrected",
+      exercise: "No intense exercise for 36 hours",
+      recentIllness: "",
+      medicationContext: "No change",
+      menstrualContext: "Not recorded",
+    },
+    intervention: {
+      planName: "Clinician-guided Mediterranean pattern v2",
+      startDate: "2026-01-12",
+      foodsIncreased: "Same plan, more meal consistency",
+      foodsReduced: "Late evening meals",
+      supplements: "Recorded by clinician",
+      medicationChanges: "None",
+      exerciseChanges: "Walking plus two strength sessions",
+      adherence: "86",
+      significantEvents: "",
+      clinicianNote: "Illustrative plan only; not dietary advice.",
+    },
+    outcomes: {
+      energy: "7",
+      sleep: "7",
+      digestion: "7",
+      mood: "7",
+      exerciseTolerance: "7",
+      pain: "2",
+      weightKg: "76,9",
+      waistCm: "89",
+      primaryGoals: "Energy, digestion, exercise tolerance",
+    },
+    measurements: {
+      citrate: { value: "342", unit: "mmol/mol Cr", low: "100", high: "350" },
+      aconitate: { value: "27", unit: "mmol/mol Cr", low: "10", high: "30" },
+      isocitrate: { value: "30", unit: "mmol/mol Cr", low: "10", high: "35" },
+      "alpha-ketoglutarate": { value: "106", unit: "mmol/mol Cr", low: "20", high: "100" },
+      succinate: { value: "34", unit: "mmol/mol Cr", low: "5", high: "40" },
+      fumarate: { value: "10", unit: "mmol/mol Cr", low: "2", high: "15" },
+      malate: { value: "9", unit: "mmol/mol Cr", low: "2", high: "15" },
+    },
+  },
+  {
+    name: "Month 12",
+    sampleDate: "2026-08-01",
+    labName: "Illustrative laboratory",
+    notes: "Fictional values for the longitudinal demonstration.",
+    sampleContext: {
+      specimenType: "Urine",
+      laboratoryMethod: "GC-MS organic-acid panel",
+      collectionKind: "First morning spot",
+      collectionTime: "07:30",
+      fastingHours: "10",
+      urineNormalization: "Creatinine corrected",
+      exercise: "No intense exercise for 36 hours",
+      recentIllness: "",
+      medicationContext: "No change",
+      menstrualContext: "Not recorded",
+    },
+    intervention: {
+      planName: "Clinician-guided Mediterranean pattern v2",
+      startDate: "2026-01-12",
+      foodsIncreased: "Same plan, more meal consistency",
+      foodsReduced: "Late evening meals",
+      supplements: "Recorded by clinician",
+      medicationChanges: "None",
+      exerciseChanges: "Walking plus two strength sessions",
+      adherence: "88",
+      significantEvents: "",
+      clinicianNote: "Review sustained changes at the next visit.",
+    },
+    outcomes: {
+      energy: "8",
+      sleep: "7",
+      digestion: "8",
+      mood: "8",
+      exerciseTolerance: "8",
+      pain: "2",
+      weightKg: "76,2",
+      waistCm: "87",
+      primaryGoals: "Energy, digestion, exercise tolerance",
+    },
+    measurements: {
+      citrate: { value: "318", unit: "mmol/mol Cr", low: "100", high: "350" },
+      aconitate: { value: "25", unit: "mmol/mol Cr", low: "10", high: "30" },
+      isocitrate: { value: "31", unit: "mmol/mol Cr", low: "10", high: "35" },
+      "alpha-ketoglutarate": { value: "94", unit: "mmol/mol Cr", low: "20", high: "100" },
+      succinate: { value: "31", unit: "mmol/mol Cr", low: "5", high: "40" },
+      fumarate: { value: "10", unit: "mmol/mol Cr", low: "2", high: "15" },
+      malate: { value: "9", unit: "mmol/mol Cr", low: "2", high: "15" },
+    },
+  },
+].map(normalizeLongitudinalDataset);
+
+function dateLabel(value: string) {
+  if (!value) return "Date not recorded";
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }).format(date);
+}
+
+function idFor(dataset: DatasetPayload, index: number) {
+  return dataset.id ?? `${dataset.sampleDate}-${dataset.name}-${index}`;
+}
+
+export default function LongitudinalDashboard({
+  datasets,
+  current,
+  isDemo,
+  rangeBasis,
+  onLoad,
+  onEdit,
+}: {
+  datasets: DatasetPayload[];
+  current: DatasetPayload;
+  isDemo: boolean;
+  rangeBasis: RangeBasis;
+  onLoad: (dataset: DatasetPayload, demo: boolean) => void;
+  onEdit: () => void;
+}) {
+  const usingDemo = isDemo || datasets.length < 2;
+  const timeline = useMemo(
+    () => sortedDatasets(usingDemo ? DEMO_SERIES : datasets).map(normalizeLongitudinalDataset),
+    [datasets, usingDemo],
+  );
+  const [fromId, setFromId] = useState("");
+  const [toId, setToId] = useState("");
+  const [playing, setPlaying] = useState(false);
+  const [playIndex, setPlayIndex] = useState(0);
+
+  useEffect(() => {
+    if (!playing || timeline.length < 2) return;
+    const timer = window.setInterval(() => {
+      setPlayIndex((index) => {
+        const next = (index + 1) % timeline.length;
+        onLoad(timeline[next], usingDemo);
+        return next;
+      });
+    }, 1500);
+    return () => window.clearInterval(timer);
+  }, [onLoad, playing, timeline, usingDemo]);
+
+  const fallbackFromId = timeline[0] ? idFor(timeline[0], 0) : "";
+  const fallbackToId = timeline.at(-1)
+    ? idFor(timeline.at(-1)!, timeline.length - 1)
+    : "";
+  const selectedFromId = timeline.some((item, index) => idFor(item, index) === fromId)
+    ? fromId
+    : fallbackFromId;
+  const selectedToId = timeline.some((item, index) => idFor(item, index) === toId)
+    ? toId
+    : fallbackToId;
+  const fromIndex = timeline.findIndex((item, index) => idFor(item, index) === selectedFromId);
+  const toIndex = timeline.findIndex((item, index) => idFor(item, index) === selectedToId);
+  const earlier = timeline[fromIndex >= 0 ? fromIndex : 0];
+  const later = timeline[toIndex >= 0 ? toIndex : timeline.length - 1];
+  const changes = metaboliteChanges(earlier, later, rangeBasis);
+  const quality = comparisonQuality(earlier, later);
+  const improved = changes.filter((item) => item.classification === "improved");
+  const newlyOutside = changes.filter((item) => item.classification === "new");
+  const persistent = changes.filter((item) => item.classification === "persistent");
+  const earlierOutcome = outcomeAverage(earlier?.outcomes);
+  const laterOutcome = outcomeAverage(later?.outcomes);
+  const maxChange = Math.max(...changes.map((item) => Math.abs(item.percent ?? 0)), 1);
+
+  return (
+    <section className="longitudinal-section" id="timeline">
+      <div className="timeline-heading">
+        <div>
+          <span className="section-kicker">Your four-month review</span>
+          <h2>See what changed—and how trustworthy the comparison is.</h2>
+          <p>
+            Results are shown as measured abundance or urinary excretion, not
+            reaction speed. Diet and symptoms are placed on the same timeline
+            without claiming that one caused the other.
+          </p>
+        </div>
+        <div className="timeline-actions">
+          <button
+            className="button secondary"
+            onClick={() => {
+              setPlaying((value) => !value);
+              if (!playing) {
+                setPlayIndex(0);
+                onLoad(timeline[0], usingDemo);
+              }
+            }}
+            disabled={timeline.length < 2}
+          >
+            {playing ? "Pause timeline" : "Play cycle changes"}
+          </button>
+          <button className="button primary" onClick={() => window.print()}>
+            Clinician report
+          </button>
+        </div>
+      </div>
+
+      {usingDemo && (
+        <div className="demo-timeline-note">
+          <strong>Illustrative 12-month story</strong>
+          <span>
+            Save at least two examinations to replace this fictional series with your private timeline.
+          </span>
+          <button onClick={onEdit}>Add my first examination</button>
+        </div>
+      )}
+
+      <div className="timepoint-rail" aria-label="Examination timeline">
+        {timeline.map((item, index) => {
+          const active = current.sampleDate === item.sampleDate && current.name === item.name;
+          return (
+            <button
+              key={idFor(item, index)}
+              className={active || (playing && index === playIndex) ? "active" : ""}
+              onClick={() => {
+                setPlaying(false);
+                setPlayIndex(index);
+                onLoad(item, usingDemo);
+              }}
+            >
+              <span>{index === 0 ? "Baseline" : `Month ${index * 4}`}</span>
+              <strong>{item.name}</strong>
+              <small>{dateLabel(item.sampleDate)}</small>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="comparison-toolbar">
+        <label>
+          Compare from
+          <select value={selectedFromId} onChange={(event) => setFromId(event.target.value)}>
+            {timeline.map((item, index) => (
+              <option key={idFor(item, index)} value={idFor(item, index)}>
+                {item.name} · {dateLabel(item.sampleDate)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <span aria-hidden="true">→</span>
+        <label>
+          Compare to
+          <select value={selectedToId} onChange={(event) => setToId(event.target.value)}>
+            {timeline.map((item, index) => (
+              <option key={idFor(item, index)} value={idFor(item, index)}>
+                {item.name} · {dateLabel(item.sampleDate)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className={`quality-badge quality-${quality.level}`}>
+          <span>Comparison quality · {quality.score}%</span>
+          <strong>{quality.label}</strong>
+        </div>
+      </div>
+
+      <div className="longitudinal-metrics">
+        <article className="metric-improved">
+          <span>{improved.length.toString().padStart(2, "0")}</span>
+          <div><strong>Moved into range</strong><small>Since selected baseline</small></div>
+        </article>
+        <article className="metric-new">
+          <span>{newlyOutside.length.toString().padStart(2, "0")}</span>
+          <div><strong>Newly outside range</strong><small>Needs context, not a diagnosis</small></div>
+        </article>
+        <article className="metric-persistent">
+          <span>{persistent.length.toString().padStart(2, "0")}</span>
+          <div><strong>Persistent patterns</strong><small>Outside range at both visits</small></div>
+        </article>
+        <article className="metric-outcome">
+          <span>
+            {earlierOutcome !== null && laterOutcome !== null
+              ? `${laterOutcome >= earlierOutcome ? "+" : ""}${displayNumber(laterOutcome - earlierOutcome)}`
+              : "—"}
+          </span>
+          <div><strong>Outcome score change</strong><small>Patient-reported, 1–10 scale</small></div>
+        </article>
+      </div>
+
+      <div className="timeline-workbench">
+        <article className="change-panel">
+          <div className="panel-heading">
+            <div>
+              <span className="section-kicker">Measured changes</span>
+              <h3>Largest comparable shifts</h3>
+            </div>
+            <small>Same units only · decimal comma display</small>
+          </div>
+          <div className="change-list">
+            {changes.slice(0, 9).map((item) => (
+              <div className={`change-row change-${item.classification}`} key={item.id}>
+                <div>
+                  <strong>{item.name}</strong>
+                  <small>{item.classification.replace("new", "newly outside")}</small>
+                </div>
+                <div className="change-track" aria-hidden="true">
+                  <i style={{ width: `${Math.max(4, (Math.abs(item.percent ?? 0) / maxChange) * 100)}%` }} />
+                </div>
+                <span>
+                  {item.percent === null
+                    ? displayNumber(item.delta)
+                    : `${item.percent >= 0 ? "+" : ""}${displayNumber(item.percent)}%`}
+                </span>
+              </div>
+            ))}
+            {!changes.length && (
+              <p className="empty-comparison">
+                No directly comparable values were found. Check units and detection states.
+              </p>
+            )}
+          </div>
+        </article>
+
+        <aside className="comparison-context">
+          <div className="context-card">
+            <span>Why this quality score?</span>
+            <ul>{quality.reasons.slice(0, 4).map((reason) => <li key={reason}>{reason}</li>)}</ul>
+          </div>
+          <div className="context-card intervention-card">
+            <span>Intervention during this period</span>
+            <strong>{later?.intervention?.planName || "No diet plan recorded"}</strong>
+            <p>{later?.intervention?.foodsIncreased || "Foods increased were not recorded."}</p>
+            <dl>
+              <div><dt>Adherence</dt><dd>{later?.intervention?.adherence ? `${later.intervention.adherence}%` : "Not recorded"}</dd></div>
+              <div><dt>Exercise</dt><dd>{later?.intervention?.exerciseChanges || "No change recorded"}</dd></div>
+              <div><dt>Medication</dt><dd>{later?.intervention?.medicationChanges || "No change recorded"}</dd></div>
+            </dl>
+          </div>
+          <div className="context-card outcome-card">
+            <span>Patient outcomes at the later visit</span>
+            <div className="outcome-chips">
+              {[
+                ["Energy", later?.outcomes?.energy],
+                ["Sleep", later?.outcomes?.sleep],
+                ["Digestion", later?.outcomes?.digestion],
+                ["Exercise", later?.outcomes?.exerciseTolerance],
+              ].map(([label, value]) => (
+                <b key={label}>{label}<em>{value || "—"}/10</em></b>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div className="trend-panel">
+        <div className="panel-heading">
+          <div>
+            <span className="section-kicker">Personal trajectory</span>
+            <h3>Core-cycle values across all examinations</h3>
+          </div>
+          <small>Bar height is relative within each metabolite, not between metabolites.</small>
+        </div>
+        <div className="trend-grid">
+          {CORE_IDS.map((id) => {
+            const definition = METABOLITES.find((item) => item.id === id)!;
+            const values = timeline.map((item) => parseLocalizedNumber(item.measurements[id]?.value));
+            const maximum = Math.max(...values.map((value) => value ?? 0), 1);
+            return (
+              <article key={id}>
+                <strong>{definition.shortName ?? definition.name}</strong>
+                <div className="trend-bars" aria-label={`${definition.name} trend`}>
+                  {timeline.map((item, index) => {
+                    const value = values[index];
+                    const status = measurementStatus(item.measurements[id], rangeBasis);
+                    return (
+                      <span key={idFor(item, index)} title={`${item.name}: ${value ?? "not measured"}`}>
+                        <i className={`status-${status}`} style={{ height: `${value === null ? 4 : Math.max(8, (value / maximum) * 100)}%` }} />
+                      </span>
+                    );
+                  })}
+                </div>
+                <small>{values.at(-1) ?? "—"} {timeline.at(-1)?.measurements[id]?.unit ?? ""}</small>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="clinical-boundary">
+        <strong>Interpretation boundary</strong>
+        <p>
+          This timeline compares reported concentrations and patterns. It does
+          not calculate metabolic flux, diagnose an enzyme defect, or prove
+          that a dietary change caused a laboratory change. Unexpected or
+          persistent results belong in a clinician review.
+        </p>
+      </div>
+    </section>
+  );
+}

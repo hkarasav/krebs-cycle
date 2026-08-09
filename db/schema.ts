@@ -1,0 +1,24 @@
+import { sql } from "drizzle-orm";
+import { index, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+export const metaboliteDatasets = sqliteTable(
+  "metabolite_datasets",
+  {
+    id: text("id").primaryKey(),
+    ownerEmail: text("owner_email").notNull(),
+    name: text("name").notNull(),
+    sampleDate: text("sample_date").notNull().default(""),
+    labName: text("lab_name").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    measurementsJson: text("measurements_json").notNull().default("{}"),
+    metadataJson: text("metadata_json").notNull().default("{}"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    index("metabolite_datasets_owner_updated_idx").on(
+      table.ownerEmail,
+      table.updatedAt,
+    ),
+  ],
+);
