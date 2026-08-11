@@ -529,7 +529,25 @@ export default function LongitudinalDashboard({
                     );
                   })}
                 </div>
-                <small>{values.at(-1) ?? "—"} {timeline.at(-1)?.measurements[id]?.unit ?? ""}</small>
+                <div className="trend-values" aria-label={`${definition.name} values`}>
+                  {timeline.map((item, index) => {
+                    const value = values[index];
+                    const unit = item.measurements[id]?.unit ?? "";
+                    const valueLabel = value === null ? "not measured" : `${value} ${unit}`.trim();
+                    return (
+                      <span
+                        key={idFor(item, index)}
+                        aria-label={`${item.name}: ${valueLabel}`}
+                        title={`${item.name}: ${valueLabel}`}
+                      >
+                        {value ?? "—"}
+                      </span>
+                    );
+                  })}
+                </div>
+                <small className="trend-unit">
+                  {timeline.at(-1)?.measurements[id]?.unit || "Unit not recorded"}
+                </small>
               </article>
             );
           })}

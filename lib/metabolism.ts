@@ -177,7 +177,7 @@ export const METABOLITES: MetaboliteDefinition[] = [
   {
     id: "3-hydroxybutyrate",
     name: "3-Hydroxybutyric acid",
-    shortName: "β-Hydroxybutyrate",
+    shortName: "3-Hydroxybutyrate",
     category: "Carbohydrate & ketones",
     aliases: ["3-Hydroxybutyric"],
   },

@@ -107,7 +107,7 @@ const overrides: Record<string, Partial<MetaboliteInterpretation>> = {
     sourceLabel: "Pyruvate-dehydrogenase review",
   },
   "3-hydroxybutyrate": {
-    commonName: "β-Hydroxybutyrate · major ketone body",
+    commonName: "3-Hydroxybutyrate · major ketone body",
     meaning:
       "A liver-derived fuel that commonly rises with fasting, carbohydrate restriction or prolonged exercise.",
     high:
@@ -118,11 +118,11 @@ const overrides: Record<string, Partial<MetaboliteInterpretation>> = {
   acetoacetate: {
     commonName: "Acetoacetate · ketone body",
     meaning:
-      "Acetoacetate interconverts with β-hydroxybutyrate and can feed acetyl-CoA in extrahepatic tissues.",
+      "Acetoacetate interconverts with 3-hydroxybutyrate and can feed acetyl-CoA in extrahepatic tissues.",
     high:
-      "Interpret with β-hydroxybutyrate, glucose, fasting status and symptoms.",
+      "Interpret with 3-hydroxybutyrate, glucose, fasting status and symptoms.",
     low: "Low is common outside ketosis.",
-    synergies: "β-Hydroxybutyrate, fatty-acid oxidation and acetyl-CoA.",
+    synergies: "3-Hydroxybutyrate, fatty-acid oxidation and acetyl-CoA.",
   },
   pyroglutamate: {
     commonName: "5-Oxoproline · glutathione-cycle intermediate",
@@ -275,7 +275,7 @@ const overrides: Record<string, Partial<MetaboliteInterpretation>> = {
     high:
       "A marked persistent result needs specialist interpretation; it does not diagnose HMG-CoA lyase deficiency by itself.",
     low: "Low or undetected is usually not clinically interpretable.",
-    synergies: "3-Hydroxyisovalerate, acetoacetate and β-hydroxybutyrate.",
+    synergies: "3-Hydroxyisovalerate, acetoacetate and 3-hydroxybutyrate.",
   },
   dglA: {
     commonName: "DGLA · omega-6 intermediate",

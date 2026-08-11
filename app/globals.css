@@ -3174,6 +3174,29 @@ textarea:focus-visible {
 .trend-bars i.status-high { background: var(--red); }
 .trend-bars i.status-low { background: var(--amber); }
 .trend-bars i.status-not-detected { background: #a7a7a7; }
+.trend-values {
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+}
+.trend-values span {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trend-grid article > .trend-unit {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #eeeae1;
+}
 
 .clinical-boundary {
   display: grid;

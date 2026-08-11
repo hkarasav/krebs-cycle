@@ -76,6 +76,11 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(longitudinalComponent, /Metabolite category/);
   assert.match(longitudinalComponent, /CATEGORY_ORDER\.map/);
   assert.match(longitudinalComponent, /trendMetabolites\.map/);
+  assert.match(longitudinalComponent, /className="trend-values"/);
+  assert.match(longitudinalComponent, /aria-label=\{`\$\{item\.name\}: \$\{valueLabel\}`\}/);
+  assert.doesNotMatch(metabolism, /β-Hydroxybutyrate/);
+  assert.doesNotMatch(interpretations, /β-[Hh]ydroxybutyrate/);
+  assert.match(metabolism, /shortName: "3-Hydroxybutyrate"/);
   assert.match(longitudinal, /comparisonQuality/);
   assert.match(longitudinal, /metaboliteChanges/);
   assert.match(css, /@media print/);
