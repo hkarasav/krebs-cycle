@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import MetaboliteTooltip from "./MetaboliteTooltip";
 import {
   comparisonQuality,
   displayNumber,
@@ -517,7 +518,10 @@ export default function LongitudinalDashboard({
             const maximum = Math.max(...values.map((value) => value ?? 0), 1);
             return (
               <article key={id}>
-                <strong>{definition.shortName ?? definition.name}</strong>
+                <div className="trend-title">
+                  <strong>{definition.shortName ?? definition.name}</strong>
+                  <MetaboliteTooltip definition={definition} compact />
+                </div>
                 <div className="trend-bars" aria-label={`${definition.name} trend`}>
                   {timeline.map((item, index) => {
                     const value = values[index];

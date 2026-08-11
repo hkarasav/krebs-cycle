@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --ink: #172337;
   --ink-soft: #516072;
   --paper: #f7f3ea;
@@ -22,6 +23,28 @@
   --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
   --shadow: 0 18px 55px rgba(25, 35, 50, 0.1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e7edf5;
+  --ink-soft: #a8b6c7;
+  --paper: #0c141f;
+  --surface: #121d2a;
+  --surface-strong: #182534;
+  --line: #2a3a4c;
+  --line-dark: #4b5f74;
+  --red: #f07972;
+  --red-soft: #3e2528;
+  --green: #68c79a;
+  --green-soft: #1d3a2e;
+  --blue: #78b8df;
+  --blue-soft: #1c3548;
+  --amber: #e1a860;
+  --amber-soft: #3b3020;
+  --plum: #c5a4ca;
+  --plum-soft: #342b3a;
+  --shadow: 0 18px 55px rgba(0, 0, 0, 0.34);
 }
 
 * {
@@ -159,6 +182,15 @@ textarea:focus-visible {
   display: flex;
   justify-content: flex-end;
   gap: 9px;
+}
+
+.theme-toggle {
+  min-width: 112px;
+}
+
+.theme-toggle-icon {
+  font-size: 16px;
+  line-height: 1;
 }
 
 .button {
@@ -2569,6 +2601,17 @@ textarea:focus-visible {
     display: none;
   }
 
+  .header-actions .button.theme-toggle {
+    display: inline-flex;
+    width: 38px;
+    min-width: 38px;
+    padding: 0;
+  }
+
+  .theme-toggle-label {
+    display: none;
+  }
+
   .hero-shell {
     padding: 18px 14px 0;
   }
@@ -3165,7 +3208,8 @@ textarea:focus-visible {
 }
 .trend-grid { display: grid; grid-template-columns: repeat(7, minmax(100px, 1fr)); gap: 9px; margin-top: 25px; }
 .trend-grid article { min-width: 0; padding: 14px; border: 1px solid #e5e1d7; border-radius: 12px; background: #fff; }
-.trend-grid article > strong { display: block; min-height: 35px; font-size: 13px; }
+.trend-title { display: flex; min-height: 35px; align-items: flex-start; gap: 7px; }
+.trend-title > strong { min-width: 0; font-size: 13px; line-height: 1.3; }
 .trend-grid article > small { display: block; margin-top: 8px; overflow: hidden; color: var(--ink-soft); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .trend-bars { display: flex; align-items: flex-end; height: 104px; gap: 5px; padding-top: 10px; border-bottom: 1px solid var(--line-dark); }
 .trend-bars span { display: flex; align-items: flex-end; flex: 1; height: 100%; }
@@ -3230,12 +3274,263 @@ textarea:focus-visible {
 .detection-state-field select { min-height: 34px; padding: 5px 7px; font-size: 11px; }
 .detection-limit-input { min-height: 34px; margin-top: 5px; padding: 5px 7px; font-size: 11px; }
 
+/* Device-local dark theme */
+:root[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 6% 10%, rgba(240, 121, 114, 0.08), transparent 24rem),
+    var(--paper);
+}
+
+:root[data-theme="dark"] .site-header {
+  border-bottom-color: rgba(75, 95, 116, 0.75);
+  background: rgba(12, 20, 31, 0.92);
+}
+
+:root[data-theme="dark"] .site-header nav a,
+:root[data-theme="dark"] .trust-line {
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .button.secondary {
+  border-color: var(--line);
+  background: rgba(24, 37, 52, 0.76);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .button.secondary:hover:not(:disabled) {
+  border-color: var(--line-dark);
+  background: var(--surface-strong);
+}
+
+:root[data-theme="dark"] .button.primary,
+:root[data-theme="dark"] .fuel-tabs button.active,
+:root[data-theme="dark"] .category-strip button.active,
+:root[data-theme="dark"] .range-basis button.active {
+  border-color: #e7edf5;
+  background: #e7edf5;
+  color: #111a26;
+}
+
+:root[data-theme="dark"] .button.primary:hover:not(:disabled) {
+  background: #fff;
+}
+
+:root[data-theme="dark"] .hero {
+  background:
+    linear-gradient(115deg, rgba(24, 37, 52, 0.96), rgba(12, 20, 31, 0.74)),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 79px,
+      rgba(231, 237, 245, 0.035) 80px
+    );
+}
+
+:root[data-theme="dark"] .hero-preview,
+:root[data-theme="dark"] .mini-node,
+:root[data-theme="dark"] .route-stage,
+:root[data-theme="dark"] .metabolite-tooltip,
+:root[data-theme="dark"] .dataset-meta-form input,
+:root[data-theme="dark"] .entry-tools input,
+:root[data-theme="dark"] .measurement-table input,
+:root[data-theme="dark"] .notes-field textarea,
+:root[data-theme="dark"] .comparison-toolbar select,
+:root[data-theme="dark"] .context-fields input,
+:root[data-theme="dark"] .context-fields select,
+:root[data-theme="dark"] .context-fields textarea,
+:root[data-theme="dark"] .detection-state-field select,
+:root[data-theme="dark"] .detection-limit-input,
+:root[data-theme="dark"] .trend-panel-controls select,
+:root[data-theme="dark"] .trend-grid article,
+:root[data-theme="dark"] .context-entry-panel {
+  border-color: var(--line);
+  background: var(--surface-strong);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .fuel-tabs,
+:root[data-theme="dark"] .status-legend,
+:root[data-theme="dark"] .source-card,
+:root[data-theme="dark"] .timepoint-rail button {
+  background: rgba(24, 37, 52, 0.62);
+}
+
+:root[data-theme="dark"] .cycle-scroll {
+  background:
+    radial-gradient(circle at center, #182534 0, #111c28 45%, transparent 66%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 39px,
+      rgba(231, 237, 245, 0.025) 40px
+    );
+}
+
+:root[data-theme="dark"] .cycle-center {
+  background: rgba(18, 29, 42, 0.94);
+}
+
+:root[data-theme="dark"] .step-inspector {
+  background: #101a26;
+}
+
+:root[data-theme="dark"] .cycle-node.status-high {
+  background: var(--red-soft);
+}
+
+:root[data-theme="dark"] .cycle-node.status-normal {
+  background: var(--green-soft);
+}
+
+:root[data-theme="dark"] .cycle-node.status-low,
+:root[data-theme="dark"] .cycle-node.status-unscored,
+:root[data-theme="dark"] .cycle-node.status-unmeasured {
+  background: var(--blue-soft);
+}
+
+:root[data-theme="dark"] .cycle-node.status-not-detected,
+:root[data-theme="dark"] .table-status.status-not-detected,
+:root[data-theme="dark"] .non-detect-note {
+  background: #27313b;
+  color: #c0c8d1;
+}
+
+:root[data-theme="dark"] .cycle-node i {
+  border-color: var(--surface-strong);
+}
+
+:root[data-theme="dark"] .source-card:hover {
+  background: var(--surface-strong);
+}
+
+:root[data-theme="dark"] .dataset-callout,
+:root[data-theme="dark"] .notice {
+  border-color: #34485c;
+  background: #182534;
+  color: #f3f7fb;
+}
+
+:root[data-theme="dark"] .dataset-callout h2,
+:root[data-theme="dark"] .dataset-callout .button.secondary {
+  color: #f3f7fb;
+}
+
+:root[data-theme="dark"] .dataset-callout p {
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .dataset-callout .button.primary {
+  background: #e7edf5;
+  color: #111a26;
+}
+
+:root[data-theme="dark"] .measurement-table thead {
+  background: #172332;
+}
+
+:root[data-theme="dark"] .active-nutrients,
+:root[data-theme="dark"] .nutrient-panel {
+  border-color: #6f5935;
+  background: var(--amber-soft);
+}
+
+:root[data-theme="dark"] .active-nutrients span,
+:root[data-theme="dark"] .active-nutrients strong,
+:root[data-theme="dark"] .nutrient-panel > span,
+:root[data-theme="dark"] .care-banner p,
+:root[data-theme="dark"] .route-observation.status-watch {
+  color: var(--amber);
+}
+
+:root[data-theme="dark"] .nutrient.vitamin {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+:root[data-theme="dark"] .nutrient.mineral {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+:root[data-theme="dark"] .nutrient.molecule {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+:root[data-theme="dark"] .metabolite-help > summary {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}
+
+:root[data-theme="dark"] .metabolite-tooltip .tooltip-caution {
+  color: var(--amber);
+}
+
+:root[data-theme="dark"] .non-detect-note p,
+:root[data-theme="dark"] .clinical-boundary p {
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .entry-notice,
+:root[data-theme="dark"] .privacy-footer,
+:root[data-theme="dark"] .route-observation.status-balanced {
+  color: var(--green);
+}
+
+:root[data-theme="dark"] .route-observation.status-insufficient {
+  color: var(--blue);
+}
+
+:root[data-theme="dark"] .demo-timeline-note {
+  border-color: var(--plum);
+  background: var(--plum-soft);
+  color: #dbc9df;
+}
+
+:root[data-theme="dark"] .demo-timeline-note button {
+  color: var(--plum);
+}
+
+:root[data-theme="dark"] .intervention-card {
+  background: #172432;
+}
+
+:root[data-theme="dark"] .change-row {
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .change-track {
+  background: #2a3949;
+}
+
+:root[data-theme="dark"] .trend-grid article,
+:root[data-theme="dark"] .trend-grid article > .trend-unit {
+  border-color: var(--line);
+}
+
+@media (min-width: 1051px) {
+  .trend-grid article:nth-child(7n + 5) .metabolite-tooltip,
+  .trend-grid article:nth-child(7n + 6) .metabolite-tooltip,
+  .trend-grid article:nth-child(7n + 7) .metabolite-tooltip {
+    right: -8px;
+    left: auto;
+  }
+}
+
 @media (max-width: 1050px) {
   .longitudinal-metrics { grid-template-columns: 1fr 1fr; }
   .timeline-workbench { grid-template-columns: 1fr; }
   .trend-grid { grid-template-columns: repeat(4, minmax(100px, 1fr)); }
   .comparison-toolbar { grid-template-columns: 1fr auto 1fr; }
   .quality-badge { grid-column: 1 / -1; }
+  .trend-grid article:nth-child(4n + 3) .metabolite-tooltip,
+  .trend-grid article:nth-child(4n + 4) .metabolite-tooltip {
+    right: -8px;
+    left: auto;
+  }
 }
 
 @media (max-width: 720px) {
@@ -3252,12 +3547,34 @@ textarea:focus-visible {
   .change-track { grid-column: 1 / -1; grid-row: 2; }
   .trend-grid { grid-template-columns: 1fr 1fr; }
   .trend-panel-controls { flex-basis: auto; }
+  .trend-grid article:nth-child(odd) .metabolite-tooltip { right: auto; left: -8px; }
+  .trend-grid article:nth-child(even) .metabolite-tooltip { right: -8px; left: auto; }
   .clinical-boundary { grid-template-columns: 1fr; }
   .context-fields { grid-template-columns: 1fr; }
   .longitudinal-entry-grid { padding-right: 18px; padding-left: 18px; }
 }
 
 @media print {
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --ink: #172337;
+    --ink-soft: #516072;
+    --paper: #f7f3ea;
+    --surface: #fffdf8;
+    --surface-strong: #ffffff;
+    --line: #d9d5ca;
+    --line-dark: #b8b4a9;
+    --red: #c64a42;
+    --red-soft: #f8e4df;
+    --green: #36795f;
+    --green-soft: #e2efe8;
+    --blue: #3e759c;
+    --blue-soft: #e2edf4;
+    --amber: #b97a29;
+    --amber-soft: #f6ead6;
+    --plum: #6b536f;
+    --plum-soft: #eee7ef;
+  }
   .site-header,
   .hero-shell,
   .timeline-actions,

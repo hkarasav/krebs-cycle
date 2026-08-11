@@ -14,6 +14,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     csv,
     longitudinalComponent,
     longitudinal,
+    metaboliteTooltip,
   ] = await Promise.all([
     readFile(
       new URL("../app/components/KrebsExplorer.tsx", import.meta.url),
@@ -31,6 +32,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
       "utf8",
     ),
     readFile(new URL("../lib/longitudinal.ts", import.meta.url), "utf8"),
+    readFile(
+      new URL("../app/components/MetaboliteTooltip.tsx", import.meta.url),
+      "utf8",
+    ),
   ]);
 
   assert.match(layout, /MitoTrace · Longitudinal Metabolomics Timeline/);
@@ -77,10 +82,17 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(longitudinalComponent, /CATEGORY_ORDER\.map/);
   assert.match(longitudinalComponent, /trendMetabolites\.map/);
   assert.match(longitudinalComponent, /className="trend-values"/);
+  assert.match(longitudinalComponent, /MetaboliteTooltip definition=\{definition\}/);
   assert.match(longitudinalComponent, /aria-label=\{`\$\{item\.name\}: \$\{valueLabel\}`\}/);
   assert.doesNotMatch(metabolism, /β-Hydroxybutyrate/);
   assert.doesNotMatch(interpretations, /β-[Hh]ydroxybutyrate/);
   assert.match(metabolism, /shortName: "3-Hydroxybutyrate"/);
+  assert.match(component, /mitotrace-theme/);
+  assert.match(component, /className="button secondary compact theme-toggle"/);
+  assert.match(css, /:root\[data-theme="dark"\]/);
+  assert.match(metaboliteTooltip, /When high/);
+  assert.match(metaboliteTooltip, /When low/);
+  assert.match(metaboliteTooltip, /Works with/);
   assert.match(longitudinal, /comparisonQuality/);
   assert.match(longitudinal, /metaboliteChanges/);
   assert.match(css, /@media print/);

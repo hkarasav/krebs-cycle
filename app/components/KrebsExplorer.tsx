@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LongitudinalDashboard from "./LongitudinalDashboard";
+import MetaboliteTooltip from "./MetaboliteTooltip";
 import {
   CYCLE_NODES,
   CYCLE_STEPS,
@@ -12,10 +13,7 @@ import {
   type StepStatus,
 } from "../../lib/cycle";
 import { importDatasetCsv } from "../../lib/csv";
-import {
-  getMetaboliteInterpretation,
-  type MetaboliteInterpretation,
-} from "../../lib/interpretations";
+import { getMetaboliteInterpretation } from "../../lib/interpretations";
 import {
   CATEGORY_ORDER,
   EMPTY_MEASUREMENT,
@@ -32,7 +30,6 @@ import {
   type Measurement,
   type MeasurementStatus,
   type MetaboliteCategory,
-  type MetaboliteDefinition,
   type PatientOutcomes,
   type RangeBasis,
   type SampleContext,
@@ -315,45 +312,6 @@ function StatusLegend({ rangeBasis }: { rangeBasis: RangeBasis }) {
         <i className="legend-dot status-not-detected" /> grey · not detected
       </span>
     </div>
-  );
-}
-
-function MetaboliteTooltip({
-  definition,
-  compact = false,
-}: {
-  definition: MetaboliteDefinition;
-  compact?: boolean;
-}) {
-  const guide: MetaboliteInterpretation =
-    getMetaboliteInterpretation(definition);
-
-  return (
-    <details className={`metabolite-help ${compact ? "compact" : ""}`}>
-      <summary aria-label={`What ${definition.name} means`}>i</summary>
-      <div className="metabolite-tooltip" role="tooltip">
-        <strong>{guide.commonName}</strong>
-        <p>{guide.meaning}</p>
-        <dl>
-          <div>
-            <dt>When high</dt>
-            <dd>{guide.high}</dd>
-          </div>
-          <div>
-            <dt>When low</dt>
-            <dd>{guide.low}</dd>
-          </div>
-          <div>
-            <dt>Works with</dt>
-            <dd>{guide.synergies}</dd>
-          </div>
-        </dl>
-        <p className="tooltip-caution">{guide.caution}</p>
-        <a href={guide.source} target="_blank" rel="noreferrer">
-          {guide.sourceLabel} <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-    </details>
   );
 }
 
@@ -1571,6 +1529,7 @@ export default function KrebsExplorer() {
   const [isDemo, setIsDemo] = useState(true);
   const [notice, setNotice] = useState("");
   const [rangeBasis, setRangeBasis] = useState<RangeBasis>("lab");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const csvInputRef = useRef<HTMLInputElement>(null);
 
   const summary = useMemo(
@@ -1590,6 +1549,35 @@ export default function KrebsExplorer() {
   useEffect(() => {
     void refreshDatasets();
   }, []);
+
+  useEffect(() => {
+    let preferredTheme: "light" | "dark" = window.matchMedia(
+      "(prefers-color-scheme: dark)",
+    ).matches
+      ? "dark"
+      : "light";
+    try {
+      const savedTheme = window.localStorage.getItem("mitotrace-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        preferredTheme = savedTheme;
+      }
+    } catch {
+      // Theme selection still works when browser storage is unavailable.
+    }
+    setTheme(preferredTheme);
+    document.documentElement.dataset.theme = preferredTheme;
+  }, []);
+
+  function toggleTheme() {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    try {
+      window.localStorage.setItem("mitotrace-theme", nextTheme);
+    } catch {
+      // Keep the current session themed even if the preference cannot be saved.
+    }
+  }
 
   async function refreshDatasets() {
     try {
@@ -1740,6 +1728,19 @@ export default function KrebsExplorer() {
           <a href="#evidence">Evidence</a>
         </nav>
         <div className="header-actions">
+          <button
+            className="button secondary compact theme-toggle"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            aria-pressed={theme === "dark"}
+          >
+            <span className="theme-toggle-icon" aria-hidden="true">
+              {theme === "dark" ? "☀" : "☾"}
+            </span>
+            <span className="theme-toggle-label">
+              {theme === "dark" ? "Light" : "Dark"} theme
+            </span>
+          </button>
           <input
             ref={csvInputRef}
             className="visually-hidden"
