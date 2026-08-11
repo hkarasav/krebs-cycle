@@ -3132,6 +3132,37 @@ textarea:focus-visible {
 .outcome-chips em { color: var(--blue); font-family: var(--serif); font-size: 20px; font-style: normal; }
 
 .trend-panel { margin-top: 14px; padding: 25px; }
+.trend-panel-controls {
+  display: grid;
+  flex: 0 0 min(340px, 100%);
+  gap: 6px;
+}
+.trend-panel-controls label {
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.trend-panel-controls select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 38px 9px 12px;
+  border: 1px solid var(--line-dark);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: 750 13px/1.2 var(--sans);
+  cursor: pointer;
+}
+.trend-panel-controls select:focus-visible {
+  outline: 3px solid rgba(49, 107, 149, 0.2);
+  outline-offset: 2px;
+}
+.trend-panel-controls small {
+  max-width: none;
+  text-align: left;
+}
 .trend-grid { display: grid; grid-template-columns: repeat(7, minmax(100px, 1fr)); gap: 9px; margin-top: 25px; }
 .trend-grid article { min-width: 0; padding: 14px; border: 1px solid #e5e1d7; border-radius: 12px; background: #fff; }
 .trend-grid article > strong { display: block; min-height: 35px; font-size: 13px; }
@@ -3197,6 +3228,7 @@ textarea:focus-visible {
   .change-row { grid-template-columns: 1fr 65px; }
   .change-track { grid-column: 1 / -1; grid-row: 2; }
   .trend-grid { grid-template-columns: 1fr 1fr; }
+  .trend-panel-controls { flex-basis: auto; }
   .clinical-boundary { grid-template-columns: 1fr; }
   .context-fields { grid-template-columns: 1fr; }
   .longitudinal-entry-grid { padding-right: 18px; padding-left: 18px; }

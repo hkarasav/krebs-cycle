@@ -10,22 +10,14 @@ import {
   sortedDatasets,
 } from "../../lib/longitudinal";
 import {
+  CATEGORY_ORDER,
   METABOLITES,
   measurementStatus,
   parseLocalizedNumber,
   type DatasetPayload,
+  type MetaboliteCategory,
   type RangeBasis,
 } from "../../lib/metabolism";
-
-const CORE_IDS = [
-  "citrate",
-  "aconitate",
-  "isocitrate",
-  "alpha-ketoglutarate",
-  "succinate",
-  "fumarate",
-  "malate",
-];
 
 const DEMO_SERIES: DatasetPayload[] = [
   {
@@ -270,6 +262,13 @@ export default function LongitudinalDashboard({
   const [toId, setToId] = useState("");
   const [playing, setPlaying] = useState(false);
   const [playIndex, setPlayIndex] = useState(0);
+  const [trendCategory, setTrendCategory] =
+    useState<MetaboliteCategory>("Krebs cycle");
+
+  const trendMetabolites = useMemo(
+    () => METABOLITES.filter((item) => item.category === trendCategory),
+    [trendCategory],
+  );
 
   useEffect(() => {
     if (!playing || timeline.length < 2) return;
@@ -489,13 +488,31 @@ export default function LongitudinalDashboard({
         <div className="panel-heading">
           <div>
             <span className="section-kicker">Personal trajectory</span>
-            <h3>Core-cycle values across all examinations</h3>
+            <h3>{trendCategory} values across all examinations</h3>
           </div>
-          <small>Bar height is relative within each metabolite, not between metabolites.</small>
+          <div className="trend-panel-controls">
+            <label htmlFor="trajectory-category">Metabolite category</label>
+            <select
+              id="trajectory-category"
+              value={trendCategory}
+              onChange={(event) =>
+                setTrendCategory(event.target.value as MetaboliteCategory)
+              }
+            >
+              {CATEGORY_ORDER.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            <small>
+              Bar height is relative within each metabolite, not between metabolites.
+            </small>
+          </div>
         </div>
         <div className="trend-grid">
-          {CORE_IDS.map((id) => {
-            const definition = METABOLITES.find((item) => item.id === id)!;
+          {trendMetabolites.map((definition) => {
+            const id = definition.id;
             const values = timeline.map((item) => parseLocalizedNumber(item.measurements[id]?.value));
             const maximum = Math.max(...values.map((value) => value ?? 0), 1);
             return (
