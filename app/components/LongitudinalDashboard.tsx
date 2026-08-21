@@ -511,10 +511,26 @@ export default function LongitudinalDashboard({
             </small>
           </div>
         </div>
+        <div className="trend-legend" aria-label="Trajectory chart legend">
+          <span><i className="status-high" /> Above range</span>
+          <span><i className="status-normal" /> Within range</span>
+          <span><i className="status-low" /> Below range</span>
+          <span><i className="status-unscored" /> Needs context</span>
+          <span><i className="status-not-detected" /> Not detected</span>
+          <small>Select <b>i</b> beside a metabolite for interpretation notes.</small>
+        </div>
         <div className="trend-grid">
           {trendMetabolites.map((definition) => {
             const id = definition.id;
             const values = timeline.map((item) => parseLocalizedNumber(item.measurements[id]?.value));
+            const units = Array.from(
+              new Set(
+                timeline
+                  .map((item) => item.measurements[id]?.unit?.trim())
+                  .filter((unit): unit is string => Boolean(unit)),
+              ),
+            );
+            const unitsMatch = units.length <= 1;
             const maximum = Math.max(...values.map((value) => value ?? 0), 1);
             return (
               <article key={id}>
@@ -522,13 +538,23 @@ export default function LongitudinalDashboard({
                   <strong>{definition.shortName ?? definition.name}</strong>
                   <MetaboliteTooltip definition={definition} compact />
                 </div>
-                <div className="trend-bars" aria-label={`${definition.name} trend`}>
+                <div
+                  className={`trend-bars ${unitsMatch ? "" : "units-mixed"}`}
+                  aria-label={`${definition.name} trend${unitsMatch ? "" : "; units differ between examinations"}`}
+                >
                   {timeline.map((item, index) => {
                     const value = values[index];
                     const status = measurementStatus(item.measurements[id], rangeBasis);
+                    const barHeight =
+                      value === null || !unitsMatch
+                        ? 4
+                        : Math.max(8, (value / maximum) * 100);
                     return (
-                      <span key={idFor(item, index)} title={`${item.name}: ${value ?? "not measured"}`}>
-                        <i className={`status-${status}`} style={{ height: `${value === null ? 4 : Math.max(8, (value / maximum) * 100)}%` }} />
+                      <span
+                        key={idFor(item, index)}
+                        title={`${item.name}: ${value ?? "not measured"}${unitsMatch ? "" : " (different units)"}`}
+                      >
+                        <i className={`status-${status}`} style={{ height: `${barHeight}%` }} />
                       </span>
                     );
                   })}
@@ -538,19 +564,23 @@ export default function LongitudinalDashboard({
                     const value = values[index];
                     const unit = item.measurements[id]?.unit ?? "";
                     const valueLabel = value === null ? "not measured" : `${value} ${unit}`.trim();
+                    const displayedValue = item.measurements[id]?.value?.trim() || "—";
                     return (
                       <span
                         key={idFor(item, index)}
                         aria-label={`${item.name}: ${valueLabel}`}
                         title={`${item.name}: ${valueLabel}`}
                       >
-                        {value ?? "—"}
+                        <small>{index === 0 ? "Base" : item.name}</small>
+                        <b>{displayedValue}</b>
                       </span>
                     );
                   })}
                 </div>
                 <small className="trend-unit">
-                  {timeline.at(-1)?.measurements[id]?.unit || "Unit not recorded"}
+                  {unitsMatch
+                    ? units[0] || "Unit not recorded"
+                    : "Different units recorded · bar heights hidden"}
                 </small>
               </article>
             );

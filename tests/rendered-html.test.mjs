@@ -82,12 +82,16 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(longitudinalComponent, /CATEGORY_ORDER\.map/);
   assert.match(longitudinalComponent, /trendMetabolites\.map/);
   assert.match(longitudinalComponent, /className="trend-values"/);
+  assert.match(longitudinalComponent, /Different units recorded · bar heights hidden/);
+  assert.match(longitudinalComponent, /index === 0 \? "Base" : item\.name/);
   assert.match(longitudinalComponent, /MetaboliteTooltip definition=\{definition\}/);
+  assert.match(longitudinalComponent, /Trajectory chart legend/);
   assert.match(longitudinalComponent, /aria-label=\{`\$\{item\.name\}: \$\{valueLabel\}`\}/);
   assert.doesNotMatch(metabolism, /β-Hydroxybutyrate/);
   assert.doesNotMatch(interpretations, /β-[Hh]ydroxybutyrate/);
   assert.match(metabolism, /shortName: "3-Hydroxybutyrate"/);
   assert.match(component, /mitotrace-theme/);
+  assert.match(layout, /themeBootScript/);
   assert.match(component, /className="button secondary compact theme-toggle"/);
   assert.match(css, /:root\[data-theme="dark"\]/);
   assert.match(metaboliteTooltip, /When high/);
