@@ -277,6 +277,16 @@ const OUTCOME_SERIES = [
   { key: "waistCm", label: "Waist", unit: "cm" },
 ] as const;
 
+function bytesToBase64(value: Uint8Array) {
+  let binary = "";
+  value.forEach((byte) => { binary += String.fromCharCode(byte); });
+  return window.btoa(binary);
+}
+
+function encryptedPackageHtml(ciphertext: string, salt: string, iv: string) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MitoTrace encrypted clinician package</title><style>body{margin:0;background:#f3efe6;color:#172337;font:16px/1.55 system-ui,sans-serif}.shell{max-width:780px;margin:7vh auto;padding:36px;background:#fffdf8;border:1px solid #d9d5ca;border-radius:18px;box-shadow:0 20px 60px #1b28351a}h1{font:42px/1.05 Georgia,serif;margin:0 0 12px}p{color:#516072}label{display:grid;gap:7px;font-weight:750}input{padding:12px;border:1px solid #b8b4a9;border-radius:9px;font:inherit}button{margin-top:12px;padding:12px 16px;border:0;border-radius:9px;background:#315f82;color:white;font-weight:800;cursor:pointer}pre{display:none;margin-top:28px;padding-top:24px;border-top:1px solid #d9d5ca;white-space:pre-wrap;font:14px/1.6 system-ui,sans-serif}.error{color:#b33e39;font-weight:700}@media print{label,button,.intro,.error{display:none}.shell{max-width:none;margin:0;border:0;box-shadow:none}pre{display:block!important}}</style></head><body><main class="shell"><h1>MitoTrace clinician package</h1><p class="intro">This file is encrypted. Enter the passphrase supplied separately by the patient.</p><label>Package passphrase<input id="pass" type="password" autocomplete="current-password"></label><button id="unlock">Unlock report</button><p id="error" class="error" role="alert"></p><pre id="report"></pre></main><script>const cipher=${JSON.stringify(ciphertext)},salt=${JSON.stringify(salt)},iv=${JSON.stringify(iv)};const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));document.getElementById('unlock').onclick=async()=>{const error=document.getElementById('error'),report=document.getElementById('report');error.textContent='';try{const pass=document.getElementById('pass').value;const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:from64(salt),iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(iv)},key,from64(cipher));report.textContent=new TextDecoder().decode(plain);report.style.display='block';document.querySelector('label').style.display='none';document.getElementById('unlock').style.display='none'}catch{error.textContent='The passphrase is incorrect or this package is damaged.'}};</script></body></html>`;
+}
+
 export default function LongitudinalDashboard({
   datasets,
   current,
@@ -312,6 +322,9 @@ export default function LongitudinalDashboard({
   const [reportSections, setReportSections] = useState({ comparison: true, context: true, outcomes: true, trajectory: true });
   const [favouriteIds, setFavouriteIds] = useState<string[]>([]);
   const [favouritesOnly, setFavouritesOnly] = useState(false);
+  const [sharePassphrase, setSharePassphrase] = useState("");
+  const [sharePassphraseAgain, setSharePassphraseAgain] = useState("");
+  const [shareMessage, setShareMessage] = useState("");
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -437,6 +450,47 @@ export default function LongitudinalDashboard({
       try { window.localStorage.setItem(TRAJECTORY_FAVOURITES_KEY, JSON.stringify(next)); } catch { /* Preference remains active for this session. */ }
       return next;
     });
+  }
+
+  async function downloadEncryptedClinicianPackage() {
+    if (sharePassphrase.length < 12) { setShareMessage("Use a passphrase of at least 12 characters."); return; }
+    if (sharePassphrase !== sharePassphraseAgain) { setShareMessage("The two passphrases do not match."); return; }
+    const lines = [
+      "MITOTRACE CLINICIAN HANDOFF",
+      `Created: ${new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short" }).format(new Date())}`,
+      "",
+      `Comparison: ${earlier?.name ?? "Not recorded"} (${dateLabel(earlier?.sampleDate ?? "")}) → ${later?.name ?? "Not recorded"} (${dateLabel(later?.sampleDate ?? "")})`,
+      `Comparison quality: ${quality.label} (${quality.score}%) · ${comparisonSpanLabel(earlier, later)}`,
+      "",
+    ];
+    if (reportSections.comparison) {
+      lines.push("MEASURED CHANGES", ...changes.map((item) => `${item.name}: ${item.percent === null ? displayNumber(item.delta) : `${item.percent >= 0 ? "+" : ""}${displayNumber(item.percent)}%`} · ${item.classification.replace("new", "newly outside")}`), "");
+    }
+    if (reportSections.context) {
+      lines.push("COLLECTION AND INTERVENTION CONTEXT", `Earlier laboratory: ${earlier?.labName || "Not recorded"}`, `Later laboratory: ${later?.labName || "Not recorded"}`, `Later method: ${later?.sampleContext?.laboratoryMethod || "Not recorded"}`, `Intervention: ${later?.intervention?.planName || "Not recorded"}`, `Foods increased: ${later?.intervention?.foodsIncreased || "Not recorded"}`, `Foods reduced: ${later?.intervention?.foodsReduced || "Not recorded"}`, `Medication changes: ${later?.intervention?.medicationChanges || "Not recorded"}`, "");
+    }
+    if (reportSections.outcomes) {
+      lines.push("PATIENT OUTCOMES", ...OUTCOME_SERIES.map((definition) => `${definition.label}: ${timeline.map((item) => `${item.name} ${item.outcomes?.[definition.key] || "—"}${definition.unit}`).join(" · ")}`), "");
+    }
+    if (reportSections.trajectory) {
+      lines.push(`${favouritesOnly ? "FAVOURITE" : trendCategory.toUpperCase()} METABOLITE TRAJECTORY`, ...trendMetabolites.map((definition) => `${definition.name}: ${timeline.map((item) => `${item.name} ${item.measurements[definition.id]?.value || "—"} ${item.measurements[definition.id]?.unit || ""}`.trim()).join(" · ")}`), "");
+    }
+    lines.push("INTERPRETATION BOUNDARY", "This report compares reported concentrations and patterns. It does not calculate metabolic flux, diagnose an enzyme defect, or prove that a dietary change caused a laboratory change. Unexpected or persistent results belong in clinician review.");
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(sharePassphrase), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250_000, hash: "SHA-256" }, material, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+    const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(lines.join("\n")));
+    const html = encryptedPackageHtml(bytesToBase64(new Uint8Array(encrypted)), bytesToBase64(salt), bytesToBase64(iv));
+    const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `mitotrace-clinician-package-${new Date().toISOString().slice(0, 10)}.html`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+    setSharePassphrase("");
+    setSharePassphraseAgain("");
+    setShareMessage("Encrypted package downloaded. Send its passphrase through a different secure channel.");
   }
 
   return (
@@ -857,7 +911,7 @@ export default function LongitudinalDashboard({
             </header>
             <div className="report-builder-body">
               <div className="report-visit-summary"><span>Comparison</span><strong>{earlier?.name} → {later?.name}</strong><small>{comparisonSpanLabel(earlier, later)}</small></div>
-              {([
+              {([ 
                 ["comparison", "Comparison summary and measured changes"],
                 ["context", "Collection, intervention and clinical context"],
                 ["outcomes", "Individual patient outcome trajectories"],
@@ -865,6 +919,14 @@ export default function LongitudinalDashboard({
               ] as const).map(([key, label]) => (
                 <label className="report-option" key={key}><input type="checkbox" checked={reportSections[key]} onChange={(event) => setReportSections((current) => ({ ...current, [key]: event.target.checked }))} /><span>{label}</span></label>
               ))}
+              <div className="encrypted-share-panel">
+                <div><span>Encrypted clinician package</span><small>Creates a self-contained file protected with AES-256 encryption. The passphrase is never uploaded or stored.</small></div>
+                <label>Passphrase<input type="password" value={sharePassphrase} minLength={12} autoComplete="new-password" onChange={(event) => { setSharePassphrase(event.target.value); setShareMessage(""); }} /></label>
+                <label>Confirm passphrase<input type="password" value={sharePassphraseAgain} minLength={12} autoComplete="new-password" onChange={(event) => { setSharePassphraseAgain(event.target.value); setShareMessage(""); }} /></label>
+                <button className="button secondary" type="button" onClick={() => void downloadEncryptedClinicianPackage()}>Download encrypted package</button>
+                {shareMessage && <p className="share-message" role="status">{shareMessage}</p>}
+                <p className="share-guidance">Send the file and its passphrase through different secure channels. Anyone who has both can read the report.</p>
+              </div>
               <p className="report-boundary-note">The report preserves the interpretation boundary and does not diagnose a condition or establish causation.</p>
             </div>
             <footer className="drawer-footer"><p>PDF availability depends on your browser’s print options.</p><div><button className="button secondary" onClick={() => setReportOpen(false)}>Cancel</button><button className="button primary" onClick={() => { setReportPrinting(true); setReportOpen(false); window.setTimeout(() => window.print(), 80); }}>Print or save PDF</button></div></footer>

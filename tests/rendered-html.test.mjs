@@ -101,6 +101,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(longitudinalComponent, /Show this metabolite in the trajectory/);
   assert.match(longitudinalComponent, /Outcomes across examinations/);
   assert.match(longitudinalComponent, /Build report/);
+  assert.match(longitudinalComponent, /Encrypted clinician package/);
+  assert.match(longitudinalComponent, /crypto\.subtle\.deriveKey/);
+  assert.match(longitudinalComponent, /AES-GCM/);
+  assert.match(longitudinalComponent, /PBKDF2/);
   assert.match(longitudinalComponent, /Data-quality centre/);
   assert.match(longitudinalComponent, /Show favourites/);
   assert.match(longitudinalComponent, /Metabolite category/);
