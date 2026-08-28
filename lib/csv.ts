@@ -12,6 +12,39 @@ export type CsvImportResult = {
   skippedCount: number;
 };
 
+export type CsvColumnField =
+  | "metabolite"
+  | "value"
+  | "unit"
+  | "notDetected"
+  | "detectionState"
+  | "detectionLimit"
+  | "labLow"
+  | "labHigh"
+  | "doctorLow"
+  | "doctorHigh";
+
+export type CsvColumnMapping = Partial<Record<CsvColumnField, string>>;
+
+export type CsvInspection = {
+  headers: string[];
+  mapping: CsvColumnMapping;
+  signature: string;
+};
+
+export const CSV_COLUMN_FIELDS: Array<{ field: CsvColumnField; label: string }> = [
+  { field: "metabolite", label: "Metabolite name" },
+  { field: "value", label: "Result value" },
+  { field: "unit", label: "Unit" },
+  { field: "labLow", label: "Laboratory low" },
+  { field: "labHigh", label: "Laboratory high" },
+  { field: "doctorLow", label: "Doctor target low" },
+  { field: "doctorHigh", label: "Doctor target high" },
+  { field: "detectionState", label: "Detection state" },
+  { field: "detectionLimit", label: "Reported limit" },
+  { field: "notDetected", label: "Not detected flag" },
+];
+
 function parseRows(text: string, delimiter: string) {
   const rows: string[][] = [];
   let row: string[] = [];
@@ -130,6 +163,17 @@ function cellAt(row: string[], index: number) {
   return index >= 0 ? (row[index] ?? "").trim() : "";
 }
 
+function headerName(headers: string[], index: number) {
+  return index >= 0 ? headers[index] ?? "" : "";
+}
+
+function mappedHeaderIndex(headers: string[], savedHeader: string | undefined, fallback: number) {
+  if (!savedHeader) return fallback;
+  const normalized = normalizedLabel(savedHeader);
+  const match = headers.findIndex((header) => normalizedLabel(header) === normalized);
+  return match >= 0 ? match : fallback;
+}
+
 function isNotDetected(value: string) {
   const normalized = normalizedLabel(value);
   return [
@@ -178,9 +222,44 @@ function metadataBeforeHeader(rows: string[][], headerIndex: number) {
   );
 }
 
+export function inspectDatasetCsv(csvText: string): CsvInspection {
+  if (!csvText.trim()) throw new Error("The selected CSV file is empty.");
+  const detected = rowsWithDetectedDelimiter(csvText);
+  if (detected.headerIndex < 0) {
+    throw new Error("The CSV needs a Metabolite column and at least one result column.");
+  }
+  const headers = detected.rows[detected.headerIndex];
+  const indices = detectedColumns(headers);
+  return {
+    headers,
+    mapping: Object.fromEntries(
+      Object.entries(indices)
+        .filter(([, index]) => index >= 0)
+        .map(([field, index]) => [field, headerName(headers, index)]),
+    ) as CsvColumnMapping,
+    signature: headers.map(normalizedLabel).join("|"),
+  };
+}
+
+function detectedColumns(headers: string[]) {
+  return {
+    metabolite: headerColumn(headers, ["metabolite", "substance", "analyte"]),
+    value: headerColumn(headers, ["value", "result"]),
+    unit: headerColumn(headers, ["unit", "units"]),
+    notDetected: headerColumn(headers, ["not detected", "non detect", "nd"]),
+    detectionState: headerColumn(headers, ["result state", "detection state"]),
+    detectionLimit: headerColumn(headers, ["reported limit", "detection limit", "quantification limit"]),
+    labLow: headerColumn(headers, ["lab low", "reference low", "reference range low", "low"]),
+    labHigh: headerColumn(headers, ["lab high", "reference high", "reference range high", "high"]),
+    doctorLow: headerColumn(headers, ["doctor low", "doctor target low", "recommended low"]),
+    doctorHigh: headerColumn(headers, ["doctor high", "doctor target high", "recommended high"]),
+  };
+}
+
 export function importDatasetCsv(
   csvText: string,
   fileName = "Imported dataset.csv",
+  savedMapping?: CsvColumnMapping,
 ): CsvImportResult {
   if (!csvText.trim()) throw new Error("The selected CSV file is empty.");
 
@@ -193,44 +272,13 @@ export function importDatasetCsv(
   }
 
   const headers = detected.rows[headerIndex];
-  const columns = {
-    metabolite: 0,
-    value: headerColumn(headers, ["value", "result"]),
-    unit: headerColumn(headers, ["unit", "units"]),
-    notDetected: headerColumn(headers, [
-      "not detected",
-      "non detect",
-      "nd",
+  const detectedColumnsForFile = detectedColumns(headers);
+  const columns = Object.fromEntries(
+    Object.entries(detectedColumnsForFile).map(([field, fallback]) => [
+      field,
+      mappedHeaderIndex(headers, savedMapping?.[field as CsvColumnField], fallback),
     ]),
-    detectionState: headerColumn(headers, ["result state", "detection state"]),
-    detectionLimit: headerColumn(headers, [
-      "reported limit",
-      "detection limit",
-      "quantification limit",
-    ]),
-    labLow: headerColumn(headers, [
-      "lab low",
-      "reference low",
-      "reference range low",
-      "low",
-    ]),
-    labHigh: headerColumn(headers, [
-      "lab high",
-      "reference high",
-      "reference range high",
-      "high",
-    ]),
-    doctorLow: headerColumn(headers, [
-      "doctor low",
-      "doctor target low",
-      "recommended low",
-    ]),
-    doctorHigh: headerColumn(headers, [
-      "doctor high",
-      "doctor target high",
-      "recommended high",
-    ]),
-  };
+  ) as Record<CsvColumnField, number>;
 
   if (
     [

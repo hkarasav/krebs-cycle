@@ -1,4 +1,4 @@
-import { ensureDatasetSchema, getD1 } from "../../../../db";
+import { ensureDatasetSchema, ensureRevisionSchema, getD1 } from "../../../../db";
 import {
   normalizeMeasurementsForStorage,
   type DatasetPayload,
@@ -66,15 +66,25 @@ export async function PUT(
       );
     }
 
-    await ensureDatasetSchema();
-    const result = await getD1()
-      .prepare(
+    await Promise.all([ensureDatasetSchema(), ensureRevisionSchema()]);
+    const d1 = getD1();
+    const existing = await d1.prepare(
+      `SELECT id, name, sample_date, lab_name, notes, measurements_json, metadata_json, created_at, updated_at
+       FROM metabolite_datasets WHERE id = ? AND owner_email = ?`,
+    ).bind(id, owner).first<Record<string, unknown>>();
+    if (!existing) return Response.json({ error: "Dataset not found." }, { status: 404 });
+    const snapshotJson = JSON.stringify(existing);
+    const [revisionResult, result] = await d1.batch([
+      d1.prepare(
+        `INSERT INTO dataset_revisions (id, dataset_id, owner_email, snapshot_json, created_at)
+         VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+      ).bind(crypto.randomUUID(), id, owner, snapshotJson),
+      d1.prepare(
         `UPDATE metabolite_datasets
          SET name = ?, sample_date = ?, lab_name = ?, notes = ?,
              measurements_json = ?, metadata_json = ?, updated_at = CURRENT_TIMESTAMP
          WHERE id = ? AND owner_email = ?`,
-      )
-      .bind(
+      ).bind(
         name,
         cleanText(payload.sampleDate, 30),
         cleanText(payload.labName, 120),
@@ -83,10 +93,10 @@ export async function PUT(
         metadataSerialized,
         id,
         owner,
-      )
-      .run();
+      ),
+    ]);
 
-    if (!result.meta.changes) {
+    if (!revisionResult.success || !result.meta.changes) {
       return Response.json({ error: "Dataset not found." }, { status: 404 });
     }
 
@@ -113,13 +123,12 @@ export async function DELETE(
 
   const { id } = await context.params;
   try {
-    await ensureDatasetSchema();
-    const result = await getD1()
-      .prepare(
-        "DELETE FROM metabolite_datasets WHERE id = ? AND owner_email = ?",
-      )
-      .bind(id, owner)
-      .run();
+    await Promise.all([ensureDatasetSchema(), ensureRevisionSchema()]);
+    const d1 = getD1();
+    const [, result] = await d1.batch([
+      d1.prepare("DELETE FROM dataset_revisions WHERE dataset_id = ? AND owner_email = ?").bind(id, owner),
+      d1.prepare("DELETE FROM metabolite_datasets WHERE id = ? AND owner_email = ?").bind(id, owner),
+    ]);
 
     if (!result.meta.changes) {
       return Response.json({ error: "Dataset not found." }, { status: 404 });

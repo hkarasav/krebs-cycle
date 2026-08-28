@@ -15,6 +15,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     longitudinalComponent,
     longitudinal,
     metaboliteTooltip,
+    schema,
+    importProfilesRoute,
+    historyRoute,
   ] = await Promise.all([
     readFile(
       new URL("../app/components/KrebsExplorer.tsx", import.meta.url),
@@ -36,6 +39,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
       new URL("../app/components/MetaboliteTooltip.tsx", import.meta.url),
       "utf8",
     ),
+    readFile(new URL("../db/schema.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/import-profiles/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/datasets/[id]/history/route.ts", import.meta.url), "utf8"),
   ]);
 
   assert.match(layout, /MitoTrace · Longitudinal Metabolomics Timeline/);
@@ -67,7 +73,14 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /Import CSV/);
   assert.match(component, /accept="\.csv,text\/csv"/);
   assert.match(component, /Review them, then choose Save dataset/);
+  assert.match(component, /Reusable laboratory layouts/);
+  assert.match(component, /Save these assignments as a private laboratory profile/);
+  assert.match(component, /From latest/);
+  assert.match(component, /Resume draft/);
+  assert.match(component, /History \(/);
   assert.match(csv, /export function importDatasetCsv/);
+  assert.match(csv, /export function inspectDatasetCsv/);
+  assert.match(csv, /CSV_COLUMN_FIELDS/);
   assert.match(csv, /Doctor target|doctor target/);
   assert.match(csv, /notDetected/);
   assert.match(csv, /replaceAll\("α", "alpha"\)/);
@@ -84,7 +97,12 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(longitudinalComponent, /mitotrace-trajectory-category/);
   assert.match(longitudinalComponent, /aria-current/);
   assert.match(longitudinalComponent, /Clinician report/);
-  assert.match(longitudinalComponent, /Same units only/);
+  assert.match(longitudinalComponent, /Show all \$\{filteredChanges\.length\} changes/);
+  assert.match(longitudinalComponent, /Show this metabolite in the trajectory/);
+  assert.match(longitudinalComponent, /Outcomes across examinations/);
+  assert.match(longitudinalComponent, /Build report/);
+  assert.match(longitudinalComponent, /Data-quality centre/);
+  assert.match(longitudinalComponent, /Show favourites/);
   assert.match(longitudinalComponent, /Metabolite category/);
   assert.match(longitudinalComponent, /CATEGORY_ORDER\.map/);
   assert.match(longitudinalComponent, /trendMetabolites\.map/);
@@ -108,6 +126,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(longitudinal, /comparisonQuality/);
   assert.match(longitudinal, /metaboliteChanges/);
   assert.match(css, /@media print/);
+  assert.match(schema, /labImportProfiles/);
+  assert.match(schema, /datasetRevisions/);
+  assert.match(importProfilesRoute, /header_signature/);
+  assert.match(historyRoute, /dataset_revisions/);
 
   await access(new URL("../dist/server/index.js", import.meta.url));
 });

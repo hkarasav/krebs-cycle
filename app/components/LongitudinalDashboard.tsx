@@ -264,6 +264,18 @@ function comparisonSpanLabel(from: DatasetPayload | undefined, to: DatasetPayloa
 
 const TRAJECTORY_CATEGORY_KEY = "mitotrace-trajectory-category";
 const TRAJECTORY_RESULTS_KEY = "mitotrace-trajectory-results-only";
+const TRAJECTORY_FAVOURITES_KEY = "mitotrace-trajectory-favourites";
+
+const OUTCOME_SERIES = [
+  { key: "energy", label: "Energy", unit: "/10", maximum: 10 },
+  { key: "sleep", label: "Sleep", unit: "/10", maximum: 10 },
+  { key: "digestion", label: "Digestion", unit: "/10", maximum: 10 },
+  { key: "mood", label: "Mood", unit: "/10", maximum: 10 },
+  { key: "exerciseTolerance", label: "Exercise tolerance", unit: "/10", maximum: 10 },
+  { key: "pain", label: "Pain", unit: "/10", maximum: 10 },
+  { key: "weightKg", label: "Weight", unit: "kg" },
+  { key: "waistCm", label: "Waist", unit: "cm" },
+] as const;
 
 export default function LongitudinalDashboard({
   datasets,
@@ -292,18 +304,49 @@ export default function LongitudinalDashboard({
   const [trendCategory, setTrendCategory] =
     useState<MetaboliteCategory>("Krebs cycle");
   const [measuredOnly, setMeasuredOnly] = useState(false);
+  const [changeCategory, setChangeCategory] = useState<"All" | MetaboliteCategory>("All");
+  const [changeStatus, setChangeStatus] = useState<"all" | "improved" | "new" | "persistent" | "changed">("all");
+  const [showAllChanges, setShowAllChanges] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportPrinting, setReportPrinting] = useState(false);
+  const [reportSections, setReportSections] = useState({ comparison: true, context: true, outcomes: true, trajectory: true });
+  const [favouriteIds, setFavouriteIds] = useState<string[]>([]);
+  const [favouritesOnly, setFavouritesOnly] = useState(false);
 
   useEffect(() => {
-    const savedCategory = window.localStorage.getItem(TRAJECTORY_CATEGORY_KEY);
-    if (CATEGORY_ORDER.includes(savedCategory as MetaboliteCategory)) {
-      setTrendCategory(savedCategory as MetaboliteCategory);
-    }
-    setMeasuredOnly(window.localStorage.getItem(TRAJECTORY_RESULTS_KEY) === "true");
+    const timer = window.setTimeout(() => {
+      const savedCategory = window.localStorage.getItem(TRAJECTORY_CATEGORY_KEY);
+      if (CATEGORY_ORDER.includes(savedCategory as MetaboliteCategory)) {
+        setTrendCategory(savedCategory as MetaboliteCategory);
+      }
+      setMeasuredOnly(window.localStorage.getItem(TRAJECTORY_RESULTS_KEY) === "true");
+      try {
+        const stored = JSON.parse(window.localStorage.getItem(TRAJECTORY_FAVOURITES_KEY) || "[]") as string[];
+        setFavouriteIds(stored.filter((id) => METABOLITES.some((item) => item.id === id)));
+      } catch { setFavouriteIds([]); }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (!reportPrinting) return;
+    const finish = () => setReportPrinting(false);
+    window.addEventListener("afterprint", finish, { once: true });
+    return () => window.removeEventListener("afterprint", finish);
+  }, [reportPrinting]);
+
+  useEffect(() => {
+    if (!reportOpen) return;
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setReportOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [reportOpen]);
+
   const categoryMetabolites = useMemo(
-    () => METABOLITES.filter((item) => item.category === trendCategory),
-    [trendCategory],
+    () => favouritesOnly
+      ? METABOLITES.filter((item) => favouriteIds.includes(item.id))
+      : METABOLITES.filter((item) => item.category === trendCategory),
+    [favouriteIds, favouritesOnly, trendCategory],
   );
   const measuredMetabolites = useMemo(
     () => categoryMetabolites.filter((definition) =>
@@ -349,9 +392,58 @@ export default function LongitudinalDashboard({
   const earlierOutcome = outcomeAverage(earlier?.outcomes);
   const laterOutcome = outcomeAverage(later?.outcomes);
   const maxChange = Math.max(...changes.map((item) => Math.abs(item.percent ?? 0)), 1);
+  const qualityAudit = useMemo(() => {
+    const missingDates = timeline.filter((item) => !item.sampleDate).length;
+    const dateCounts = new Map<string, number>();
+    timeline.forEach((item) => { if (item.sampleDate) dateCounts.set(item.sampleDate, (dateCounts.get(item.sampleDate) ?? 0) + 1); });
+    const duplicateDates = [...dateCounts.values()].filter((count) => count > 1).length;
+    const methods = new Set(timeline.map((item) => item.sampleContext?.laboratoryMethod?.trim()).filter(Boolean));
+    const missingRanges = timeline.reduce((total, item) => total + Object.values(item.measurements).filter((measurement) => {
+      const value = parseLocalizedNumber(measurement.value);
+      const hasRange = rangeBasis === "lab" ? measurement.low || measurement.high : measurement.doctorLow || measurement.doctorHigh;
+      return value !== null && !hasRange;
+    }).length, 0);
+    const mixedUnits = METABOLITES.filter((definition) => new Set(timeline.map((item) => item.measurements[definition.id]?.unit?.trim()).filter(Boolean)).size > 1).length;
+    const issues = [
+      missingDates ? `${missingDates} examination${missingDates === 1 ? " is" : "s are"} missing a date` : "",
+      duplicateDates ? `${duplicateDates} duplicate examination date${duplicateDates === 1 ? "" : "s"}` : "",
+      methods.size > 1 ? `${methods.size} different laboratory methods recorded` : "",
+      missingRanges ? `${missingRanges} measured result${missingRanges === 1 ? " has" : "s have"} no selected range` : "",
+      mixedUnits ? `${mixedUnits} metabolite${mixedUnits === 1 ? " has" : "s have"} incompatible units across visits` : "",
+    ].filter(Boolean);
+    return { issues, score: Math.max(0, 100 - missingDates * 12 - duplicateDates * 10 - Math.max(0, methods.size - 1) * 8 - Math.min(35, missingRanges * 2) - Math.min(25, mixedUnits * 5)) };
+  }, [rangeBasis, timeline]);
+  const filteredChanges = changes.filter((item) => {
+    const definition = METABOLITES.find((candidate) => candidate.id === item.id);
+    const categoryMatches = changeCategory === "All" || definition?.category === changeCategory;
+    return categoryMatches && (changeStatus === "all" || item.classification === changeStatus);
+  });
+  const visibleChanges = showAllChanges ? filteredChanges : filteredChanges.slice(0, 9);
+
+  function focusTrajectoryMetabolite(id: string) {
+    const definition = METABOLITES.find((candidate) => candidate.id === id);
+    if (!definition) return;
+    setTrendCategory(definition.category);
+    setFavouritesOnly(false);
+    setMeasuredOnly(false);
+    window.localStorage.setItem(TRAJECTORY_CATEGORY_KEY, definition.category);
+    window.localStorage.setItem(TRAJECTORY_RESULTS_KEY, "false");
+    window.setTimeout(() => document.getElementById(`trajectory-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+  }
+
+  function toggleFavourite(id: string) {
+    setFavouriteIds((current) => {
+      const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
+      try { window.localStorage.setItem(TRAJECTORY_FAVOURITES_KEY, JSON.stringify(next)); } catch { /* Preference remains active for this session. */ }
+      return next;
+    });
+  }
 
   return (
-    <section className="longitudinal-section" id="timeline">
+    <section
+      className={`longitudinal-section ${reportPrinting ? `report-printing ${Object.entries(reportSections).filter(([, enabled]) => !enabled).map(([key]) => `report-hide-${key}`).join(" ")}` : ""}`}
+      id="timeline"
+    >
       <div className="timeline-heading">
         <div>
           <span className="section-kicker">Your longitudinal review</span>
@@ -376,7 +468,7 @@ export default function LongitudinalDashboard({
           >
             {playing ? "Pause timeline" : "Play cycle changes"}
           </button>
-          <button className="button primary" onClick={() => window.print()}>
+          <button className="button primary" onClick={() => setReportOpen(true)}>
             Clinician report
           </button>
         </div>
@@ -415,7 +507,7 @@ export default function LongitudinalDashboard({
         })}
       </div>
 
-      <div className="comparison-toolbar">
+      <div className="comparison-toolbar report-comparison">
         <label>
           Compare from
           <select value={selectedFromId} onChange={(event) => setFromId(event.target.value)}>
@@ -455,7 +547,7 @@ export default function LongitudinalDashboard({
         </div>
       </div>
 
-      <div className="longitudinal-metrics">
+      <div className="longitudinal-metrics report-comparison">
         <article className="metric-improved">
           <span>{improved.length.toString().padStart(2, "0")}</span>
           <div><strong>Moved into range</strong><small>Since selected baseline</small></div>
@@ -478,20 +570,38 @@ export default function LongitudinalDashboard({
         </article>
       </div>
 
-      <div className="timeline-workbench">
+      <div className="timeline-workbench report-context">
         <article className="change-panel">
           <div className="panel-heading">
             <div>
               <span className="section-kicker">Measured changes</span>
               <h3>Largest comparable shifts</h3>
             </div>
-            <small>Same units only · decimal comma display</small>
+            <div className="change-filters">
+              <label>Category
+                <select value={changeCategory} onChange={(event) => { setChangeCategory(event.target.value as "All" | MetaboliteCategory); setShowAllChanges(false); }}>
+                  <option value="All">All categories</option>
+                  {CATEGORY_ORDER.map((category) => <option value={category} key={category}>{category}</option>)}
+                </select>
+              </label>
+              <label>Status
+                <select value={changeStatus} onChange={(event) => { setChangeStatus(event.target.value as typeof changeStatus); setShowAllChanges(false); }}>
+                  <option value="all">All changes</option>
+                  <option value="improved">Moved into range</option>
+                  <option value="new">Newly outside range</option>
+                  <option value="persistent">Persistent</option>
+                  <option value="changed">Changed within same status</option>
+                </select>
+              </label>
+            </div>
           </div>
           <div className="change-list">
-            {changes.slice(0, 9).map((item) => (
+            {visibleChanges.map((item) => (
               <div className={`change-row change-${item.classification}`} key={item.id}>
                 <div>
-                  <strong>{item.name}</strong>
+                  <button className="change-name-button" onClick={() => focusTrajectoryMetabolite(item.id)} title="Show this metabolite in the trajectory">
+                    {item.name}<span aria-hidden="true">↓</span>
+                  </button>
                   <small>{item.classification.replace("new", "newly outside")}</small>
                 </div>
                 <div className="change-track" aria-hidden="true">
@@ -504,10 +614,15 @@ export default function LongitudinalDashboard({
                 </span>
               </div>
             ))}
-            {!changes.length && (
+            {!filteredChanges.length && (
               <p className="empty-comparison">
-                No directly comparable values were found. Check units and detection states.
+                No changes match these filters. Try another category or status.
               </p>
+            )}
+            {filteredChanges.length > 9 && (
+              <button className="show-all-changes" onClick={() => setShowAllChanges((value) => !value)}>
+                {showAllChanges ? "Show largest 9" : `Show all ${filteredChanges.length} changes`}
+              </button>
             )}
           </div>
         </article>
@@ -543,17 +658,53 @@ export default function LongitudinalDashboard({
         </aside>
       </div>
 
-      <div className="trend-panel">
+      <div className="outcome-trends report-outcomes">
+        <div className="panel-heading">
+          <div>
+            <span className="section-kicker">Patient-reported trajectory</span>
+            <h3>Outcomes across examinations</h3>
+          </div>
+          <small>Each measure keeps its own scale. Pain is shown as reported; lower may be preferable.</small>
+        </div>
+        <div className="outcome-trend-grid">
+          {OUTCOME_SERIES.map((definition) => {
+            const values = timeline.map((item) => parseLocalizedNumber(item.outcomes?.[definition.key]));
+            const validValues = values.filter((value): value is number => value !== null);
+            const maximum = definition.maximum ?? Math.max(...validValues, 1);
+            const minimum = definition.maximum ? 0 : Math.min(...validValues, 0);
+            const span = Math.max(maximum - minimum, 1);
+            return (
+              <article key={definition.key}>
+                <div><strong>{definition.label}</strong><small>{validValues.length} of {timeline.length} recorded</small></div>
+                <div className="outcome-mini-bars" aria-label={`${definition.label} across examinations`}>
+                  {timeline.map((item, index) => {
+                    const value = values[index];
+                    const height = value === null ? 4 : Math.max(8, ((value - minimum) / span) * 100);
+                    return <span key={idFor(item, index)} title={`${item.name}: ${value ?? "not recorded"}${definition.unit}`}><i style={{ height: `${height}%` }} /></span>;
+                  })}
+                </div>
+                <div className="outcome-mini-values">
+                  {timeline.map((item, index) => <span key={idFor(item, index)}><small>{index === 0 ? "Base" : elapsedLabel(timeline[0], item, index)}</small><b>{values[index] ?? "—"}</b></span>)}
+                </div>
+                <small className="outcome-unit">{definition.unit}</small>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="trend-panel report-trajectory">
         <div className="panel-heading">
           <div>
             <span className="section-kicker">Personal trajectory</span>
-            <h3>{trendCategory} values across all examinations</h3>
+            <h3>{favouritesOnly ? "Favourite metabolites" : trendCategory} values across all examinations</h3>
           </div>
           <div className="trend-panel-controls">
             <label htmlFor="trajectory-category">Metabolite category</label>
             <select
               id="trajectory-category"
               value={trendCategory}
+              disabled={favouritesOnly}
               onChange={(event) => {
                 const category = event.target.value as MetaboliteCategory;
                 setTrendCategory(category);
@@ -566,6 +717,15 @@ export default function LongitudinalDashboard({
                 </option>
               ))}
             </select>
+            <button
+              className={`favourites-toggle ${favouritesOnly ? "active" : ""}`}
+              type="button"
+              disabled={!favouriteIds.length}
+              onClick={() => setFavouritesOnly((value) => !value)}
+              aria-pressed={favouritesOnly}
+            >
+              ★ {favouritesOnly ? "Showing favourites" : `Show favourites (${favouriteIds.length})`}
+            </button>
             <label className="trend-measured-toggle">
               <input
                 type="checkbox"
@@ -606,9 +766,10 @@ export default function LongitudinalDashboard({
             const maximum = Math.max(...values.map((value) => value ?? 0), 1);
             const recordedCount = values.filter((value) => value !== null).length;
             return (
-              <article key={id}>
+              <article key={id} id={`trajectory-${id}`}>
                 <div className="trend-title">
                   <strong>{definition.shortName ?? definition.name}</strong>
+                  <button className={`favourite-metabolite ${favouriteIds.includes(id) ? "active" : ""}`} onClick={() => toggleFavourite(id)} aria-label={`${favouriteIds.includes(id) ? "Remove" : "Add"} ${definition.name} ${favouriteIds.includes(id) ? "from" : "to"} favourites`} aria-pressed={favouriteIds.includes(id)}>★</button>
                   <MetaboliteTooltip definition={definition} compact />
                 </div>
                 <div
@@ -676,6 +837,40 @@ export default function LongitudinalDashboard({
           persistent results belong in a clinician review.
         </p>
       </div>
+
+      <div className="data-quality-center report-context">
+        <div className="quality-score-ring" aria-label={`Data readiness score ${qualityAudit.score} percent`}><strong>{qualityAudit.score}</strong><span>readiness</span></div>
+        <div>
+          <span className="section-kicker">Data-quality centre</span>
+          <h3>{qualityAudit.issues.length ? "Review before interpreting the timeline" : "Your timeline is ready for comparison"}</h3>
+          {qualityAudit.issues.length ? <ul>{qualityAudit.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul> : <p>No missing dates, duplicate dates, mixed methods, incompatible units, or missing selected ranges were detected.</p>}
+        </div>
+        <button className="button secondary" onClick={onEdit}>Review current examination</button>
+      </div>
+
+      {reportOpen && (
+        <div className="drawer-backdrop" role="presentation">
+          <section className="report-drawer" role="dialog" aria-modal="true" aria-labelledby="report-title">
+            <header className="drawer-header">
+              <div><span className="section-kicker">Clinician-ready summary</span><h2 id="report-title">Build report</h2><p>Choose what to include, then use the print dialog to save a PDF or print a copy.</p></div>
+              <button className="icon-button" onClick={() => setReportOpen(false)} aria-label="Close report builder">×</button>
+            </header>
+            <div className="report-builder-body">
+              <div className="report-visit-summary"><span>Comparison</span><strong>{earlier?.name} → {later?.name}</strong><small>{comparisonSpanLabel(earlier, later)}</small></div>
+              {([
+                ["comparison", "Comparison summary and measured changes"],
+                ["context", "Collection, intervention and clinical context"],
+                ["outcomes", "Individual patient outcome trajectories"],
+                ["trajectory", `${trendCategory} metabolite trajectory`],
+              ] as const).map(([key, label]) => (
+                <label className="report-option" key={key}><input type="checkbox" checked={reportSections[key]} onChange={(event) => setReportSections((current) => ({ ...current, [key]: event.target.checked }))} /><span>{label}</span></label>
+              ))}
+              <p className="report-boundary-note">The report preserves the interpretation boundary and does not diagnose a condition or establish causation.</p>
+            </div>
+            <footer className="drawer-footer"><p>PDF availability depends on your browser’s print options.</p><div><button className="button secondary" onClick={() => setReportOpen(false)}>Cancel</button><button className="button primary" onClick={() => { setReportPrinting(true); setReportOpen(false); window.setTimeout(() => window.print(), 80); }}>Print or save PDF</button></div></footer>
+          </section>
+        </div>
+      )}
     </section>
   );
 }

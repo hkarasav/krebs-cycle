@@ -1,4 +1,4 @@
-import { ensureDatasetSchema, getD1 } from "../../../db";
+import { ensureDatasetSchema, ensureRevisionSchema, getD1 } from "../../../db";
 import {
   normalizeMeasurementsForStorage,
   type DatasetPayload,
@@ -16,6 +16,7 @@ type DatasetRow = {
   metadata_json: string;
   created_at: string;
   updated_at: string;
+  revision_count?: number;
 };
 
 function ownerForRequest(request: Request) {
@@ -56,6 +57,7 @@ function toDataset(row: DatasetRow): DatasetPayload {
     ...metadata,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    revisionCount: row.revision_count ?? 0,
   });
 }
 
@@ -107,14 +109,15 @@ export async function GET(request: Request) {
   }
 
   try {
-    await ensureDatasetSchema();
+    await Promise.all([ensureDatasetSchema(), ensureRevisionSchema()]);
     const result = await getD1()
       .prepare(
-        `SELECT id, name, sample_date, lab_name, notes, measurements_json, metadata_json,
-                created_at, updated_at
-         FROM metabolite_datasets
-         WHERE owner_email = ?
-         ORDER BY updated_at DESC
+        `SELECT d.id, d.name, d.sample_date, d.lab_name, d.notes, d.measurements_json, d.metadata_json,
+                d.created_at, d.updated_at,
+                (SELECT COUNT(*) FROM dataset_revisions r WHERE r.dataset_id = d.id AND r.owner_email = d.owner_email) AS revision_count
+         FROM metabolite_datasets d
+         WHERE d.owner_email = ?
+         ORDER BY d.updated_at DESC
          LIMIT 100`,
       )
       .bind(owner)

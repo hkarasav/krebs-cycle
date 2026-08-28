@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import LongitudinalDashboard from "./LongitudinalDashboard";
 import MetaboliteTooltip from "./MetaboliteTooltip";
 import {
@@ -12,7 +12,14 @@ import {
   type FuelRoute,
   type StepStatus,
 } from "../../lib/cycle";
-import { importDatasetCsv } from "../../lib/csv";
+import {
+  CSV_COLUMN_FIELDS,
+  importDatasetCsv,
+  inspectDatasetCsv,
+  type CsvColumnMapping,
+  type CsvImportResult,
+  type CsvInspection,
+} from "../../lib/csv";
 import { getMetaboliteInterpretation } from "../../lib/interpretations";
 import {
   CATEGORY_ORDER,
@@ -140,7 +147,7 @@ function datasetCopy(dataset: DatasetPayload): DatasetPayload {
 
 function formattedDate(value?: string) {
   if (!value) return "No sample date";
-  const parsed = new Date(`${value}T00:00:00`);
+  const parsed = new Date(value.includes("T") || value.includes(" ") ? value.replace(" ", "T") : `${value}T00:00:00`);
   return Number.isNaN(parsed.getTime())
     ? value
     : new Intl.DateTimeFormat("en-GB", {
@@ -1362,7 +1369,23 @@ function DatasetDrawer({
   onDelete: (dataset: DatasetPayload) => void;
 }) {
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [historyId, setHistoryId] = useState<string | null>(null);
+  const [history, setHistory] = useState<DatasetPayload[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
   if (!open) return null;
+
+  async function toggleHistory(dataset: DatasetPayload) {
+    if (historyId === dataset.id) { setHistoryId(null); return; }
+    if (!dataset.id) return;
+    setHistoryId(dataset.id);
+    setHistoryLoading(true);
+    try {
+      const response = await fetch(`/api/datasets/${dataset.id}/history`);
+      const payload = await response.json() as { revisions?: DatasetPayload[] };
+      setHistory(response.ok ? payload.revisions ?? [] : []);
+    } catch { setHistory([]); }
+    finally { setHistoryLoading(false); }
+  }
 
   return (
     <div className="drawer-backdrop" role="presentation">
@@ -1401,6 +1424,11 @@ function DatasetDrawer({
                 >
                   Load
                 </button>
+                {!!dataset.revisionCount && (
+                  <button className="text-button" onClick={() => void toggleHistory(dataset)} aria-expanded={historyId === dataset.id}>
+                    History ({dataset.revisionCount})
+                  </button>
+                )}
                 {deleteId === dataset.id ? (
                   <>
                     <button
@@ -1428,6 +1456,18 @@ function DatasetDrawer({
                   </button>
                 )}
               </div>
+              {historyId === dataset.id && (
+                <div className="revision-list">
+                  {historyLoading ? <p>Loading earlier versions…</p> : history.map((revision, index) => (
+                    <button key={`${revision.updatedAt}-${index}`} onClick={() => onLoad(revision)}>
+                      <span>Version {dataset.revisionCount! - index}</span>
+                      <strong>{formattedDate(revision.updatedAt ?? "")}</strong>
+                      <small>Load this version to review or restore it</small>
+                    </button>
+                  ))}
+                  {!historyLoading && !history.length && <p>No earlier versions were found.</p>}
+                </div>
+              )}
             </article>
           ))}
           {!datasets.length && (
@@ -1513,6 +1553,169 @@ function ResearchSection() {
   );
 }
 
+type ImportProfile = {
+  id: string;
+  name: string;
+  headerSignature: string;
+  mapping: CsvColumnMapping;
+};
+
+function CsvImportDialog({ open, onClose, onImported }: {
+  open: boolean;
+  onClose: () => void;
+  onImported: (result: CsvImportResult) => void;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [fileText, setFileText] = useState("");
+  const [inspection, setInspection] = useState<CsvInspection | null>(null);
+  const [mapping, setMapping] = useState<CsvColumnMapping>({});
+  const [profiles, setProfiles] = useState<ImportProfile[]>([]);
+  const [profileName, setProfileName] = useState("");
+  const [selectedProfileId, setSelectedProfileId] = useState("");
+  const [saveProfile, setSaveProfile] = useState(false);
+  const [error, setError] = useState("");
+  const [working, setWorking] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    void fetch("/api/import-profiles")
+      .then((response) => response.json())
+      .then((payload: { profiles?: ImportProfile[] }) => setProfiles(payload.profiles ?? []))
+      .catch(() => setProfiles([]));
+  }, [open]);
+
+  if (!open) return null;
+
+  async function chooseFile(nextFile?: File) {
+    if (!nextFile) return;
+    if (nextFile.size > 5_000_000) {
+      setError("That CSV is larger than 5 MB. Please choose a smaller file.");
+      return;
+    }
+    try {
+      const text = await nextFile.text();
+      const nextInspection = inspectDatasetCsv(text);
+      const matched = profiles.find((profile) => profile.headerSignature === nextInspection.signature);
+      setFile(nextFile);
+      setFileText(text);
+      setInspection(nextInspection);
+      setMapping(matched?.mapping ?? nextInspection.mapping);
+      setSelectedProfileId(matched?.id ?? "");
+      setProfileName(matched?.name ?? nextFile.name.replace(/\.csv$/i, ""));
+      setSaveProfile(!matched);
+      setError("");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The selected CSV could not be inspected.");
+    }
+  }
+
+  function applyProfile(id: string) {
+    setSelectedProfileId(id);
+    const profile = profiles.find((item) => item.id === id);
+    setMapping(profile?.mapping ?? inspection?.mapping ?? {});
+    if (profile) setProfileName(profile.name);
+  }
+
+  async function deleteProfile(id: string) {
+    const response = await fetch(`/api/import-profiles/${id}`, { method: "DELETE" });
+    if (!response.ok) return;
+    setProfiles((items) => items.filter((item) => item.id !== id));
+    if (selectedProfileId === id) applyProfile("");
+  }
+
+  async function completeImport() {
+    if (!file || !inspection) return;
+    setWorking(true);
+    setError("");
+    try {
+      const result = importDatasetCsv(fileText, file.name, mapping);
+      if (saveProfile && profileName.trim()) {
+        const response = await fetch("/api/import-profiles", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ name: profileName, headerSignature: inspection.signature, mapping }),
+        });
+        if (!response.ok) {
+          const payload = await response.json() as { error?: string };
+          throw new Error(payload.error || "The import profile could not be saved.");
+        }
+      }
+      onImported(result);
+      onClose();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The selected CSV could not be imported.");
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  return (
+    <div className="drawer-backdrop" role="presentation">
+      <section className="import-drawer" role="dialog" aria-modal="true" aria-labelledby="import-title">
+        <header className="drawer-header">
+          <div>
+            <span className="section-kicker">Reusable laboratory layouts</span>
+            <h2 id="import-title">Import a CSV</h2>
+            <p>Review the column assignments once, then save them for the next export from the same laboratory.</p>
+          </div>
+          <button className="icon-button" onClick={onClose} aria-label="Close CSV import">×</button>
+        </header>
+        <div className="import-drawer-body">
+          <label className="import-file-picker">
+            <strong>{file ? file.name : "Choose a laboratory CSV"}</strong>
+            <span>{file ? `${inspection?.headers.length ?? 0} columns found` : "Up to 5 MB · comma, semicolon or tab separated"}</span>
+            <input type="file" accept=".csv,text/csv" onChange={(event) => void chooseFile(event.target.files?.[0])} />
+          </label>
+
+          {!!profiles.length && (
+            <div className="import-profile-row">
+              <label>Saved profile
+                <select value={selectedProfileId} onChange={(event) => applyProfile(event.target.value)}>
+                  <option value="">Automatic detection</option>
+                  {profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
+                </select>
+              </label>
+              {selectedProfileId && <button className="text-button danger-text" onClick={() => void deleteProfile(selectedProfileId)}>Delete profile</button>}
+            </div>
+          )}
+
+          {inspection && (
+            <>
+              <div className="column-mapping-grid">
+                {CSV_COLUMN_FIELDS.map(({ field, label }) => (
+                  <label key={field}>{label}
+                    <select value={mapping[field] ?? ""} onChange={(event) => setMapping((current) => ({ ...current, [field]: event.target.value || undefined }))}>
+                      <option value="">Not present</option>
+                      {inspection.headers.map((header, index) => <option key={`${header}-${index}`} value={header}>{header || `Column ${index + 1}`}</option>)}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <label className="save-profile-toggle">
+                <input type="checkbox" checked={saveProfile} onChange={(event) => setSaveProfile(event.target.checked)} />
+                <span>Save these assignments as a private laboratory profile</span>
+              </label>
+              {saveProfile && (
+                <label className="profile-name-field">Profile name
+                  <input value={profileName} maxLength={120} onChange={(event) => setProfileName(event.target.value)} placeholder="e.g. Organic acids export" />
+                </label>
+              )}
+            </>
+          )}
+          {error && <p className="import-error" role="alert">{error}</p>}
+        </div>
+        <footer className="drawer-footer">
+          <p>Imported values remain editable before you save the examination.</p>
+          <div>
+            <button className="button secondary" onClick={onClose}>Cancel</button>
+            <button className="button primary" disabled={!inspection || working} onClick={() => void completeImport()}>{working ? "Importing…" : "Import and review"}</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+  );
+}
+
 export default function KrebsExplorer() {
   const [activeRoute, setActiveRoute] =
     useState<FuelRoute>("carbohydrate");
@@ -1530,7 +1733,8 @@ export default function KrebsExplorer() {
   const [notice, setNotice] = useState("");
   const [rangeBasis, setRangeBasis] = useState<RangeBasis>("lab");
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const csvInputRef = useRef<HTMLInputElement>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [hasDraft, setHasDraft] = useState(false);
 
   const summary = useMemo(
     () => summarizeCycle(dataset.measurements, rangeBasis),
@@ -1548,7 +1752,36 @@ export default function KrebsExplorer() {
 
   useEffect(() => {
     void refreshDatasets();
+    const timer = window.setTimeout(() => {
+      try { setHasDraft(Boolean(window.localStorage.getItem("mitotrace-examination-draft"))); } catch { /* Draft recovery is optional. */ }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!entryOpen || isDemo) return;
+    const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem("mitotrace-examination-draft", JSON.stringify(dataset));
+        setHasDraft(true);
+      } catch { /* Keep editing when local draft storage is unavailable. */ }
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [dataset, entryOpen, isDemo]);
+
+  useEffect(() => {
+    if (!entryOpen && !savedOpen && !importOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeTopDrawer = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (importOpen) setImportOpen(false);
+      else if (savedOpen) setSavedOpen(false);
+      else setEntryOpen(false);
+    };
+    window.addEventListener("keydown", closeTopDrawer);
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", closeTopDrawer); };
+  }, [entryOpen, importOpen, savedOpen]);
 
   useEffect(() => {
     let preferredTheme: "light" | "dark" = window.matchMedia(
@@ -1564,8 +1797,11 @@ export default function KrebsExplorer() {
     } catch {
       // Theme selection still works when browser storage is unavailable.
     }
-    setTheme(preferredTheme);
-    document.documentElement.dataset.theme = preferredTheme;
+    const timer = window.setTimeout(() => {
+      setTheme(preferredTheme);
+      document.documentElement.dataset.theme = preferredTheme;
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   function toggleTheme() {
@@ -1624,6 +1860,7 @@ export default function KrebsExplorer() {
       setIsDemo(false);
       setEntryOpen(false);
       setNotice(dataset.id ? "Dataset updated." : "Dataset saved privately.");
+      try { window.localStorage.removeItem("mitotrace-examination-draft"); setHasDraft(false); } catch { /* Saved server-side successfully. */ }
       await refreshDatasets();
     } catch (error) {
       setNotice(
@@ -1661,6 +1898,40 @@ export default function KrebsExplorer() {
     setEntryOpen(true);
   }
 
+  function startFromLatest() {
+    const latest = [...datasets].sort((left, right) => (right.sampleDate || "").localeCompare(left.sampleDate || ""))[0];
+    if (!latest) return newDataset();
+    const measurements = Object.fromEntries(Object.entries(latest.measurements).map(([id, measurement]) => [id, {
+      ...EMPTY_MEASUREMENT,
+      unit: measurement.unit,
+      low: measurement.low,
+      high: measurement.high,
+      doctorLow: measurement.doctorLow ?? "",
+      doctorHigh: measurement.doctorHigh ?? "",
+    }]));
+    setDataset(datasetCopy({
+      ...EMPTY_DATASET,
+      name: "Follow-up examination",
+      labName: latest.labName,
+      sampleContext: { ...EMPTY_SAMPLE_CONTEXT, ...latest.sampleContext, collectionTime: "", fastingHours: "", exercise: "", recentIllness: "" },
+      measurements,
+    }));
+    setIsDemo(false);
+    setNotice("Laboratory details, units and ranges were carried forward. Results and visit-specific context are blank.");
+    setEntryOpen(true);
+  }
+
+  function resumeDraft() {
+    try {
+      const raw = window.localStorage.getItem("mitotrace-examination-draft");
+      if (!raw) return;
+      setDataset(datasetCopy(JSON.parse(raw) as DatasetPayload));
+      setIsDemo(false);
+      setNotice("Recovered the unsaved examination draft from this device.");
+      setEntryOpen(true);
+    } catch { setNotice("The saved draft could not be recovered."); }
+  }
+
   const loadDataset = useCallback((item: DatasetPayload, demo = false) => {
     setDataset(datasetCopy(item));
     setIsDemo(demo);
@@ -1674,39 +1945,15 @@ export default function KrebsExplorer() {
     setNotice("Illustrative values restored.");
   }
 
-  async function importCsv(file?: File) {
-    if (!file) return;
-    if (file.size > 5_000_000) {
-      setNotice("That CSV is larger than 5 MB. Please choose a smaller file.");
-      if (csvInputRef.current) csvInputRef.current.value = "";
-      return;
-    }
-
-    try {
-      const result = importDatasetCsv(await file.text(), file.name);
-      setDataset(datasetCopy(result.dataset));
-      setIsDemo(false);
-      setSavedOpen(false);
-      setEntryOpen(true);
-      const skipped = result.skippedCount
-        ? ` ${result.skippedCount} unrecognised row${
-            result.skippedCount === 1 ? " was" : "s were"
-          } skipped.`
-        : "";
-      setNotice(
-        `Imported ${result.importedCount} metabolite result${
-          result.importedCount === 1 ? "" : "s"
-        }. Review them, then choose Save dataset.${skipped}`,
-      );
-    } catch (error) {
-      setNotice(
-        error instanceof Error
-          ? error.message
-          : "The selected CSV could not be imported.",
-      );
-    } finally {
-      if (csvInputRef.current) csvInputRef.current.value = "";
-    }
+  function acceptCsvImport(result: CsvImportResult) {
+    setDataset(datasetCopy(result.dataset));
+    setIsDemo(false);
+    setSavedOpen(false);
+    setEntryOpen(true);
+    const skipped = result.skippedCount
+      ? ` ${result.skippedCount} unrecognised row${result.skippedCount === 1 ? " was" : "s were"} skipped.`
+      : "";
+    setNotice(`Imported ${result.importedCount} metabolite result${result.importedCount === 1 ? "" : "s"}. Review them, then choose Save dataset.${skipped}`);
   }
 
   return (
@@ -1741,17 +1988,9 @@ export default function KrebsExplorer() {
               {theme === "dark" ? "Light" : "Dark"} theme
             </span>
           </button>
-          <input
-            ref={csvInputRef}
-            className="visually-hidden"
-            type="file"
-            accept=".csv,text/csv"
-            onChange={(event) => void importCsv(event.target.files?.[0])}
-            aria-label="Choose a CSV dataset to import"
-          />
           <button
             className="button secondary compact"
-            onClick={() => csvInputRef.current?.click()}
+            onClick={() => setImportOpen(true)}
           >
             <span aria-hidden="true">↑</span> Import CSV
           </button>
@@ -1761,6 +2000,8 @@ export default function KrebsExplorer() {
           >
             Saved <span className="count-pill">{datasets.length}</span>
           </button>
+          {hasDraft && <button className="button secondary compact" onClick={resumeDraft}>Resume draft</button>}
+          {!!datasets.length && <button className="button secondary compact" onClick={startFromLatest}>From latest</button>}
           <button className="button primary compact" onClick={newDataset}>
             <span aria-hidden="true">＋</span> New dataset
           </button>
@@ -2014,7 +2255,7 @@ export default function KrebsExplorer() {
           <div className="callout-actions">
             <button
               className="button secondary"
-              onClick={() => csvInputRef.current?.click()}
+              onClick={() => setImportOpen(true)}
             >
               Import CSV
             </button>
@@ -2070,6 +2311,11 @@ export default function KrebsExplorer() {
         onClose={() => setSavedOpen(false)}
         onLoad={loadDataset}
         onDelete={deleteDataset}
+      />
+      <CsvImportDialog
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImported={acceptCsvImport}
       />
     </main>
   );

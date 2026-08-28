@@ -22,3 +22,31 @@ export const metaboliteDatasets = sqliteTable(
     ),
   ],
 );
+
+export const labImportProfiles = sqliteTable(
+  "lab_import_profiles",
+  {
+    id: text("id").primaryKey(),
+    ownerEmail: text("owner_email").notNull(),
+    name: text("name").notNull(),
+    headerSignature: text("header_signature").notNull().default(""),
+    mappingJson: text("mapping_json").notNull().default("{}"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    index("lab_import_profiles_owner_updated_idx").on(table.ownerEmail, table.updatedAt),
+  ],
+);
+
+export const datasetRevisions = sqliteTable(
+  "dataset_revisions",
+  {
+    id: text("id").primaryKey(),
+    datasetId: text("dataset_id").notNull(),
+    ownerEmail: text("owner_email").notNull(),
+    snapshotJson: text("snapshot_json").notNull(),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [index("dataset_revisions_owner_dataset_idx").on(table.ownerEmail, table.datasetId)],
+);

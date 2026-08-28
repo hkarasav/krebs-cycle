@@ -88,6 +88,7 @@ export type DatasetPayload = {
   outcomes?: Partial<PatientOutcomes>;
   createdAt?: string;
   updatedAt?: string;
+  revisionCount?: number;
 };
 
 export type MeasurementStatus =
