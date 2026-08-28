@@ -76,6 +76,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /Patient outcomes/);
   assert.match(component, /Below quantification limit/);
   assert.match(longitudinalComponent, /Play cycle changes/);
+  assert.match(longitudinalComponent, /Your longitudinal review/);
+  assert.match(longitudinalComponent, /Swap comparison examinations/);
+  assert.match(longitudinalComponent, /Show results only/);
+  assert.match(longitudinalComponent, /elapsedLabel/);
   assert.match(longitudinalComponent, /Clinician report/);
   assert.match(longitudinalComponent, /Same units only/);
   assert.match(longitudinalComponent, /Metabolite category/);

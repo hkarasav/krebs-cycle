@@ -2966,9 +2966,12 @@ textarea:focus-visible {
 .timepoint-rail {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-columns: minmax(220px, 1fr);
+  grid-auto-flow: column;
   gap: 12px;
   margin: 34px 0 18px;
+  padding-bottom: 5px;
+  overflow-x: auto;
 }
 
 .timepoint-rail::before {
@@ -3045,6 +3048,23 @@ textarea:focus-visible {
   border-radius: 17px;
   background: var(--surface);
 }
+
+.compare-swap {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  align-self: end;
+  margin-bottom: 3px;
+  border: 1px solid var(--line-dark);
+  border-radius: 50%;
+  background: var(--surface-strong);
+  color: var(--blue);
+  cursor: pointer;
+  font-size: 19px;
+  transition: transform 160ms ease, background 160ms ease;
+}
+.compare-swap:hover { background: var(--blue-soft); transform: rotate(180deg); }
 
 .comparison-toolbar label,
 .context-fields label {
@@ -3206,6 +3226,31 @@ textarea:focus-visible {
   max-width: none;
   text-align: left;
 }
+.trend-measured-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.trend-measured-toggle input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--blue);
+}
+.trend-measured-toggle span {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 9px;
+}
 .trend-legend {
   display: flex;
   flex-wrap: wrap;
@@ -3297,6 +3342,19 @@ textarea:focus-visible {
   padding-top: 6px;
   border-top: 1px solid #eeeae1;
 }
+.trend-empty {
+  display: grid;
+  min-height: 180px;
+  place-content: center;
+  gap: 7px;
+  margin-top: 14px;
+  border: 1px dashed var(--line-dark);
+  border-radius: 12px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.trend-empty strong { color: var(--ink); font-family: var(--serif); font-size: 19px; }
+.trend-empty span { font-size: 11px; }
 
 .clinical-boundary {
   display: grid;
@@ -3594,10 +3652,11 @@ textarea:focus-visible {
   .panel-heading { align-items: stretch; flex-direction: column; }
   .timeline-actions { flex-direction: column; }
   .demo-timeline-note { grid-template-columns: 1fr; }
-  .timepoint-rail { grid-template-columns: 1fr 1fr; }
+  .timepoint-rail { grid-template-columns: 1fr 1fr; grid-auto-columns: auto; grid-auto-flow: row; }
   .timepoint-rail::before { display: none; }
   .comparison-toolbar { grid-template-columns: 1fr; }
-  .comparison-toolbar > span { display: none; }
+  .compare-swap { justify-self: center; margin: 0; transform: rotate(90deg); }
+  .compare-swap:hover { transform: rotate(270deg); }
   .longitudinal-metrics { grid-template-columns: 1fr; }
   .change-row { grid-template-columns: 1fr 65px; }
   .change-track { grid-column: 1 / -1; grid-row: 2; }

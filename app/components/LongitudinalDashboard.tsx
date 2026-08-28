@@ -239,6 +239,18 @@ function idFor(dataset: DatasetPayload, index: number) {
   return dataset.id ?? `${dataset.sampleDate}-${dataset.name}-${index}`;
 }
 
+function elapsedLabel(baseline: DatasetPayload | undefined, item: DatasetPayload, index: number) {
+  if (index === 0) return "Baseline";
+  if (!baseline?.sampleDate || !item.sampleDate) return `Follow-up ${index}`;
+  const start = new Date(`${baseline.sampleDate}T00:00:00Z`).getTime();
+  const end = new Date(`${item.sampleDate}T00:00:00Z`).getTime();
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+    return `Follow-up ${index}`;
+  }
+  const days = Math.round((end - start) / 86_400_000);
+  return days < 45 ? `Day ${days}` : `Month ${Math.max(1, Math.round(days / 30.4375))}`;
+}
+
 export default function LongitudinalDashboard({
   datasets,
   current,
@@ -265,11 +277,21 @@ export default function LongitudinalDashboard({
   const [playIndex, setPlayIndex] = useState(0);
   const [trendCategory, setTrendCategory] =
     useState<MetaboliteCategory>("Krebs cycle");
+  const [measuredOnly, setMeasuredOnly] = useState(false);
 
-  const trendMetabolites = useMemo(
+  const categoryMetabolites = useMemo(
     () => METABOLITES.filter((item) => item.category === trendCategory),
     [trendCategory],
   );
+  const measuredMetabolites = useMemo(
+    () => categoryMetabolites.filter((definition) =>
+      timeline.some(
+        (item) => measurementStatus(item.measurements[definition.id], rangeBasis) !== "unmeasured",
+      ),
+    ),
+    [categoryMetabolites, rangeBasis, timeline],
+  );
+  const trendMetabolites = measuredOnly ? measuredMetabolites : categoryMetabolites;
 
   useEffect(() => {
     if (!playing || timeline.length < 2) return;
@@ -310,7 +332,7 @@ export default function LongitudinalDashboard({
     <section className="longitudinal-section" id="timeline">
       <div className="timeline-heading">
         <div>
-          <span className="section-kicker">Your four-month review</span>
+          <span className="section-kicker">Your longitudinal review</span>
           <h2>See what changed—and how trustworthy the comparison is.</h2>
           <p>
             Results are shown as measured abundance or urinary excretion, not
@@ -361,7 +383,7 @@ export default function LongitudinalDashboard({
                 onLoad(item, usingDemo);
               }}
             >
-              <span>{index === 0 ? "Baseline" : `Month ${index * 4}`}</span>
+              <span>{elapsedLabel(timeline[0], item, index)}</span>
               <strong>{item.name}</strong>
               <small>{dateLabel(item.sampleDate)}</small>
             </button>
@@ -380,7 +402,18 @@ export default function LongitudinalDashboard({
             ))}
           </select>
         </label>
-        <span aria-hidden="true">→</span>
+        <button
+          className="compare-swap"
+          type="button"
+          onClick={() => {
+            setFromId(selectedToId);
+            setToId(selectedFromId);
+          }}
+          aria-label="Swap comparison examinations"
+          title="Swap comparison examinations"
+        >
+          ⇄
+        </button>
         <label>
           Compare to
           <select value={selectedToId} onChange={(event) => setToId(event.target.value)}>
@@ -506,6 +539,15 @@ export default function LongitudinalDashboard({
                 </option>
               ))}
             </select>
+            <label className="trend-measured-toggle">
+              <input
+                type="checkbox"
+                checked={measuredOnly}
+                onChange={(event) => setMeasuredOnly(event.target.checked)}
+              />
+              Show results only
+              <span>{measuredMetabolites.length} of {categoryMetabolites.length}</span>
+            </label>
             <small>
               Bar height is relative within each metabolite, not between metabolites.
             </small>
@@ -586,6 +628,12 @@ export default function LongitudinalDashboard({
             );
           })}
         </div>
+        {!trendMetabolites.length && (
+          <div className="trend-empty">
+            <strong>No recorded results in {trendCategory}</strong>
+            <span>Turn off “Show results only” to see every metabolite in this category.</span>
+          </div>
+        )}
       </div>
 
       <div className="clinical-boundary">
