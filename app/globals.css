@@ -2972,6 +2972,8 @@ textarea:focus-visible {
   margin: 34px 0 18px;
   padding-bottom: 5px;
   overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-color: var(--line-dark) transparent;
 }
 
 .timepoint-rail::before {
@@ -2995,6 +2997,7 @@ textarea:focus-visible {
   background: rgba(255, 253, 248, 0.92);
   text-align: left;
   cursor: pointer;
+  scroll-snap-align: start;
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
@@ -3102,6 +3105,7 @@ textarea:focus-visible {
 
 .quality-badge span { font-size: 11px; font-weight: 800; text-transform: uppercase; }
 .quality-badge strong { margin-top: 3px; font-size: 14px; }
+.quality-badge small { margin-top: 4px; font-size: 10px; font-weight: 750; opacity: 0.78; }
 .quality-high { background: var(--green-soft); color: var(--green); }
 .quality-caution { background: var(--amber-soft); color: #805015; }
 .quality-limited,
@@ -3326,7 +3330,7 @@ textarea:focus-visible {
 .trend-values small {
   overflow: hidden;
   color: var(--ink-soft);
-  font-size: 7px;
+  font-size: 8px;
   font-weight: 700;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -3341,6 +3345,7 @@ textarea:focus-visible {
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid #eeeae1;
+  white-space: normal;
 }
 .trend-empty {
   display: grid;

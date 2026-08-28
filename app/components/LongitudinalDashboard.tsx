@@ -251,6 +251,20 @@ function elapsedLabel(baseline: DatasetPayload | undefined, item: DatasetPayload
   return days < 45 ? `Day ${days}` : `Month ${Math.max(1, Math.round(days / 30.4375))}`;
 }
 
+function comparisonSpanLabel(from: DatasetPayload | undefined, to: DatasetPayload | undefined) {
+  if (!from?.sampleDate || !to?.sampleDate) return "Dates incomplete";
+  const start = new Date(`${from.sampleDate}T00:00:00Z`).getTime();
+  const end = new Date(`${to.sampleDate}T00:00:00Z`).getTime();
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return "Dates incomplete";
+  const days = Math.round(Math.abs(end - start) / 86_400_000);
+  if (days === 0) return "Same examination";
+  const span = days < 45 ? `${days} day${days === 1 ? "" : "s"}` : `${Math.max(1, Math.round(days / 30.4375))} months`;
+  return end < start ? `${span} · reverse order` : `${span} apart`;
+}
+
+const TRAJECTORY_CATEGORY_KEY = "mitotrace-trajectory-category";
+const TRAJECTORY_RESULTS_KEY = "mitotrace-trajectory-results-only";
+
 export default function LongitudinalDashboard({
   datasets,
   current,
@@ -278,6 +292,14 @@ export default function LongitudinalDashboard({
   const [trendCategory, setTrendCategory] =
     useState<MetaboliteCategory>("Krebs cycle");
   const [measuredOnly, setMeasuredOnly] = useState(false);
+
+  useEffect(() => {
+    const savedCategory = window.localStorage.getItem(TRAJECTORY_CATEGORY_KEY);
+    if (CATEGORY_ORDER.includes(savedCategory as MetaboliteCategory)) {
+      setTrendCategory(savedCategory as MetaboliteCategory);
+    }
+    setMeasuredOnly(window.localStorage.getItem(TRAJECTORY_RESULTS_KEY) === "true");
+  }, []);
 
   const categoryMetabolites = useMemo(
     () => METABOLITES.filter((item) => item.category === trendCategory),
@@ -377,6 +399,8 @@ export default function LongitudinalDashboard({
             <button
               key={idFor(item, index)}
               className={active || (playing && index === playIndex) ? "active" : ""}
+              aria-current={active || (playing && index === playIndex) ? "date" : undefined}
+              aria-label={`${elapsedLabel(timeline[0], item, index)}: ${item.name}, ${dateLabel(item.sampleDate)}`}
               onClick={() => {
                 setPlaying(false);
                 setPlayIndex(index);
@@ -427,6 +451,7 @@ export default function LongitudinalDashboard({
         <div className={`quality-badge quality-${quality.level}`}>
           <span>Comparison quality · {quality.score}%</span>
           <strong>{quality.label}</strong>
+          <small>{comparisonSpanLabel(earlier, later)}</small>
         </div>
       </div>
 
@@ -529,9 +554,11 @@ export default function LongitudinalDashboard({
             <select
               id="trajectory-category"
               value={trendCategory}
-              onChange={(event) =>
-                setTrendCategory(event.target.value as MetaboliteCategory)
-              }
+              onChange={(event) => {
+                const category = event.target.value as MetaboliteCategory;
+                setTrendCategory(category);
+                window.localStorage.setItem(TRAJECTORY_CATEGORY_KEY, category);
+              }}
             >
               {CATEGORY_ORDER.map((item) => (
                 <option key={item} value={item}>
@@ -543,7 +570,10 @@ export default function LongitudinalDashboard({
               <input
                 type="checkbox"
                 checked={measuredOnly}
-                onChange={(event) => setMeasuredOnly(event.target.checked)}
+                onChange={(event) => {
+                  setMeasuredOnly(event.target.checked);
+                  window.localStorage.setItem(TRAJECTORY_RESULTS_KEY, String(event.target.checked));
+                }}
               />
               Show results only
               <span>{measuredMetabolites.length} of {categoryMetabolites.length}</span>
@@ -574,6 +604,7 @@ export default function LongitudinalDashboard({
             );
             const unitsMatch = units.length <= 1;
             const maximum = Math.max(...values.map((value) => value ?? 0), 1);
+            const recordedCount = values.filter((value) => value !== null).length;
             return (
               <article key={id}>
                 <div className="trend-title">
@@ -613,7 +644,7 @@ export default function LongitudinalDashboard({
                         aria-label={`${item.name}: ${valueLabel}`}
                         title={`${item.name}: ${valueLabel}`}
                       >
-                        <small>{index === 0 ? "Base" : item.name}</small>
+                        <small>{index === 0 ? "Base" : elapsedLabel(timeline[0], item, index)}</small>
                         <b>{displayedValue}</b>
                       </span>
                     );
@@ -621,8 +652,8 @@ export default function LongitudinalDashboard({
                 </div>
                 <small className="trend-unit">
                   {unitsMatch
-                    ? units[0] || "Unit not recorded"
-                    : "Different units recorded · bar heights hidden"}
+                    ? `${recordedCount} of ${timeline.length} recorded · ${units[0] || "unit not recorded"}`
+                    : `${recordedCount} of ${timeline.length} recorded · different units · bar heights hidden`}
                 </small>
               </article>
             );
