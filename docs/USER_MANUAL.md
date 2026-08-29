@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.5
+**Manual version:** 1.6
 
 **Last reviewed:** 29 August 2026
 
@@ -190,10 +190,17 @@ Select **Saved** to open the dataset library.
 Use **Find an examination** to search by examination name, sample date, laboratory, or laboratory method. Use **Sort saved examinations** to arrange results newest first, oldest first, or alphabetically by examination name. The count beside these controls shows how many saved examinations match. Select **Clear search** when no examinations match.
 
 - **Load:** Opens an examination for review or editing.
+- **Export CSV:** Downloads that examination directly without first loading it.
 - **History:** Appears after a saved examination has been updated. Open it to review earlier versions.
 - **Delete:** Permanently deletes the selected examination after confirmation.
 
 Updating an examination preserves its previous state in the version history. Loading an earlier version lets you inspect it or save it again as the current version.
+
+### Exporting one examination
+
+Select **Export CSV** beside an examination in **Saved**, or load it and select **Export current CSV** near the bottom of the main page. The structured file contains one row per metabolite together with the examination context, outcomes, units, ranges, targets, and detection states. Metabolites without a reported result are labelled **not-tested**, not measured.
+
+The import assistant can map the metabolite result, unit, range, target, and detection-state columns from this file. Review the imported measurements and re-enter or confirm examination context such as collection conditions, interventions, and outcomes before saving, because those contextual columns are provided for review but are not automatically restored.
 
 ### Exporting the complete timeline
 

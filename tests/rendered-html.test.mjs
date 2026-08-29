@@ -81,6 +81,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /Save these assignments as a private laboratory profile/);
   assert.match(component, /From latest/);
   assert.match(component, /function exportTimeline/);
+  assert.match(component, /function exportDetectionState/);
+  assert.match(component, /state === "measured" && !measurement\.value\?\.trim\(\) \? "not-tested"/);
+  assert.match(component, /onExportDataset=\{exportDataset\}/);
   assert.match(component, /Export timeline CSV/);
   assert.match(component, /mitotrace-timeline-\$\{today\}\.csv/);
   assert.match(component, /Resume draft/);
@@ -159,7 +162,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.5/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.6/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
   assert.match(userManual, /Exporting the complete timeline/);
@@ -167,6 +170,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Use \*\*Find an examination\*\* to search by examination name/);
   assert.match(userManual, /Exporting the selected comparison/);
   assert.match(userManual, /The button is unavailable while MitoTrace is showing demonstration data/);
+  assert.match(userManual, /Exporting one examination/);
+  assert.match(userManual, /labelled \*\*not-tested\*\*, not measured/);
   assert.match(publishedManual, /<title>MitoTrace User Manual<\/title>/);
   assert.match(publishedManual, /Back to MitoTrace/);
   assert.match(publishedManual, /Print or save PDF/);

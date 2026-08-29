@@ -222,7 +222,13 @@ function downloadCsv(rows: Array<Array<string | number>>, filename: string) {
   const csv = rows
     .map((row) =>
       row
-        .map((cell) => `"${String(cell).replaceAll('"', '""')}"`)
+        .map((cell) => {
+          const text = String(cell);
+          const spreadsheetSafe = /^[=+@]/.test(text) || /^-(?!\d+(?:[.,]\d+)?$)/.test(text)
+            ? `'${text}`
+            : text;
+          return `"${spreadsheetSafe.replaceAll('"', '""')}"`;
+        })
         .join(";"),
     )
     .join("\r\n");
@@ -237,87 +243,28 @@ function downloadCsv(rows: Array<Array<string | number>>, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-function exportDataset(dataset: DatasetPayload) {
-  downloadCsv([
-    ["Dataset", dataset.name],
-    ["Sample date", formattedDate(dataset.sampleDate)],
-    ["Laboratory", dataset.labName],
-    ["Notes", dataset.notes],
-    ["Specimen type", dataset.sampleContext?.specimenType ?? ""],
-    ["Laboratory method", dataset.sampleContext?.laboratoryMethod ?? ""],
-    ["Collection type", dataset.sampleContext?.collectionKind ?? ""],
-    ["Collection time", dataset.sampleContext?.collectionTime ?? ""],
-    ["Fasting hours", dataset.sampleContext?.fastingHours ?? ""],
-    ["Urine normalisation", dataset.sampleContext?.urineNormalization ?? ""],
-    ["Exercise before collection", dataset.sampleContext?.exercise ?? ""],
-    ["Recent illness", dataset.sampleContext?.recentIllness ?? ""],
-    ["Medication context", dataset.sampleContext?.medicationContext ?? ""],
-    ["Diet plan", dataset.intervention?.planName ?? ""],
-    ["Diet plan start", dataset.intervention?.startDate ?? ""],
-    ["Foods increased", dataset.intervention?.foodsIncreased ?? ""],
-    ["Foods reduced", dataset.intervention?.foodsReduced ?? ""],
-    ["Supplements", dataset.intervention?.supplements ?? ""],
-    ["Medication changes", dataset.intervention?.medicationChanges ?? ""],
-    ["Exercise changes", dataset.intervention?.exerciseChanges ?? ""],
-    ["Adherence percent", dataset.intervention?.adherence ?? ""],
-    ["Significant events", dataset.intervention?.significantEvents ?? ""],
-    ["Clinician note", dataset.intervention?.clinicianNote ?? ""],
-    ["Energy score", dataset.outcomes?.energy ?? ""],
-    ["Sleep score", dataset.outcomes?.sleep ?? ""],
-    ["Digestion score", dataset.outcomes?.digestion ?? ""],
-    ["Mood score", dataset.outcomes?.mood ?? ""],
-    ["Exercise tolerance score", dataset.outcomes?.exerciseTolerance ?? ""],
-    ["Pain score", dataset.outcomes?.pain ?? ""],
-    ["Weight kg", dataset.outcomes?.weightKg ?? ""],
-    ["Waist cm", dataset.outcomes?.waistCm ?? ""],
-    ["Primary goals", dataset.outcomes?.primaryGoals ?? ""],
-    [],
-    [
-      "Metabolite",
-      "Value",
-      "Unit",
-      "Not detected",
-      "Result state",
-      "Reported limit",
-      "Lab low",
-      "Lab high",
-      "Doctor low",
-      "Doctor high",
-    ],
-    ...METABOLITES.map((definition) => {
-      const measurement = dataset.measurements[definition.id];
-      return [
-        definition.name,
-        measurement?.notDetected ? "" : normalizeDecimal(measurement?.value),
-        measurement?.unit ?? "",
-        measurement?.notDetected ? "Yes" : "",
-        measurement?.detectionState ?? (measurement?.notDetected ? "not-detected" : "measured"),
-        normalizeDecimal(measurement?.detectionLimit),
-        normalizeDecimal(measurement?.low),
-        normalizeDecimal(measurement?.high),
-        normalizeDecimal(measurement?.doctorLow),
-        normalizeDecimal(measurement?.doctorHigh),
-      ];
-    }),
-  ], `${dataset.name || "mitotrace-dataset"}.csv`);
+function exportDetectionState(measurement?: Measurement): DetectionState {
+  if (!measurement) return "not-tested";
+  const state = measurement.detectionState ?? (measurement.notDetected ? "not-detected" : "measured");
+  return state === "measured" && !measurement.value?.trim() ? "not-tested" : state;
 }
 
-function exportTimeline(datasets: DatasetPayload[]) {
-  const headers = [
-    "Dataset", "Sample date", "Laboratory", "Notes", "Created", "Updated",
-    "Specimen type", "Laboratory method", "Collection type", "Collection time",
-    "Fasting hours", "Urine normalisation", "Exercise before collection",
-    "Recent illness", "Medication context", "Menstrual context", "Diet plan",
-    "Diet plan start", "Foods increased", "Foods reduced", "Supplements",
-    "Medication changes", "Exercise changes", "Adherence percent",
-    "Significant events", "Clinician note", "Energy score", "Sleep score",
-    "Digestion score", "Mood score", "Exercise tolerance score", "Pain score",
-    "Weight kg", "Waist cm", "Primary goals", "Metabolite ID", "Metabolite",
-    "Category", "Value", "Unit", "Result state", "Reported limit", "Lab low",
-    "Lab high", "Doctor low", "Doctor high",
-  ];
-  const rows = datasets.flatMap((dataset) =>
-    METABOLITES.map((definition) => {
+const DATASET_EXPORT_HEADERS = [
+  "Dataset", "Sample date", "Laboratory", "Notes", "Created", "Updated",
+  "Specimen type", "Laboratory method", "Collection type", "Collection time",
+  "Fasting hours", "Urine normalisation", "Exercise before collection",
+  "Recent illness", "Medication context", "Menstrual context", "Diet plan",
+  "Diet plan start", "Foods increased", "Foods reduced", "Supplements",
+  "Medication changes", "Exercise changes", "Adherence percent",
+  "Significant events", "Clinician note", "Energy score", "Sleep score",
+  "Digestion score", "Mood score", "Exercise tolerance score", "Pain score",
+  "Weight kg", "Waist cm", "Primary goals", "Metabolite ID", "Metabolite",
+  "Category", "Value", "Unit", "Result state", "Reported limit", "Lab low",
+  "Lab high", "Doctor low", "Doctor high",
+];
+
+function datasetExportRows(dataset: DatasetPayload) {
+  return METABOLITES.map((definition) => {
       const measurement = dataset.measurements[definition.id];
       return [
         dataset.name, dataset.sampleDate, dataset.labName, dataset.notes,
@@ -348,17 +295,27 @@ function exportTimeline(datasets: DatasetPayload[]) {
         dataset.outcomes?.weightKg ?? "", dataset.outcomes?.waistCm ?? "",
         dataset.outcomes?.primaryGoals ?? "", definition.id, definition.name,
         definition.category,
-        measurement?.notDetected ? "" : normalizeDecimal(measurement?.value),
+        exportDetectionState(measurement) === "measured" ? normalizeDecimal(measurement?.value) : "",
         measurement?.unit ?? "",
-        measurement?.detectionState ?? (measurement?.notDetected ? "not-detected" : "measured"),
+        exportDetectionState(measurement),
         normalizeDecimal(measurement?.detectionLimit),
         normalizeDecimal(measurement?.low), normalizeDecimal(measurement?.high),
         normalizeDecimal(measurement?.doctorLow), normalizeDecimal(measurement?.doctorHigh),
       ];
-    }),
+    });
+}
+
+function exportDataset(dataset: DatasetPayload) {
+  downloadCsv(
+    [DATASET_EXPORT_HEADERS, ...datasetExportRows(dataset)],
+    `${dataset.name || "mitotrace-dataset"}.csv`,
   );
+}
+
+function exportTimeline(datasets: DatasetPayload[]) {
+  const rows = datasets.flatMap(datasetExportRows);
   const today = new Date().toISOString().slice(0, 10);
-  downloadCsv([headers, ...rows], `mitotrace-timeline-${today}.csv`);
+  downloadCsv([DATASET_EXPORT_HEADERS, ...rows], `mitotrace-timeline-${today}.csv`);
 }
 
 function StatusLegend({ rangeBasis }: { rangeBasis: RangeBasis }) {
@@ -1424,6 +1381,7 @@ function DatasetDrawer({
   onLoad,
   onDelete,
   onExport,
+  onExportDataset,
 }: {
   open: boolean;
   datasets: DatasetPayload[];
@@ -1431,6 +1389,7 @@ function DatasetDrawer({
   onLoad: (dataset: DatasetPayload) => void;
   onDelete: (dataset: DatasetPayload) => void;
   onExport: () => void;
+  onExportDataset: (dataset: DatasetPayload) => void;
 }) {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [historyId, setHistoryId] = useState<string | null>(null);
@@ -1535,6 +1494,9 @@ function DatasetDrawer({
                   onClick={() => onLoad(dataset)}
                 >
                   Load
+                </button>
+                <button className="button secondary" onClick={() => onExportDataset(dataset)}>
+                  Export CSV
                 </button>
                 {!!dataset.revisionCount && (
                   <button className="text-button" onClick={() => void toggleHistory(dataset)} aria-expanded={historyId === dataset.id}>
@@ -2440,6 +2402,7 @@ export default function KrebsExplorer() {
         onLoad={loadDataset}
         onDelete={deleteDataset}
         onExport={() => exportTimeline(datasets)}
+        onExportDataset={exportDataset}
       />
       <CsvImportDialog
         open={importOpen}
