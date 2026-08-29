@@ -1,7 +1,9 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.0  
-**Last reviewed:** 29 August 2026  
+**Manual version:** 1.1
+
+**Last reviewed:** 29 August 2026
+
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
 ## 1. What MitoTrace is
@@ -46,6 +48,7 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 - **Cycle map:** Explores the Krebs/TCA cycle and connected fuel routes.
 - **Interpretation:** Reviews carefully bounded pattern flags.
 - **Evidence:** Opens the scientific sources used for pathway and interpretation context.
+- **Manual:** Opens this complete user manual in a new browser tab. The manual follows the device's light or dark appearance and can be printed or saved as a PDF.
 
 ## 4. Creating an examination
 
@@ -377,4 +380,3 @@ The metabolite name may not match a recognised MitoTrace name or alias. Review t
 ## 19. Safety reminder
 
 MitoTrace organises reported measurements and context. It does not infer enzyme activity, identify a nutrient deficiency, recommend supplementation, prescribe a diet, diagnose disease, or establish that an intervention caused a laboratory change. Discuss unexpected, persistent, or clinically concerning results with a qualified clinician.
-

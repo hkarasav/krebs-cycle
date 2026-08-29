@@ -1973,6 +1973,9 @@ export default function KrebsExplorer() {
           <a href="#cycle">Cycle map</a>
           <a href="#interpretation">Interpretation</a>
           <a href="#evidence">Evidence</a>
+          <a href="/user-manual.html" target="_blank" rel="noreferrer">
+            Manual
+          </a>
         </nav>
         <div className="header-actions">
           <button

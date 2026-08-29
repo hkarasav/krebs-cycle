@@ -19,6 +19,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     importProfilesRoute,
     historyRoute,
     userManual,
+    publishedManual,
   ] = await Promise.all([
     readFile(
       new URL("../app/components/KrebsExplorer.tsx", import.meta.url),
@@ -44,6 +45,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     readFile(new URL("../app/api/import-profiles/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/api/datasets/[id]/history/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../docs/USER_MANUAL.md", import.meta.url), "utf8"),
+    readFile(new URL("../public/user-manual.html", import.meta.url), "utf8"),
   ]);
 
   assert.match(layout, /MitoTrace · Longitudinal Metabolomics Timeline/);
@@ -125,6 +127,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /mitotrace-theme/);
   assert.match(layout, /themeBootScript/);
   assert.match(component, /className="button secondary compact theme-toggle"/);
+  assert.match(component, /href="\/user-manual\.html"/);
+  assert.match(component, />\s*Manual\s*</);
   assert.match(css, /:root\[data-theme="dark"\]/);
   assert.match(metaboliteTooltip, /When high/);
   assert.match(metaboliteTooltip, /When low/);
@@ -140,6 +144,13 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.1/);
+  assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
+  assert.match(publishedManual, /<title>MitoTrace User Manual<\/title>/);
+  assert.match(publishedManual, /Back to MitoTrace/);
+  assert.match(publishedManual, /Print or save PDF/);
+  assert.match(publishedManual, /Creating an encrypted clinician package/);
+  assert.match(publishedManual, /MitoTrace organises reported measurements and context/);
 
   await access(new URL("../dist/server/index.js", import.meta.url));
 });
