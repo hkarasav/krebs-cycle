@@ -6,6 +6,12 @@ targets, records collection conditions, places diet and medication changes
 beside patient-reported outcomes, and animates each saved examination on the
 shared TCA-cycle map.
 
+## User manual
+
+The living guide for patients, clinicians, and other users is available in
+[docs/USER_MANUAL.md](docs/USER_MANUAL.md). Project instructions require this
+manual to be reviewed whenever user-facing behavior changes.
+
 ## Product behavior
 
 - Red metabolite labels mean the entered value is above the entered laboratory

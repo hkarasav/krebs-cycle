@@ -1,0 +1,380 @@
+# MitoTrace Longitudinal User Manual
+
+**Manual version:** 1.0  
+**Last reviewed:** 29 August 2026  
+**Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
+
+## 1. What MitoTrace is
+
+MitoTrace is a private educational tool for recording metabolomics laboratory results and following them across repeated examinations. It brings together:
+
+- laboratory values, units, and reference intervals;
+- clinician-defined target ranges;
+- sample collection conditions;
+- diet, supplement, medication, and exercise changes;
+- patient-reported outcomes;
+- longitudinal comparisons and metabolite trajectories; and
+- clinician-ready reports.
+
+MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove that an intervention caused a change, or replace clinician interpretation.
+
+## 2. Quick start
+
+1. Open MitoTrace and sign in to the private site.
+2. Select **New dataset** to enter an examination manually, or **Import CSV** to import laboratory data.
+3. Enter the examination name, sample date, laboratory, sample context, and results.
+4. Use the exact units and reference intervals printed by the laboratory.
+5. Select **Save dataset**.
+6. Save at least two examinations to use your own longitudinal timeline.
+7. In the timeline, choose the examinations under **Compare from** and **Compare to**.
+8. Review comparison quality, measured changes, outcomes, and metabolite trajectories.
+
+## 3. Main areas of the application
+
+### Header controls
+
+- **Dark theme / Light theme:** Changes the display theme. The preference is remembered on the current device.
+- **Import CSV:** Opens the CSV import and column-mapping assistant.
+- **Saved:** Opens the private dataset library.
+- **Resume draft:** Appears when an unfinished examination is available on the current device.
+- **From latest:** Starts a new examination using laboratory details, units, and ranges from the most recent saved examination.
+- **New dataset:** Starts a completely blank examination.
+
+### Main navigation
+
+- **Timeline:** Compares saved examinations and displays trajectories.
+- **Cycle map:** Explores the Krebs/TCA cycle and connected fuel routes.
+- **Interpretation:** Reviews carefully bounded pattern flags.
+- **Evidence:** Opens the scientific sources used for pathway and interpretation context.
+
+## 4. Creating an examination
+
+### Start with a blank examination
+
+1. Select **New dataset**.
+2. Enter a descriptive name, such as `Baseline organic acids` or `Follow-up August 2026`.
+3. Enter the sample date and laboratory name.
+4. Complete the applicable context and measurement fields.
+5. Select **Save dataset**.
+
+### Start from the latest examination
+
+Use **From latest** when the next examination comes from the same laboratory and uses the same reporting format.
+
+MitoTrace carries forward:
+
+- laboratory name;
+- specimen and laboratory method information;
+- units;
+- laboratory reference intervals; and
+- clinician target ranges.
+
+Result values and visit-specific collection details remain blank. Review every carried-forward field against the new report before saving because laboratories can change methods, units, or intervals.
+
+### Recover an unfinished draft
+
+While the examination drawer is open, MitoTrace keeps a temporary draft on the current device. If editing is interrupted, select **Resume draft**.
+
+A recovered draft is not a saved private dataset until **Save dataset** is selected. Saving the dataset removes the temporary draft.
+
+## 5. Recording examination context
+
+### Sample comparability
+
+Record as much of the following as is available:
+
+- specimen type;
+- laboratory method;
+- collection type and time;
+- fasting duration;
+- urine normalisation method;
+- exercise before collection;
+- recent illness;
+- medication context; and
+- menstrual context, when relevant.
+
+These details contribute to the comparison-quality score. The score describes recorded comparability; it is not a confidence interval or statistical significance test.
+
+### Diet and intervention
+
+The intervention area can record:
+
+- plan name and start date;
+- adherence percentage;
+- foods increased or reduced;
+- supplements;
+- medication changes;
+- exercise changes;
+- significant events; and
+- clinician notes.
+
+These fields place context beside laboratory changes. They do not establish causation.
+
+### Patient outcomes
+
+Scores can be recorded for energy, sleep, digestion, mood, exercise tolerance, and pain. Weight, waist circumference, and the patient’s primary goals can also be recorded.
+
+Use the same scoring approach at each examination. Pain is displayed as reported; a lower value may be preferable.
+
+## 6. Entering metabolite results
+
+### Measurement fields
+
+For each metabolite, enter only information present on the report or explicitly supplied by the clinician:
+
+- result value;
+- detection state;
+- reported detection or quantification limit;
+- unit;
+- laboratory low and high limits; and
+- clinician target low and high limits.
+
+MitoTrace accepts decimal points during entry but stores numerical decimals using decimal commas for consistent display.
+
+### Detection states
+
+Use the appropriate non-numeric state instead of inventing a numerical value:
+
+- Not tested
+- Not detected
+- Below detection limit
+- Below quantification limit
+- Present but not quantifiable
+- Above reportable range
+
+### Laboratory ranges and clinician targets
+
+Use the range selector to switch between:
+
+- **Laboratory range:** The interval printed on the laboratory report.
+- **Doctor target:** A separate range supplied by the treating clinician.
+
+Do not copy population intervals or online “optimal” ranges into the clinician target fields unless the clinician has explicitly selected them for the patient.
+
+## 7. Understanding colours and flags
+
+- **Red:** Above the selected range.
+- **Green:** Within the selected range.
+- **Amber:** Below the selected range or another mixed paired pattern, depending on context.
+- **Blue:** More context, a range, or a paired value is needed.
+- **Grey:** Not detected or not measured, depending on the chart.
+
+A coloured flag is a question for review, not a diagnosis. Select the information button beside a metabolite to view the same interpretation notes available during data entry.
+
+## 8. Importing a CSV
+
+1. Select **Import CSV**.
+2. Choose a CSV file of up to 5 MB.
+3. Review the detected column assignments.
+4. For each MitoTrace field, choose the corresponding CSV column or **Not present**.
+5. Ensure **Metabolite name** and at least one useful result or range column are mapped.
+6. Optionally select **Save these assignments as a private laboratory profile**.
+7. Give the profile a recognisable name.
+8. Select **Import and review**.
+9. Review all imported results, units, ranges, and skipped rows.
+10. Select **Save dataset** when the examination is correct.
+
+### Reusing laboratory profiles
+
+When a later CSV has the same header layout, MitoTrace automatically looks for a matching saved profile. You can also select a profile manually.
+
+If the laboratory changes its export format, return to **Automatic detection**, correct the assignments, and save a new profile. Obsolete profiles can be deleted from the import assistant.
+
+## 9. Saved datasets and version history
+
+Select **Saved** to open the dataset library.
+
+- **Load:** Opens an examination for review or editing.
+- **History:** Appears after a saved examination has been updated. Open it to review earlier versions.
+- **Delete:** Permanently deletes the selected examination after confirmation.
+
+Updating an examination preserves its previous state in the version history. Loading an earlier version lets you inspect it or save it again as the current version.
+
+## 10. Using the longitudinal timeline
+
+### Examination rail
+
+The timeline is arranged by sample date. Labels such as **Baseline**, **Day 30**, or **Month 4** show elapsed time from the first examination. Select an examination card to load it into the cycle view.
+
+**Play cycle changes** automatically steps through the examinations. Select **Pause timeline** to stop.
+
+### Choosing a comparison
+
+1. Choose the starting examination under **Compare from**.
+2. Choose the later examination under **Compare to**.
+3. Use the swap button to reverse them when required.
+
+MitoTrace shows the time between examinations and identifies same-examination or reverse-order comparisons.
+
+### Comparison quality
+
+The comparison-quality panel checks recorded context such as laboratory, specimen type, method, collection conditions, and normalisation. Review its reasons before interpreting changes.
+
+### Summary metrics
+
+- **Moved into range:** Outside the selected range at the starting examination and inside it later.
+- **Newly outside range:** Inside initially and outside later.
+- **Persistent patterns:** Outside the selected range at both examinations.
+- **Outcome score change:** Change in the combined recorded outcome score.
+
+### Filtering measured changes
+
+Use **Category** and **Status** to narrow the change list. Select **Show all changes** when more than nine changes match.
+
+Select a metabolite name in the change list to jump directly to that metabolite in the trajectory section.
+
+Percentage changes are shown only when directly comparable values use the same units. Mixed-unit bar heights are hidden.
+
+## 11. Individual outcome trajectories
+
+The outcomes panel charts each recorded outcome separately across examinations:
+
+- energy;
+- sleep;
+- digestion;
+- mood;
+- exercise tolerance;
+- pain;
+- weight; and
+- waist circumference.
+
+Each card shows how many examinations contain a value. Score-based outcomes use their 1–10 scale; weight and waist are scaled only within their own metric.
+
+## 12. Metabolite trajectories
+
+### Choose a category
+
+Use **Metabolite category** to select categories such as Krebs cycle, carbohydrates and ketones, organic acids, amino acids, or other available groups.
+
+### Show recorded results only
+
+Select **Show results only** to hide metabolites that have no recorded result in any examination. The counter shows how many metabolites are available in the current view.
+
+### Favourite metabolites
+
+Select the star beside a metabolite to add or remove it from favourites. Select **Show favourites** to create a compact cross-category trajectory view.
+
+Favourites and the selected trajectory view are remembered on the current device.
+
+### Reading a trajectory card
+
+Each trajectory card includes:
+
+- the metabolite name and information button;
+- one bar per examination;
+- the status colour for each examination;
+- an elapsed-time label beneath each bar;
+- every recorded value; and
+- the number of examinations with a result and the recorded unit.
+
+Bar height is relative within that metabolite only. Do not compare the height of one metabolite’s bars with another metabolite’s bars.
+
+## 13. Data-quality centre
+
+The readiness score checks for:
+
+- missing examination dates;
+- duplicate dates;
+- different laboratory methods;
+- measured results without the selected range; and
+- incompatible units across visits.
+
+Select **Review current examination** to correct the loaded examination. A high readiness score improves organisation and comparability but does not validate the medical meaning of the data.
+
+## 14. Creating a clinician report
+
+1. Set the desired **Compare from** and **Compare to** examinations.
+2. Choose the metabolite category or favourite view to include.
+3. Select **Clinician report**.
+4. Choose whether to include:
+   - comparison summary and measured changes;
+   - collection, intervention, and clinical context;
+   - individual outcome trajectories; and
+   - the selected metabolite trajectory.
+5. Select **Print or save PDF**.
+6. Use the browser’s print dialog to print the report or save it as a PDF.
+
+The interpretation boundary is retained in the report.
+
+## 15. Creating an encrypted clinician package
+
+An encrypted package keeps the site owner-only while allowing a report file to be shared separately.
+
+1. Open **Clinician report** and select the desired report sections.
+2. Enter a strong passphrase of at least 12 characters.
+3. Enter the same passphrase again.
+4. Select **Download encrypted package**.
+5. Send the downloaded HTML file through an approved secure channel.
+6. Send the passphrase through a different secure channel.
+7. The clinician opens the file locally, enters the passphrase, and selects **Unlock report**.
+
+The package uses AES-256-GCM encryption with a key derived in the browser. The passphrase is never uploaded or stored by MitoTrace.
+
+Important limitations:
+
+- The passphrase cannot be recovered if it is forgotten.
+- Anyone who obtains both the file and passphrase can read the report.
+- Do not send the file and passphrase together.
+- Use communication methods approved by the patient’s clinician or organisation.
+
+## 16. Privacy and storage
+
+- Saved examinations, laboratory import profiles, and revision history are stored in the private site database and separated by the signed-in account.
+- Theme, trajectory preferences, favourites, and unfinished drafts are stored only on the current device.
+- CSV export and encrypted-package creation happen in the browser.
+- Closing the browser does not delete saved examinations.
+- Clearing browser storage can remove local preferences and unfinished drafts but does not remove saved private examinations.
+
+## 17. Troubleshooting
+
+### My saved examinations do not appear
+
+- Confirm that you are signed in with the same account used to save them.
+- Reload the site and reopen **Saved**.
+- If the private store is temporarily unavailable, wait and try again.
+
+### My CSV is rejected
+
+- Confirm it is a CSV file smaller than 5 MB.
+- Confirm the file contains a metabolite or analyte column.
+- Review the delimiter and column assignments.
+- Ensure at least one result, range, target, or detection-state column is present.
+
+### Some CSV rows were skipped
+
+The metabolite name may not match a recognised MitoTrace name or alias. Review the skipped count, then enter those results manually if the analytes are supported.
+
+### Bars are very small or hidden
+
+- A short line can mean no numerical result was recorded.
+- Bar heights are hidden when units differ across examinations.
+- Check the values and units in the saved examinations.
+
+### Comparison results look unexpected
+
+- Verify the comparison direction.
+- Check the selected range basis.
+- Review units, sample type, laboratory method, and reference intervals.
+- Use the data-quality centre and comparison-quality reasons.
+
+### The encrypted package will not unlock
+
+- Confirm the exact passphrase, including spaces and letter case.
+- Confirm the file was not modified after download.
+- Generate a new package if the passphrase is lost.
+
+## 18. Glossary
+
+- **Baseline:** The earliest examination in the current timeline.
+- **Clinician target:** A range recorded separately from the laboratory interval.
+- **Comparison quality:** A score based on recorded examination context and comparability.
+- **Detection state:** A non-numeric laboratory result such as not detected or below quantification limit.
+- **Laboratory profile:** Saved CSV column assignments for a recurring laboratory export.
+- **Metabolic flux:** The rate of material moving through a biochemical pathway; MitoTrace does not calculate it.
+- **Reference interval:** The low and high values supplied by the reporting laboratory.
+- **Trajectory:** The sequence of recorded values across examinations.
+
+## 19. Safety reminder
+
+MitoTrace organises reported measurements and context. It does not infer enzyme activity, identify a nutrient deficiency, recommend supplementation, prescribe a diet, diagnose disease, or establish that an intervention caused a laboratory change. Discuss unexpected, persistent, or clinically concerning results with a qualified clinician.
+

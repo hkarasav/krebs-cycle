@@ -18,6 +18,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     schema,
     importProfilesRoute,
     historyRoute,
+    userManual,
   ] = await Promise.all([
     readFile(
       new URL("../app/components/KrebsExplorer.tsx", import.meta.url),
@@ -42,6 +43,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     readFile(new URL("../db/schema.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/api/import-profiles/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/api/datasets/[id]/history/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../docs/USER_MANUAL.md", import.meta.url), "utf8"),
   ]);
 
   assert.match(layout, /MitoTrace · Longitudinal Metabolomics Timeline/);
@@ -134,6 +136,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(schema, /datasetRevisions/);
   assert.match(importProfilesRoute, /header_signature/);
   assert.match(historyRoute, /dataset_revisions/);
+  assert.match(userManual, /MitoTrace Longitudinal User Manual/);
+  assert.match(userManual, /Importing a CSV/);
+  assert.match(userManual, /Creating an encrypted clinician package/);
+  assert.match(userManual, /Safety reminder/);
 
   await access(new URL("../dist/server/index.js", import.meta.url));
 });

@@ -1,0 +1,16 @@
+# Project instructions
+
+## Living user manual
+
+The canonical user manual is `docs/USER_MANUAL.md`.
+
+For every user-facing change to MitoTrace:
+
+1. Review the manual in the same change.
+2. Update every affected workflow, label, limitation, privacy statement, and troubleshooting entry.
+3. Update the **Last reviewed** date when the manual changes.
+4. Keep instructions consistent with the deployed interface and preserve the medical interpretation boundary.
+5. Add a manual regression assertion to `tests/rendered-html.test.mjs` when a major workflow is added or renamed.
+
+Do not treat documentation as optional cleanup. A user-facing change is incomplete until the manual is accurate.
+
