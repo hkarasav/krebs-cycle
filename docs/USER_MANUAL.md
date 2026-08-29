@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.3
+**Manual version:** 1.4
 
 **Last reviewed:** 29 August 2026
 
@@ -186,6 +186,8 @@ If the laboratory changes its export format, return to **Automatic detection**, 
 ## 9. Saved datasets and version history
 
 Select **Saved** to open the dataset library.
+
+Use **Find an examination** to search by examination name, sample date, laboratory, or laboratory method. Use **Sort saved examinations** to arrange results newest first, oldest first, or alphabetically by examination name. The count beside these controls shows how many saved examinations match. Select **Clear search** when no examinations match.
 
 - **Load:** Opens an examination for review or editing.
 - **History:** Appears after a saved examination has been updated. Open it to review earlier versions.

@@ -1436,6 +1436,30 @@ function DatasetDrawer({
   const [historyId, setHistoryId] = useState<string | null>(null);
   const [history, setHistory] = useState<DatasetPayload[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [datasetQuery, setDatasetQuery] = useState("");
+  const [datasetSort, setDatasetSort] = useState<"newest" | "oldest" | "name">("newest");
+  const visibleDatasets = useMemo(() => {
+    const query = datasetQuery.trim().toLocaleLowerCase();
+    return datasets
+      .filter((dataset) =>
+        !query || [
+          dataset.name,
+          dataset.sampleDate,
+          formattedDate(dataset.sampleDate),
+          dataset.labName,
+          dataset.sampleContext?.laboratoryMethod,
+        ].filter(Boolean).some((value) => value!.toLocaleLowerCase().includes(query)),
+      )
+      .sort((left, right) => {
+        if (datasetSort === "name") return left.name.localeCompare(right.name);
+        if (!left.sampleDate && !right.sampleDate) return left.name.localeCompare(right.name);
+        if (!left.sampleDate) return 1;
+        if (!right.sampleDate) return -1;
+        return datasetSort === "newest"
+          ? right.sampleDate.localeCompare(left.sampleDate)
+          : left.sampleDate.localeCompare(right.sampleDate);
+      });
+  }, [datasetQuery, datasetSort, datasets]);
   if (!open) return null;
 
   async function toggleHistory(dataset: DatasetPayload) {
@@ -1470,8 +1494,32 @@ function DatasetDrawer({
           </button>
         </header>
 
+        {!!datasets.length && (
+          <div className="saved-library-tools">
+            <label>
+              <span>Find an examination</span>
+              <input
+                type="search"
+                value={datasetQuery}
+                onChange={(event) => setDatasetQuery(event.target.value)}
+                placeholder="Name, date, laboratory or method"
+                autoComplete="off"
+              />
+            </label>
+            <label>
+              <span>Sort saved examinations</span>
+              <select value={datasetSort} onChange={(event) => setDatasetSort(event.target.value as typeof datasetSort)}>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="name">Name A–Z</option>
+              </select>
+            </label>
+            <small aria-live="polite">{visibleDatasets.length} of {datasets.length} shown</small>
+          </div>
+        )}
+
         <div className="saved-list">
-          {datasets.map((dataset) => (
+          {visibleDatasets.map((dataset) => (
             <article className="saved-item" key={dataset.id}>
               <div className="saved-item-main">
                 <span>{formattedDate(dataset.sampleDate)}</span>
@@ -1542,6 +1590,16 @@ function DatasetDrawer({
                 Enter results, include the laboratory ranges, and save the
                 sample here.
               </p>
+            </div>
+          )}
+          {!!datasets.length && !visibleDatasets.length && (
+            <div className="saved-empty saved-no-results">
+              <span aria-hidden="true">⌕</span>
+              <h3>No examinations match</h3>
+              <p>Try another name, date, laboratory, or method.</p>
+              <button className="button secondary compact" type="button" onClick={() => setDatasetQuery("")}>
+                Clear search
+              </button>
             </div>
           )}
         </div>
