@@ -112,6 +112,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(longitudinalComponent, /Data-quality centre/);
   assert.match(longitudinalComponent, /Show favourites/);
   assert.match(longitudinalComponent, /Metabolite category/);
+  assert.match(longitudinalComponent, /All categories/);
+  assert.match(longitudinalComponent, /Find a metabolite/);
+  assert.match(longitudinalComponent, /Name or alias, e\.g\. ketone/);
+  assert.match(longitudinalComponent, /No metabolites match/);
   assert.match(longitudinalComponent, /CATEGORY_ORDER\.map/);
   assert.match(longitudinalComponent, /trendMetabolites\.map/);
   assert.match(longitudinalComponent, /className="trend-values"/);
@@ -144,8 +148,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.1/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.2/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
+  assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
   assert.match(publishedManual, /<title>MitoTrace User Manual<\/title>/);
   assert.match(publishedManual, /Back to MitoTrace/);
   assert.match(publishedManual, /Print or save PDF/);

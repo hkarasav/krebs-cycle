@@ -3271,18 +3271,24 @@ textarea:focus-visible {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.trend-panel-controls select {
+.trend-panel-controls select,
+.trend-panel-controls input[type="search"] {
   width: 100%;
   min-height: 42px;
-  padding: 9px 38px 9px 12px;
+  padding: 9px 12px;
   border: 1px solid var(--line-dark);
   border-radius: 10px;
   background: #fff;
   color: var(--ink);
   font: 750 13px/1.2 var(--sans);
+}
+.trend-panel-controls select {
+  padding-right: 38px;
   cursor: pointer;
 }
-.trend-panel-controls select:focus-visible {
+.trend-panel-controls input[type="search"]::placeholder { color: var(--ink-soft); font-weight: 600; }
+.trend-panel-controls select:focus-visible,
+.trend-panel-controls input[type="search"]:focus-visible {
   outline: 3px solid rgba(49, 107, 149, 0.2);
   outline-offset: 2px;
 }
@@ -3425,6 +3431,7 @@ textarea:focus-visible {
 }
 .trend-empty strong { color: var(--ink); font-family: var(--serif); font-size: 19px; }
 .trend-empty span { font-size: 11px; }
+.trend-empty .button { justify-self: center; margin-top: 5px; }
 
 .clinical-boundary {
   display: grid;
@@ -3553,6 +3560,7 @@ textarea:focus-visible {
 :root[data-theme="dark"] .detection-state-field select,
 :root[data-theme="dark"] .detection-limit-input,
 :root[data-theme="dark"] .trend-panel-controls select,
+:root[data-theme="dark"] .trend-panel-controls input[type="search"],
 :root[data-theme="dark"] .import-profile-row select,
 :root[data-theme="dark"] .column-mapping-grid select,
 :root[data-theme="dark"] .profile-name-field input,

@@ -265,6 +265,7 @@ function comparisonSpanLabel(from: DatasetPayload | undefined, to: DatasetPayloa
 const TRAJECTORY_CATEGORY_KEY = "mitotrace-trajectory-category";
 const TRAJECTORY_RESULTS_KEY = "mitotrace-trajectory-results-only";
 const TRAJECTORY_FAVOURITES_KEY = "mitotrace-trajectory-favourites";
+type TrajectoryCategory = "All categories" | MetaboliteCategory;
 
 const OUTCOME_SERIES = [
   { key: "energy", label: "Energy", unit: "/10", maximum: 10 },
@@ -312,7 +313,8 @@ export default function LongitudinalDashboard({
   const [playing, setPlaying] = useState(false);
   const [playIndex, setPlayIndex] = useState(0);
   const [trendCategory, setTrendCategory] =
-    useState<MetaboliteCategory>("Krebs cycle");
+    useState<TrajectoryCategory>("Krebs cycle");
+  const [trajectoryQuery, setTrajectoryQuery] = useState("");
   const [measuredOnly, setMeasuredOnly] = useState(false);
   const [changeCategory, setChangeCategory] = useState<"All" | MetaboliteCategory>("All");
   const [changeStatus, setChangeStatus] = useState<"all" | "improved" | "new" | "persistent" | "changed">("all");
@@ -329,8 +331,11 @@ export default function LongitudinalDashboard({
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const savedCategory = window.localStorage.getItem(TRAJECTORY_CATEGORY_KEY);
-      if (CATEGORY_ORDER.includes(savedCategory as MetaboliteCategory)) {
-        setTrendCategory(savedCategory as MetaboliteCategory);
+      if (
+        savedCategory === "All categories" ||
+        CATEGORY_ORDER.includes(savedCategory as MetaboliteCategory)
+      ) {
+        setTrendCategory(savedCategory as TrajectoryCategory);
       }
       setMeasuredOnly(window.localStorage.getItem(TRAJECTORY_RESULTS_KEY) === "true");
       try {
@@ -358,18 +363,29 @@ export default function LongitudinalDashboard({
   const categoryMetabolites = useMemo(
     () => favouritesOnly
       ? METABOLITES.filter((item) => favouriteIds.includes(item.id))
-      : METABOLITES.filter((item) => item.category === trendCategory),
+      : trendCategory === "All categories"
+        ? METABOLITES
+        : METABOLITES.filter((item) => item.category === trendCategory),
     [favouriteIds, favouritesOnly, trendCategory],
   );
+  const searchedMetabolites = useMemo(() => {
+    const query = trajectoryQuery.trim().toLocaleLowerCase();
+    if (!query) return categoryMetabolites;
+    return categoryMetabolites.filter((item) =>
+      [item.name, item.shortName, item.id, item.category, ...(item.aliases ?? [])]
+        .filter(Boolean)
+        .some((label) => label!.toLocaleLowerCase().includes(query)),
+    );
+  }, [categoryMetabolites, trajectoryQuery]);
   const measuredMetabolites = useMemo(
-    () => categoryMetabolites.filter((definition) =>
+    () => searchedMetabolites.filter((definition) =>
       timeline.some(
         (item) => measurementStatus(item.measurements[definition.id], rangeBasis) !== "unmeasured",
       ),
     ),
-    [categoryMetabolites, rangeBasis, timeline],
+    [rangeBasis, searchedMetabolites, timeline],
   );
-  const trendMetabolites = measuredOnly ? measuredMetabolites : categoryMetabolites;
+  const trendMetabolites = measuredOnly ? measuredMetabolites : searchedMetabolites;
 
   useEffect(() => {
     if (!playing || timeline.length < 2) return;
@@ -760,17 +776,27 @@ export default function LongitudinalDashboard({
               value={trendCategory}
               disabled={favouritesOnly}
               onChange={(event) => {
-                const category = event.target.value as MetaboliteCategory;
+                const category = event.target.value as TrajectoryCategory;
                 setTrendCategory(category);
                 window.localStorage.setItem(TRAJECTORY_CATEGORY_KEY, category);
               }}
             >
+              <option value="All categories">All categories</option>
               {CATEGORY_ORDER.map((item) => (
                 <option key={item} value={item}>
                   {item}
                 </option>
               ))}
             </select>
+            <label htmlFor="trajectory-search">Find a metabolite</label>
+            <input
+              id="trajectory-search"
+              type="search"
+              value={trajectoryQuery}
+              onChange={(event) => setTrajectoryQuery(event.target.value)}
+              placeholder="Name or alias, e.g. ketone"
+              autoComplete="off"
+            />
             <button
               className={`favourites-toggle ${favouritesOnly ? "active" : ""}`}
               type="button"
@@ -790,7 +816,7 @@ export default function LongitudinalDashboard({
                 }}
               />
               Show results only
-              <span>{measuredMetabolites.length} of {categoryMetabolites.length}</span>
+              <span>{measuredMetabolites.length} of {searchedMetabolites.length}</span>
             </label>
             <small>
               Bar height is relative within each metabolite, not between metabolites.
@@ -876,8 +902,21 @@ export default function LongitudinalDashboard({
         </div>
         {!trendMetabolites.length && (
           <div className="trend-empty">
-            <strong>No recorded results in {trendCategory}</strong>
-            <span>Turn off “Show results only” to see every metabolite in this category.</span>
+            <strong>
+              {trajectoryQuery.trim()
+                ? `No metabolites match “${trajectoryQuery.trim()}”`
+                : `No recorded results in ${favouritesOnly ? "favourites" : trendCategory}`}
+            </strong>
+            <span>
+              {trajectoryQuery.trim()
+                ? "Clear the search or choose All categories to look across the full catalogue."
+                : "Turn off “Show results only” to see every metabolite in this view."}
+            </span>
+            {trajectoryQuery.trim() && (
+              <button className="button secondary compact" type="button" onClick={() => setTrajectoryQuery("")}>
+                Clear search
+              </button>
+            )}
           </div>
         )}
       </div>

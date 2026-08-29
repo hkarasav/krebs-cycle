@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.1
+**Manual version:** 1.2
 
 **Last reviewed:** 29 August 2026
 
@@ -247,7 +247,9 @@ Each card shows how many examinations contain a value. Score-based outcomes use 
 
 ### Choose a category
 
-Use **Metabolite category** to select categories such as Krebs cycle, carbohydrates and ketones, organic acids, amino acids, or other available groups.
+Use **Metabolite category** to select Krebs cycle, carbohydrate and ketones, organic acids, omega-3/omega-6 fatty acids, monounsaturated fatty acids, saturated fatty acids, or micronutrients.
+
+Choose **All categories** to browse the complete metabolite catalogue. Use **Find a metabolite** to filter the current category, all categories, or favourites by metabolite name or recognised alias. Clear the search to restore the complete selected view.
 
 ### Show recorded results only
 
