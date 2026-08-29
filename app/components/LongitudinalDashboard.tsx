@@ -284,6 +284,14 @@ function bytesToBase64(value: Uint8Array) {
   return window.btoa(binary);
 }
 
+function comparisonCsvCell(value: string | number) {
+  const text = String(value);
+  const spreadsheetSafe = /^[=+@]/.test(text) || /^-(?!\d+(?:[.,]\d+)?$)/.test(text)
+    ? `'${text}`
+    : text;
+  return `"${spreadsheetSafe.replaceAll('"', '""')}"`;
+}
+
 function encryptedPackageHtml(ciphertext: string, salt: string, iv: string) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MitoTrace encrypted clinician package</title><style>body{margin:0;background:#f3efe6;color:#172337;font:16px/1.55 system-ui,sans-serif}.shell{max-width:780px;margin:7vh auto;padding:36px;background:#fffdf8;border:1px solid #d9d5ca;border-radius:18px;box-shadow:0 20px 60px #1b28351a}h1{font:42px/1.05 Georgia,serif;margin:0 0 12px}p{color:#516072}label{display:grid;gap:7px;font-weight:750}input{padding:12px;border:1px solid #b8b4a9;border-radius:9px;font:inherit}button{margin-top:12px;padding:12px 16px;border:0;border-radius:9px;background:#315f82;color:white;font-weight:800;cursor:pointer}pre{display:none;margin-top:28px;padding-top:24px;border-top:1px solid #d9d5ca;white-space:pre-wrap;font:14px/1.6 system-ui,sans-serif}.error{color:#b33e39;font-weight:700}@media print{label,button,.intro,.error{display:none}.shell{max-width:none;margin:0;border:0;box-shadow:none}pre{display:block!important}}</style></head><body><main class="shell"><h1>MitoTrace clinician package</h1><p class="intro">This file is encrypted. Enter the passphrase supplied separately by the patient.</p><label>Package passphrase<input id="pass" type="password" autocomplete="current-password"></label><button id="unlock">Unlock report</button><p id="error" class="error" role="alert"></p><pre id="report"></pre></main><script>const cipher=${JSON.stringify(ciphertext)},salt=${JSON.stringify(salt)},iv=${JSON.stringify(iv)};const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));document.getElementById('unlock').onclick=async()=>{const error=document.getElementById('error'),report=document.getElementById('report');error.textContent='';try{const pass=document.getElementById('pass').value;const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:from64(salt),iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(iv)},key,from64(cipher));report.textContent=new TextDecoder().decode(plain);report.style.display='block';document.querySelector('label').style.display='none';document.getElementById('unlock').style.display='none'}catch{error.textContent='The passphrase is incorrect or this package is damaged.'}};</script></body></html>`;
 }
@@ -449,6 +457,40 @@ export default function LongitudinalDashboard({
   });
   const visibleChanges = showAllChanges ? filteredChanges : filteredChanges.slice(0, 9);
 
+  function downloadComparisonCsv() {
+    if (usingDemo || !earlier || !later || !changes.length) return;
+    const headers = [
+      "Compare from", "From date", "From laboratory", "Compare to", "To date",
+      "To laboratory", "Comparison span", "Range basis", "Comparison quality",
+      "Quality score percent", "Quality reasons", "Metabolite ID", "Metabolite",
+      "Category", "Earlier value", "Later value", "Unit", "Earlier status",
+      "Later status", "Classification", "Absolute change", "Percent change",
+    ];
+    const rows = changes.map((item) => {
+      const definition = METABOLITES.find((candidate) => candidate.id === item.id);
+      return [
+        earlier.name, earlier.sampleDate, earlier.labName, later.name, later.sampleDate,
+        later.labName, comparisonSpanLabel(earlier, later),
+        rangeBasis === "lab" ? "Laboratory range" : "Doctor target",
+        quality.label, quality.score, quality.reasons.join(" | "), item.id, item.name,
+        definition?.category ?? "", earlier.measurements[item.id]?.value ?? item.earlierValue,
+        later.measurements[item.id]?.value ?? item.laterValue, item.unit,
+        item.earlierStatus, item.laterStatus,
+        item.classification === "new" ? "newly outside" : item.classification,
+        displayNumber(item.delta), item.percent === null ? "" : displayNumber(item.percent),
+      ];
+    });
+    const csv = [headers, ...rows]
+      .map((row) => row.map(comparisonCsvCell).join(";"))
+      .join("\r\n");
+    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `mitotrace-comparison-${earlier.sampleDate || "from"}-to-${later.sampleDate || "to"}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+  }
+
   function focusTrajectoryMetabolite(id: string) {
     const definition = METABOLITES.find((candidate) => candidate.id === id);
     if (!definition) return;
@@ -537,6 +579,18 @@ export default function LongitudinalDashboard({
             disabled={timeline.length < 2}
           >
             {playing ? "Pause timeline" : "Play cycle changes"}
+          </button>
+          <button
+            className="button secondary"
+            onClick={downloadComparisonCsv}
+            disabled={usingDemo || !changes.length}
+            title={usingDemo
+              ? "Save at least two examinations to export your comparison"
+              : changes.length
+                ? "Download all comparable metabolite changes for the selected examinations"
+                : "No same-unit metabolite results are available in both examinations"}
+          >
+            Export comparison CSV
           </button>
           <button className="button primary" onClick={() => setReportOpen(true)}>
             Clinician report

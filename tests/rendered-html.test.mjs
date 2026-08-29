@@ -108,6 +108,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(longitudinalComponent, /mitotrace-trajectory-category/);
   assert.match(longitudinalComponent, /aria-current/);
   assert.match(longitudinalComponent, /Clinician report/);
+  assert.match(longitudinalComponent, /Export comparison CSV/);
+  assert.match(longitudinalComponent, /function downloadComparisonCsv/);
+  assert.match(longitudinalComponent, /mitotrace-comparison-\$\{earlier\.sampleDate/);
+  assert.match(longitudinalComponent, /Save at least two examinations to export your comparison/);
   assert.match(longitudinalComponent, /Show all \$\{filteredChanges\.length\} changes/);
   assert.match(longitudinalComponent, /Show this metabolite in the trajectory/);
   assert.match(longitudinalComponent, /Outcomes across examinations/);
@@ -155,12 +159,14 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.4/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.5/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
   assert.match(userManual, /Exporting the complete timeline/);
   assert.match(userManual, /not a one-click MitoTrace restore file/);
   assert.match(userManual, /Use \*\*Find an examination\*\* to search by examination name/);
+  assert.match(userManual, /Exporting the selected comparison/);
+  assert.match(userManual, /The button is unavailable while MitoTrace is showing demonstration data/);
   assert.match(publishedManual, /<title>MitoTrace User Manual<\/title>/);
   assert.match(publishedManual, /Back to MitoTrace/);
   assert.match(publishedManual, /Print or save PDF/);

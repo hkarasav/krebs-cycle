@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.4
+**Manual version:** 1.5
 
 **Last reviewed:** 29 August 2026
 
@@ -240,6 +240,16 @@ Select a metabolite name in the change list to jump directly to that metabolite 
 
 Percentage changes are shown only when directly comparable values use the same units. Mixed-unit bar heights are hidden.
 
+### Exporting the selected comparison
+
+1. Choose the examinations under **Compare from** and **Compare to**.
+2. Select **Export comparison CSV**.
+3. Store or share the downloaded file using an appropriately protected location or channel.
+
+The comparison export includes every metabolite with a numerical result in both selected examinations and matching units. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, comparison-quality score, and comparison-quality reasons. It is created entirely in the browser and is not uploaded elsewhere.
+
+The button is unavailable while MitoTrace is showing demonstration data or when the selected examinations have no same-unit numerical metabolite results in common. The CSV describes measurements and comparison context; it does not provide a diagnosis or establish causation.
+
 ## 11. Individual outcome trajectories
 
 The outcomes panel charts each recorded outcome separately across examinations:
@@ -338,7 +348,7 @@ Important limitations:
 
 - Saved examinations, laboratory import profiles, and revision history are stored in the private site database and separated by the signed-in account.
 - Theme, trajectory preferences, favourites, and unfinished drafts are stored only on the current device.
-- Current-examination CSV export, complete-timeline CSV export, and encrypted-package creation happen in the browser.
+- Current-examination CSV export, complete-timeline CSV export, selected-comparison CSV export, and encrypted-package creation happen in the browser.
 - Closing the browser does not delete saved examinations.
 - Clearing browser storage can remove local preferences and unfinished drafts but does not remove saved private examinations.
 
@@ -377,6 +387,12 @@ This file combines all saved examinations for external review and portability. I
 - Check the selected range basis.
 - Review units, sample type, laboratory method, and reference intervals.
 - Use the data-quality centre and comparison-quality reasons.
+
+### Export comparison CSV is unavailable
+
+- Save at least two examinations; the illustrative demonstration timeline cannot be exported as personal data.
+- Confirm that both selected examinations contain at least one numerical result for the same metabolite.
+- Confirm that the shared metabolite uses the same unit in both examinations.
 
 ### The encrypted package will not unlock
 
