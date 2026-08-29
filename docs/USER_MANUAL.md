@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.2
+**Manual version:** 1.3
 
 **Last reviewed:** 29 August 2026
 
@@ -193,6 +193,16 @@ Select **Saved** to open the dataset library.
 
 Updating an examination preserves its previous state in the version history. Loading an earlier version lets you inspect it or save it again as the current version.
 
+### Exporting the complete timeline
+
+1. Select **Saved**.
+2. Select **Export timeline CSV** at the bottom of the dataset library.
+3. Store the downloaded file in an appropriately protected location.
+
+The timeline export contains every saved examination and one row for each metabolite in each examination. It includes sample context, intervention details, outcomes, values, units, detection states, laboratory intervals, and clinician targets. The export is created entirely in the browser and is not uploaded elsewhere.
+
+The combined timeline CSV is intended for review, analysis, or data portability. It is not a one-click MitoTrace restore file. To re-import laboratory data, use an individual examination CSV and review it through the normal import assistant.
+
 ## 10. Using the longitudinal timeline
 
 ### Examination rail
@@ -326,7 +336,7 @@ Important limitations:
 
 - Saved examinations, laboratory import profiles, and revision history are stored in the private site database and separated by the signed-in account.
 - Theme, trajectory preferences, favourites, and unfinished drafts are stored only on the current device.
-- CSV export and encrypted-package creation happen in the browser.
+- Current-examination CSV export, complete-timeline CSV export, and encrypted-package creation happen in the browser.
 - Closing the browser does not delete saved examinations.
 - Clearing browser storage can remove local preferences and unfinished drafts but does not remove saved private examinations.
 
@@ -348,6 +358,10 @@ Important limitations:
 ### Some CSV rows were skipped
 
 The metabolite name may not match a recognised MitoTrace name or alias. Review the skipped count, then enter those results manually if the analytes are supported.
+
+### The complete timeline CSV does not import as one examination
+
+This file combines all saved examinations for external review and portability. It is not designed as a one-click restore file. Import an individual examination CSV through **Import CSV**, then review its column assignments and results before saving.
 
 ### Bars are very small or hidden
 

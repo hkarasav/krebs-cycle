@@ -80,6 +80,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /Reusable laboratory layouts/);
   assert.match(component, /Save these assignments as a private laboratory profile/);
   assert.match(component, /From latest/);
+  assert.match(component, /function exportTimeline/);
+  assert.match(component, /Export timeline CSV/);
+  assert.match(component, /mitotrace-timeline-\$\{today\}\.csv/);
   assert.match(component, /Resume draft/);
   assert.match(component, /History \(/);
   assert.match(csv, /export function importDatasetCsv/);
@@ -148,9 +151,11 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.2/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.3/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
+  assert.match(userManual, /Exporting the complete timeline/);
+  assert.match(userManual, /not a one-click MitoTrace restore file/);
   assert.match(publishedManual, /<title>MitoTrace User Manual<\/title>/);
   assert.match(publishedManual, /Back to MitoTrace/);
   assert.match(publishedManual, /Print or save PDF/);

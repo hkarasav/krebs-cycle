@@ -2103,6 +2103,8 @@ textarea:focus-visible {
   background: var(--green-soft);
   color: #2f5a49;
 }
+.privacy-footer p { flex: 1; }
+.privacy-footer .button { flex: 0 0 auto; }
 
 .privacy-footer span {
   color: var(--green);
@@ -3789,6 +3791,7 @@ textarea:focus-visible {
   .encrypted-share-panel > * { grid-column: 1 !important; }
   .context-fields { grid-template-columns: 1fr; }
   .longitudinal-entry-grid { padding-right: 18px; padding-left: 18px; }
+  .privacy-footer { align-items: stretch; flex-direction: column; }
 }
 
 @media print {

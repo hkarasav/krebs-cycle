@@ -218,8 +218,27 @@ function routeObservation(
   };
 }
 
+function downloadCsv(rows: Array<Array<string | number>>, filename: string) {
+  const csv = rows
+    .map((row) =>
+      row
+        .map((cell) => `"${String(cell).replaceAll('"', '""')}"`)
+        .join(";"),
+    )
+    .join("\r\n");
+  const blob = new Blob([`\uFEFF${csv}`], {
+    type: "text/csv;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
 function exportDataset(dataset: DatasetPayload) {
-  const rows = [
+  downloadCsv([
     ["Dataset", dataset.name],
     ["Sample date", formattedDate(dataset.sampleDate)],
     ["Laboratory", dataset.labName],
@@ -280,23 +299,66 @@ function exportDataset(dataset: DatasetPayload) {
         normalizeDecimal(measurement?.doctorHigh),
       ];
     }),
+  ], `${dataset.name || "mitotrace-dataset"}.csv`);
+}
+
+function exportTimeline(datasets: DatasetPayload[]) {
+  const headers = [
+    "Dataset", "Sample date", "Laboratory", "Notes", "Created", "Updated",
+    "Specimen type", "Laboratory method", "Collection type", "Collection time",
+    "Fasting hours", "Urine normalisation", "Exercise before collection",
+    "Recent illness", "Medication context", "Menstrual context", "Diet plan",
+    "Diet plan start", "Foods increased", "Foods reduced", "Supplements",
+    "Medication changes", "Exercise changes", "Adherence percent",
+    "Significant events", "Clinician note", "Energy score", "Sleep score",
+    "Digestion score", "Mood score", "Exercise tolerance score", "Pain score",
+    "Weight kg", "Waist cm", "Primary goals", "Metabolite ID", "Metabolite",
+    "Category", "Value", "Unit", "Result state", "Reported limit", "Lab low",
+    "Lab high", "Doctor low", "Doctor high",
   ];
-  const csv = rows
-    .map((row) =>
-      row
-        .map((cell) => `"${String(cell).replaceAll('"', '""')}"`)
-        .join(";"),
-    )
-    .join("\r\n");
-  const blob = new Blob([`\uFEFF${csv}`], {
-    type: "text/csv;charset=utf-8",
-  });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = `${dataset.name || "mitotrace-dataset"}.csv`;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  const rows = datasets.flatMap((dataset) =>
+    METABOLITES.map((definition) => {
+      const measurement = dataset.measurements[definition.id];
+      return [
+        dataset.name, dataset.sampleDate, dataset.labName, dataset.notes,
+        dataset.createdAt ?? "", dataset.updatedAt ?? "",
+        dataset.sampleContext?.specimenType ?? "",
+        dataset.sampleContext?.laboratoryMethod ?? "",
+        dataset.sampleContext?.collectionKind ?? "",
+        dataset.sampleContext?.collectionTime ?? "",
+        dataset.sampleContext?.fastingHours ?? "",
+        dataset.sampleContext?.urineNormalization ?? "",
+        dataset.sampleContext?.exercise ?? "",
+        dataset.sampleContext?.recentIllness ?? "",
+        dataset.sampleContext?.medicationContext ?? "",
+        dataset.sampleContext?.menstrualContext ?? "",
+        dataset.intervention?.planName ?? "",
+        dataset.intervention?.startDate ?? "",
+        dataset.intervention?.foodsIncreased ?? "",
+        dataset.intervention?.foodsReduced ?? "",
+        dataset.intervention?.supplements ?? "",
+        dataset.intervention?.medicationChanges ?? "",
+        dataset.intervention?.exerciseChanges ?? "",
+        dataset.intervention?.adherence ?? "",
+        dataset.intervention?.significantEvents ?? "",
+        dataset.intervention?.clinicianNote ?? "",
+        dataset.outcomes?.energy ?? "", dataset.outcomes?.sleep ?? "",
+        dataset.outcomes?.digestion ?? "", dataset.outcomes?.mood ?? "",
+        dataset.outcomes?.exerciseTolerance ?? "", dataset.outcomes?.pain ?? "",
+        dataset.outcomes?.weightKg ?? "", dataset.outcomes?.waistCm ?? "",
+        dataset.outcomes?.primaryGoals ?? "", definition.id, definition.name,
+        definition.category,
+        measurement?.notDetected ? "" : normalizeDecimal(measurement?.value),
+        measurement?.unit ?? "",
+        measurement?.detectionState ?? (measurement?.notDetected ? "not-detected" : "measured"),
+        normalizeDecimal(measurement?.detectionLimit),
+        normalizeDecimal(measurement?.low), normalizeDecimal(measurement?.high),
+        normalizeDecimal(measurement?.doctorLow), normalizeDecimal(measurement?.doctorHigh),
+      ];
+    }),
+  );
+  const today = new Date().toISOString().slice(0, 10);
+  downloadCsv([headers, ...rows], `mitotrace-timeline-${today}.csv`);
 }
 
 function StatusLegend({ rangeBasis }: { rangeBasis: RangeBasis }) {
@@ -1361,12 +1423,14 @@ function DatasetDrawer({
   onClose,
   onLoad,
   onDelete,
+  onExport,
 }: {
   open: boolean;
   datasets: DatasetPayload[];
   onClose: () => void;
   onLoad: (dataset: DatasetPayload) => void;
   onDelete: (dataset: DatasetPayload) => void;
+  onExport: () => void;
 }) {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [historyId, setHistoryId] = useState<string | null>(null);
@@ -1487,6 +1551,9 @@ function DatasetDrawer({
             Datasets are stored in this private app and separated by signed-in
             account.
           </p>
+          <button className="button secondary compact" onClick={onExport} disabled={!datasets.length}>
+            Export timeline CSV
+          </button>
         </footer>
       </section>
     </div>
@@ -2314,6 +2381,7 @@ export default function KrebsExplorer() {
         onClose={() => setSavedOpen(false)}
         onLoad={loadDataset}
         onDelete={deleteDataset}
+        onExport={() => exportTimeline(datasets)}
       />
       <CsvImportDialog
         open={importOpen}
