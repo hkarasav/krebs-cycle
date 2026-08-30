@@ -704,6 +704,7 @@ function MeasurementDrawer({
   onSave,
   saving,
   notice,
+  skippedAnalytes,
 }: {
   open: boolean;
   dataset: DatasetPayload;
@@ -712,6 +713,7 @@ function MeasurementDrawer({
   onSave: () => void;
   saving: boolean;
   notice?: string;
+  skippedAnalytes?: string[];
 }) {
   const [category, setCategory] =
     useState<MetaboliteCategory>("Krebs cycle");
@@ -840,6 +842,24 @@ function MeasurementDrawer({
           <div className="entry-notice" role="status">
             {notice}
           </div>
+        )}
+
+        {!!skippedAnalytes?.length && (
+          <details className="import-skipped-review" open>
+            <summary>
+              Review {skippedAnalytes.length} unrecognised analyte
+              {skippedAnalytes.length === 1 ? "" : "s"}
+            </summary>
+            <p>
+              These CSV rows were not imported. Check the laboratory spelling
+              and enter supported analytes manually when appropriate.
+            </p>
+            <ul>
+              {skippedAnalytes.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </details>
         )}
 
         <div className="dataset-meta-form">
@@ -1813,6 +1833,7 @@ export default function KrebsExplorer() {
     datasetCopy(DEMO_DATASET),
   );
   const [datasets, setDatasets] = useState<DatasetPayload[]>([]);
+  const [skippedImportAnalytes, setSkippedImportAnalytes] = useState<string[]>([]);
   const [entryOpen, setEntryOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1944,6 +1965,7 @@ export default function KrebsExplorer() {
       if (!response.ok) throw new Error(payload.error || "Save failed.");
 
       setDataset(datasetCopy(payload.dataset ?? storageDataset));
+      setSkippedImportAnalytes([]);
       setIsDemo(false);
       setEntryOpen(false);
       setNotice(dataset.id ? "Dataset updated." : "Dataset saved privately.");
@@ -1979,6 +2001,7 @@ export default function KrebsExplorer() {
   }
 
   function newDataset() {
+    setSkippedImportAnalytes([]);
     setDataset(datasetCopy(EMPTY_DATASET));
     setIsDemo(false);
     setNotice("");
@@ -2003,6 +2026,7 @@ export default function KrebsExplorer() {
       sampleContext: { ...EMPTY_SAMPLE_CONTEXT, ...latest.sampleContext, collectionTime: "", fastingHours: "", exercise: "", recentIllness: "" },
       measurements,
     }));
+    setSkippedImportAnalytes([]);
     setIsDemo(false);
     setNotice("Laboratory details, units and ranges were carried forward. Results and visit-specific context are blank.");
     setEntryOpen(true);
@@ -2013,6 +2037,7 @@ export default function KrebsExplorer() {
       const raw = window.localStorage.getItem("mitotrace-examination-draft");
       if (!raw) return;
       setDataset(datasetCopy(JSON.parse(raw) as DatasetPayload));
+      setSkippedImportAnalytes([]);
       setIsDemo(false);
       setNotice("Recovered the unsaved examination draft from this device.");
       setEntryOpen(true);
@@ -2021,6 +2046,7 @@ export default function KrebsExplorer() {
 
   const loadDataset = useCallback((item: DatasetPayload, demo = false) => {
     setDataset(datasetCopy(item));
+    setSkippedImportAnalytes([]);
     setIsDemo(demo);
     setSavedOpen(false);
     setNotice(`Loaded “${item.name}”.`);
@@ -2028,17 +2054,19 @@ export default function KrebsExplorer() {
 
   function restoreDemo() {
     setDataset(datasetCopy(DEMO_DATASET));
+    setSkippedImportAnalytes([]);
     setIsDemo(true);
     setNotice("Illustrative values restored.");
   }
 
   function acceptCsvImport(result: CsvImportResult) {
     setDataset(datasetCopy(result.dataset));
+    setSkippedImportAnalytes(result.skippedAnalytes);
     setIsDemo(false);
     setSavedOpen(false);
     setEntryOpen(true);
     const skipped = result.skippedCount
-      ? ` ${result.skippedCount} unrecognised row${result.skippedCount === 1 ? " was" : "s were"} skipped.`
+      ? ` ${result.skippedCount} unrecognised row${result.skippedCount === 1 ? " was" : "s were"} skipped; review the names below.`
       : "";
     const context = result.restoredContext
       ? " Examination details and context were also restored; review them before saving."
@@ -2397,6 +2425,7 @@ export default function KrebsExplorer() {
         onSave={saveDataset}
         saving={saving}
         notice={notice}
+        skippedAnalytes={skippedImportAnalytes}
       />
       <DatasetDrawer
         open={savedOpen}

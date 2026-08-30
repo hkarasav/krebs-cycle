@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.8
+**Manual version:** 1.9
 
 **Last reviewed:** 30 August 2026
 
@@ -174,7 +174,7 @@ A coloured flag is a question for review, not a diagnosis. Select the informatio
 6. Optionally select **Save these assignments as a private laboratory profile**.
 7. Give the profile a recognisable name.
 8. Select **Import and review**.
-9. Review all imported results, units, ranges, context fields, and skipped rows. MitoTrace indicates when examination context was restored from one of its own exports.
+9. Review all imported results, units, ranges, context fields, and skipped rows. MitoTrace indicates when examination context was restored from one of its own exports. If rows were skipped, an expanded review panel names every distinct unrecognised analyte from the file.
 10. Select **Save dataset** when the examination is correct.
 
 ### Reusing laboratory profiles
@@ -378,7 +378,7 @@ Important limitations:
 
 ### Some CSV rows were skipped
 
-The metabolite name may not match a recognised MitoTrace name or alias. Review the skipped count, then enter those results manually if the analytes are supported.
+Open the **Review unrecognised analytes** panel above the imported examination fields. It lists every distinct laboratory analyte name that MitoTrace did not recognise; repeated rows with the same spelling appear once. Check the laboratory spelling and enter supported analytes manually when appropriate. A listed analyte is not evidence that the laboratory result is unimportant—it only means MitoTrace could not match the name safely.
 
 ### The complete timeline CSV does not import as one examination
 

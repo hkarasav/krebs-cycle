@@ -10,6 +10,7 @@ export type CsvImportResult = {
   dataset: DatasetPayload;
   importedCount: number;
   skippedCount: number;
+  skippedAnalytes: string[];
   restoredContext: boolean;
 };
 
@@ -356,6 +357,8 @@ export function importDatasetCsv(
   const measurements: DatasetPayload["measurements"] = {};
   let importedCount = 0;
   let skippedCount = 0;
+  const skippedAnalytes: string[] = [];
+  const skippedAnalyteKeys = new Set<string>();
 
   for (const row of dataRows) {
     const sourceName = cellAt(row, columns.metabolite);
@@ -368,6 +371,10 @@ export function importDatasetCsv(
       );
     if (!definition) {
       skippedCount += 1;
+      if (!skippedAnalyteKeys.has(normalizedName)) {
+        skippedAnalyteKeys.add(normalizedName);
+        skippedAnalytes.push(restoreSpreadsheetText(sourceName));
+      }
       continue;
     }
 
@@ -475,6 +482,7 @@ export function importDatasetCsv(
     },
     importedCount,
     skippedCount,
+    skippedAnalytes,
     restoredContext: metadata.size > 0,
   };
 }

@@ -1733,6 +1733,45 @@ textarea:focus-visible {
   line-height: 1.45;
 }
 
+.import-skipped-review {
+  padding: 12px 34px 14px;
+  border-bottom: 1px solid #dfc99f;
+  background: var(--amber-soft);
+  color: var(--ink);
+}
+
+.import-skipped-review summary {
+  cursor: pointer;
+  color: var(--amber);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.import-skipped-review p {
+  margin: 7px 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.import-skipped-review ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.import-skipped-review li {
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent);
+  border-radius: 999px;
+  background: var(--surface-strong);
+  font-size: 10px;
+  font-weight: 750;
+}
+
 .icon-button {
   display: grid;
   width: 36px;

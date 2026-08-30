@@ -67,7 +67,7 @@
 <li><a href="#safety-reminder">19. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.8</p>
+<p><strong>Manual version:</strong> 1.9</p>
 <p><strong>Last reviewed:</strong> 30 August 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -213,7 +213,7 @@
 <li>Optionally select <strong>Save these assignments as a private laboratory profile</strong>.</li>
 <li>Give the profile a recognisable name.</li>
 <li>Select <strong>Import and review</strong>.</li>
-<li>Review all imported results, units, ranges, context fields, and skipped rows. MitoTrace indicates when examination context was restored from one of its own exports.</li>
+<li>Review all imported results, units, ranges, context fields, and skipped rows. MitoTrace indicates when examination context was restored from one of its own exports. If rows were skipped, an expanded review panel names every distinct unrecognised analyte from the file.</li>
 <li>Select <strong>Save dataset</strong> when the examination is correct.</li>
 </ol>
 <h3 id="reusing-laboratory-profiles">Reusing laboratory profiles</h3>
@@ -376,7 +376,7 @@
 <li>Ensure at least one result, range, target, or detection-state column is present.</li>
 </ul>
 <h3 id="some-csv-rows-were-skipped">Some CSV rows were skipped</h3>
-<p>The metabolite name may not match a recognised MitoTrace name or alias. Review the skipped count, then enter those results manually if the analytes are supported.</p>
+<p>Open the <strong>Review unrecognised analytes</strong> panel above the imported examination fields. It lists every distinct laboratory analyte name that MitoTrace did not recognise; repeated rows with the same spelling appear once. Check the laboratory spelling and enter supported analytes manually when appropriate. A listed analyte is not evidence that the laboratory result is unimportant—it only means MitoTrace could not match the name safely.</p>
 <h3 id="the-complete-timeline-csv-does-not-import-as-one-examination">The complete timeline CSV does not import as one examination</h3>
 <p>This file combines all saved examinations for external review and portability. To prevent rows from different examinations being silently merged, MitoTrace rejects multi-examination CSV files before import. Import an individual examination CSV through <strong>Import CSV</strong>, then review its column assignments, context, and results before saving.</p>
 <h3 id="bars-are-very-small-or-hidden">Bars are very small or hidden</h3>
