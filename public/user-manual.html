@@ -67,7 +67,7 @@
 <li><a href="#safety-reminder">19. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.11</p>
+<p><strong>Manual version:</strong> 1.12</p>
 <p><strong>Last reviewed:</strong> 30 August 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -100,7 +100,7 @@
 <li><strong>Import CSV:</strong> Opens the CSV import and column-mapping assistant.</li>
 <li><strong>Saved:</strong> Opens the private dataset library.</li>
 <li><strong>Resume draft:</strong> Appears when an unfinished examination is available on the current device.</li>
-<li><strong>From latest:</strong> Starts a new examination using laboratory details, units, and ranges from the most recent saved examination.</li>
+<li><strong>From latest:</strong> Starts a new examination using laboratory details, units, and ranges from the most recent saved examination. To use any other saved examination, open <strong>Saved</strong> and select <strong>Use as template</strong> beside it.</li>
 <li><strong>New dataset:</strong> Starts a completely blank examination.</li>
 </ul>
 <h3 id="main-navigation">Main navigation</h3>
@@ -125,12 +125,21 @@
 <p>MitoTrace carries forward:</p>
 <ul>
 <li>laboratory name;</li>
-<li>specimen and laboratory method information;</li>
+<li>specimen type, laboratory method, collection type, and urine normalisation method;</li>
 <li>units;</li>
 <li>laboratory reference intervals; and</li>
 <li>clinician target ranges.</li>
 </ul>
-<p>Result values and visit-specific collection details remain blank. Review every carried-forward field against the new report before saving because laboratories can change methods, units, or intervals.</p>
+<p>Result values, dates, collection time, fasting duration, recent exercise or illness, medication and menstrual context, interventions, outcomes, and notes remain blank. Review every carried-forward field against the new report before saving because laboratories can change methods, units, or intervals.</p>
+<h3 id="start-from-any-saved-examination">Start from any saved examination</h3>
+<ol>
+<li>Select <strong>Saved</strong>.</li>
+<li>Find the examination whose laboratory layout should be reused.</li>
+<li>Select <strong>Use as template</strong>.</li>
+<li>Review the new unsaved examination, enter its date and results, and update any laboratory details that changed.</li>
+<li>Select <strong>Save dataset</strong>.</li>
+</ol>
+<p>The source examination remains unchanged. The new examination receives no database identity or revision history until it is saved.</p>
 <h3 id="recover-an-unfinished-draft">Recover an unfinished draft</h3>
 <p>While the examination drawer is open, MitoTrace keeps a temporary draft on the current device. If editing is interrupted, select <strong>Resume draft</strong>.</p>
 <p>A recovered draft is not a saved private dataset until <strong>Save dataset</strong> is selected. Saving the dataset removes the temporary draft.</p>
@@ -226,6 +235,7 @@
 <p>Use <strong>Find an examination</strong> to search by examination name, sample date, laboratory, or laboratory method. Use <strong>Sort saved examinations</strong> to arrange results newest first, oldest first, or alphabetically by examination name. The count beside these controls shows how many saved examinations match. Select <strong>Clear search</strong> when no examinations match.</p>
 <ul>
 <li><strong>Load:</strong> Opens an examination for review or editing.</li>
+<li><strong>Use as template:</strong> Creates a new unsaved follow-up using that examination's laboratory details, units, and ranges while clearing results and visit-specific context.</li>
 <li><strong>Export CSV:</strong> Downloads that examination directly without first loading it.</li>
 <li><strong>History:</strong> Appears after a saved examination has been updated. Open it to review earlier versions.</li>
 <li><strong>Delete:</strong> Permanently deletes the selected examination after confirmation.</li>

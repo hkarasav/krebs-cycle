@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.11
+**Manual version:** 1.12
 
 **Last reviewed:** 30 August 2026
 
@@ -39,7 +39,7 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 - **Import CSV:** Opens the CSV import and column-mapping assistant.
 - **Saved:** Opens the private dataset library.
 - **Resume draft:** Appears when an unfinished examination is available on the current device.
-- **From latest:** Starts a new examination using laboratory details, units, and ranges from the most recent saved examination.
+- **From latest:** Starts a new examination using laboratory details, units, and ranges from the most recent saved examination. To use any other saved examination, open **Saved** and select **Use as template** beside it.
 - **New dataset:** Starts a completely blank examination.
 
 ### Main navigation
@@ -67,12 +67,22 @@ Use **From latest** when the next examination comes from the same laboratory and
 MitoTrace carries forward:
 
 - laboratory name;
-- specimen and laboratory method information;
+- specimen type, laboratory method, collection type, and urine normalisation method;
 - units;
 - laboratory reference intervals; and
 - clinician target ranges.
 
-Result values and visit-specific collection details remain blank. Review every carried-forward field against the new report before saving because laboratories can change methods, units, or intervals.
+Result values, dates, collection time, fasting duration, recent exercise or illness, medication and menstrual context, interventions, outcomes, and notes remain blank. Review every carried-forward field against the new report before saving because laboratories can change methods, units, or intervals.
+
+### Start from any saved examination
+
+1. Select **Saved**.
+2. Find the examination whose laboratory layout should be reused.
+3. Select **Use as template**.
+4. Review the new unsaved examination, enter its date and results, and update any laboratory details that changed.
+5. Select **Save dataset**.
+
+The source examination remains unchanged. The new examination receives no database identity or revision history until it is saved.
 
 ### Recover an unfinished draft
 
@@ -194,6 +204,7 @@ Select **Saved** to open the dataset library.
 Use **Find an examination** to search by examination name, sample date, laboratory, or laboratory method. Use **Sort saved examinations** to arrange results newest first, oldest first, or alphabetically by examination name. The count beside these controls shows how many saved examinations match. Select **Clear search** when no examinations match.
 
 - **Load:** Opens an examination for review or editing.
+- **Use as template:** Creates a new unsaved follow-up using that examination's laboratory details, units, and ranges while clearing results and visit-specific context.
 - **Export CSV:** Downloads that examination directly without first loading it.
 - **History:** Appears after a saved examination has been updated. Open it to review earlier versions.
 - **Delete:** Permanently deletes the selected examination after confirmation.

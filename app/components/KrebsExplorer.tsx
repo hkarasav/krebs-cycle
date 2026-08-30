@@ -1400,6 +1400,7 @@ function DatasetDrawer({
   datasets,
   onClose,
   onLoad,
+  onTemplate,
   onDelete,
   onExport,
   onExportDataset,
@@ -1408,6 +1409,7 @@ function DatasetDrawer({
   datasets: DatasetPayload[];
   onClose: () => void;
   onLoad: (dataset: DatasetPayload) => void;
+  onTemplate: (dataset: DatasetPayload) => void;
   onDelete: (dataset: DatasetPayload) => void;
   onExport: () => void;
   onExportDataset: (dataset: DatasetPayload) => void;
@@ -1515,6 +1517,12 @@ function DatasetDrawer({
                   onClick={() => onLoad(dataset)}
                 >
                   Load
+                </button>
+                <button
+                  className="button secondary"
+                  onClick={() => onTemplate(dataset)}
+                >
+                  Use as template
                 </button>
                 <button className="button secondary" onClick={() => onExportDataset(dataset)}>
                   Export CSV
@@ -2022,7 +2030,11 @@ export default function KrebsExplorer() {
   function startFromLatest() {
     const latest = [...datasets].sort((left, right) => (right.sampleDate || "").localeCompare(left.sampleDate || ""))[0];
     if (!latest) return newDataset();
-    const measurements = Object.fromEntries(Object.entries(latest.measurements).map(([id, measurement]) => [id, {
+    startFromDataset(latest);
+  }
+
+  function startFromDataset(source: DatasetPayload) {
+    const measurements = Object.fromEntries(Object.entries(source.measurements).map(([id, measurement]) => [id, {
       ...EMPTY_MEASUREMENT,
       unit: measurement.unit,
       low: measurement.low,
@@ -2032,14 +2044,21 @@ export default function KrebsExplorer() {
     }]));
     setDataset(datasetCopy({
       ...EMPTY_DATASET,
-      name: "Follow-up examination",
-      labName: latest.labName,
-      sampleContext: { ...EMPTY_SAMPLE_CONTEXT, ...latest.sampleContext, collectionTime: "", fastingHours: "", exercise: "", recentIllness: "" },
+      name: `Follow-up · ${source.name}`.slice(0, 120),
+      labName: source.labName,
+      sampleContext: {
+        ...EMPTY_SAMPLE_CONTEXT,
+        specimenType: source.sampleContext?.specimenType ?? "",
+        laboratoryMethod: source.sampleContext?.laboratoryMethod ?? "",
+        collectionKind: source.sampleContext?.collectionKind ?? "",
+        urineNormalization: source.sampleContext?.urineNormalization ?? "",
+      },
       measurements,
     }));
     setSkippedImportAnalytes([]);
     setIsDemo(false);
-    setNotice("Laboratory details, units and ranges were carried forward. Results and visit-specific context are blank.");
+    setSavedOpen(false);
+    setNotice(`Created a new unsaved examination from “${source.name}”. Laboratory details, units and ranges were carried forward; results and visit-specific context are blank.`);
     setEntryOpen(true);
   }
 
@@ -2443,6 +2462,7 @@ export default function KrebsExplorer() {
         datasets={datasets}
         onClose={() => setSavedOpen(false)}
         onLoad={loadDataset}
+        onTemplate={startFromDataset}
         onDelete={deleteDataset}
         onExport={() => exportTimeline(datasets)}
         onExportDataset={exportDataset}

@@ -91,6 +91,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /Complete timeline exports are not merged/);
   assert.match(component, /Save these assignments as a private laboratory profile/);
   assert.match(component, /From latest/);
+  assert.match(component, /Use as template/);
+  assert.match(component, /function startFromDataset/);
+  assert.match(component, /specimenType: source\.sampleContext\?\.specimenType/);
+  assert.match(component, /results and visit-specific context are blank/);
   assert.match(component, /function exportTimeline/);
   assert.match(component, /function exportDetectionState/);
   assert.match(component, /state === "measured" && !measurement\.value\?\.trim\(\) \? "not-tested"/);
@@ -189,7 +193,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.11/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.12/);
   assert.match(userManual, /\*\*Last reviewed:\*\* 30 August 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
@@ -208,6 +212,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /No duplicate row is selected or overwritten automatically/);
   assert.match(userManual, /same checks run again at private storage/);
   assert.match(userManual, /My examination will not save because of measurement fields/);
+  assert.match(userManual, /Start from any saved examination/);
+  assert.match(userManual, /The source examination remains unchanged/);
   assert.match(publishedManual, /<title>MitoTrace User Manual<\/title>/);
   assert.match(publishedManual, /Back to MitoTrace/);
   assert.match(publishedManual, /Print or save PDF/);
