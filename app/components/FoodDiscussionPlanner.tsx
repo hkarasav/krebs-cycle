@@ -15,6 +15,7 @@ const FOOD_EXCLUSIONS: Array<{ id: FoodExclusion; label: string }> = [
   { id: "dairy", label: "Dairy" },
   { id: "egg", label: "Egg" },
   { id: "tree-nut", label: "Tree nuts" },
+  { id: "soy", label: "Soy" },
 ];
 const DIETARY_PATTERNS: DietaryPattern[] = ["unrestricted", "pescatarian", "vegetarian", "vegan"];
 
@@ -246,9 +247,18 @@ export default function FoodDiscussionPlanner({
                   <h3>Safety boundary</h3>
                   <p>{item.safety}</p>
                 </section>
-                <a href={item.evidenceUrl} target="_blank" rel="noreferrer">
-                  {item.evidenceLabel} <span aria-hidden="true">↗</span>
-                </a>
+                <section className="food-evidence-sources">
+                  <h3>Evidence used</h3>
+                  <a href={item.evidenceUrl} target="_blank" rel="noreferrer">
+                    {item.evidenceLabel} <span aria-hidden="true">↗</span>
+                  </a>
+                  {item.supportingEvidence?.map((source) => (
+                    <a href={source.url} target="_blank" rel="noreferrer" key={source.url}>
+                      {source.label} <span aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+                  <small>Curated evidence registry reviewed 30 August 2026</small>
+                </section>
               </div>
             </details>
             );

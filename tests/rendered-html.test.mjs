@@ -93,6 +93,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(foodGuidance, /export function compatibleFoodOptions/);
   assert.match(foodGuidance, /incompatiblePatterns/);
   assert.match(foodGuidance, /"fish" \| "dairy" \| "egg" \| "tree-nut"/);
+  assert.match(foodGuidance, /id === "linoleate"/);
+  assert.match(foodGuidance, /supportingEvidence/);
+  assert.match(foodGuidance, /MedlinePlus · Polyunsaturated-fat food sources/);
   assert.match(foodGuidance, /vitamin-d-25oh/);
   assert.match(foodGuidance, /5-mthf/);
   assert.match(foodGuidance, /methylmalonate/);
@@ -162,6 +165,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(foodPlanner, /mitotrace-food-fit/);
   assert.match(foodPlanner, /No curated food example remains/);
   assert.match(foodPlanner, /They do not check ingredients/);
+  assert.match(foodPlanner, /Evidence used/);
+  assert.match(foodPlanner, /Curated evidence registry reviewed 30 August 2026/);
   assert.match(component, /Review \{skippedAnalytes\.length\} unrecognised analyte/);
   assert.match(component, /These CSV rows were not imported/);
   assert.match(component, /duplicate recognised metabolite rows are stopped for review/);
@@ -227,7 +232,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.15/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.16/);
   assert.match(userManual, /\*\*Last reviewed:\*\* 30 August 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
@@ -254,8 +259,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.15/);
+  assert.match(userManual, /Manual version:\*\* 1\.16/);
   assert.match(userManual, /Applying Food fit settings/);
+  assert.match(userManual, /low linoleic acid/);
   assert.match(userManual, /The food guide says no curated food example remains/);
   assert.match(userManual, /not an allergy or interaction checker/);
   assert.match(publishedManual, /<title>MitoTrace User Manual<\/title>/);

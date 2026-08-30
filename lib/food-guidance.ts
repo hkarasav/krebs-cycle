@@ -9,7 +9,7 @@ import {
 
 export type FoodGuidanceTier = "food-options" | "context-first";
 export type DietaryPattern = "unrestricted" | "pescatarian" | "vegetarian" | "vegan";
-export type FoodExclusion = "fish" | "dairy" | "egg" | "tree-nut";
+export type FoodExclusion = "fish" | "dairy" | "egg" | "tree-nut" | "soy";
 export type FoodOption = {
   label: string;
   incompatiblePatterns?: DietaryPattern[];
@@ -46,6 +46,7 @@ export type FoodDiscussionItem = {
   safety: string;
   evidenceLabel: string;
   evidenceUrl: string;
+  supportingEvidence?: Array<{ label: string; url: string }>;
 };
 
 type TargetedRule = Omit<
@@ -169,6 +170,25 @@ function targetedRule(id: string, status: "high" | "low"): TargetedRule | null {
       safety: "Do not infer a fish-oil dose from this result. Supplements can interact with medicines and are outside this food discussion guide.",
       evidenceLabel: "NIH Office of Dietary Supplements · Omega-3 fatty acids",
       evidenceUrl: ODS.omega3,
+    };
+  }
+
+  if (id === "linoleate" && status === "low") {
+    return {
+      tier: "food-options",
+      foodOptions: [
+        { label: "Liquid vegetable oils that supply omega-6 fatty acids, such as corn or safflower oil, used as substitutions within the existing eating pattern." },
+        { label: "Soybean oil is another omega-6 source when suitable.", contains: ["soy"] },
+      ],
+      why: "Linoleic acid is an essential omega-6 fatty acid that must be obtained from food. A low reported fatty-acid value is not, by itself, proof of essential-fatty-acid deficiency because specimen type, recent intake, method, the rest of the fatty-acid pattern and clinical context matter.",
+      verify: "Confirm specimen type, fasting and collection context, whether the result is a percentage or concentration, the laboratory interval, overall energy and fat intake, and any malabsorption or parenteral-nutrition history.",
+      safety: "Do not calculate an oil or supplement dose from this result. Use food substitutions rather than simply adding energy, and seek clinical review if restrictive intake, malabsorption, skin changes or nutrition support is relevant.",
+      evidenceLabel: "NIH Office of Dietary Supplements · Essential fatty acids",
+      evidenceUrl: ODS.omega3,
+      supportingEvidence: [{
+        label: "MedlinePlus · Polyunsaturated-fat food sources",
+        url: "https://medlineplus.gov/definitions/nutritiondefinitions.html#polyunsaturatedfat",
+      }],
     };
   }
 

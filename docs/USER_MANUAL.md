@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.15
+**Manual version:** 1.16
 
 **Last reviewed:** 30 August 2026
 
@@ -333,7 +333,8 @@ Each expanded card shows:
 - why the result may be relevant;
 - what should be verified before changing food;
 - a safety boundary; and
-- a direct evidence source.
+- the authoritative evidence source or sources used; and
+- the date the curated evidence registry was reviewed.
 
 ### How the complete timeline is used
 
@@ -356,7 +357,7 @@ Use **Food options only** to focus on cards with food examples. Context-first ca
 Expand **Food fit settings** above the result cards to make the curated examples better match the person who will eat them:
 
 1. Choose **No food-pattern filter**, **Pescatarian**, **Vegetarian**, or **Vegan**.
-2. Under **Hide examples containing**, optionally select fish or shellfish, dairy, egg, or tree nuts.
+2. Under **Hide examples containing**, optionally select fish or shellfish, dairy, egg, tree nuts, or soy.
 3. Review the remaining examples in each expanded metabolite card.
 4. Select **Reset food fit** to return to the unrestricted default.
 
@@ -374,6 +375,7 @@ The first curated release contains dedicated rules for:
 - low 5-MTHF;
 - high methylmalonate;
 - low ALA, EPA, or DHA;
+- low linoleic acid;
 - high oxalate; and
 - high 5-HIAA.
 
@@ -381,7 +383,9 @@ Every other above- or below-range metabolite receives its existing metabolite-sp
 
 ### Evidence scope and update policy
 
-The planner uses a curated, versioned evidence registry reviewed on the manual's **Last reviewed** date. It currently links to NIH Office of Dietary Supplements fact sheets, NIDDK guidance, Mayo Clinic Laboratories preparation guidance, and the existing metabolite interpretation sources.
+The planner uses a curated, versioned evidence registry reviewed on the manual's **Last reviewed** date. Every card now labels the registry review date beside its source links. It currently links to NIH Office of Dietary Supplements fact sheets, NIH MedlinePlus/NIDDK food guidance, Mayo Clinic Laboratories preparation guidance, and the existing metabolite interpretation sources.
+
+The low-linoleic-acid rule reflects authoritative guidance that linoleic acid is an essential omega-6 fatty acid and that common dietary sources include liquid vegetable oils. The rule does not equate a low laboratory value with essential-fatty-acid deficiency, calculate an intake target, or recommend adding energy without considering substitution and the complete clinical context.
 
 It does not perform a live literature search, include every publication, calculate nutrient requirements, or prove that a metabolite abnormality came from food. Scientific literature is incomplete, sometimes conflicting, and changes over time; MitoTrace must not describe its evidence set as “all scientific data.” Future evidence additions require source review, conservative wording, tests, and a manual update.
 

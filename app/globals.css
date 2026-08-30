@@ -3571,7 +3571,9 @@ textarea:focus-visible {
 .food-guidance-body .food-safety-note { padding: 12px; border-radius: 9px; background: var(--amber-soft); }
 .food-guidance-body .food-safety-note h3,
 .food-guidance-body .food-safety-note p { color: var(--amber); }
-.food-guidance-body > a { color: var(--blue); font-size: 10px; font-weight: 800; text-underline-offset: 3px; }
+.food-guidance-body .food-evidence-sources { display: grid; gap: 6px; padding-top: 13px; border-top: 1px solid var(--line); }
+.food-evidence-sources a { color: var(--blue); font-size: 10px; font-weight: 800; text-underline-offset: 3px; }
+.food-evidence-sources small { color: var(--ink-soft); font-size: 8px; }
 .food-planner-empty { display: grid; min-height: 150px; place-items: center; gap: 5px; margin-top: 12px; border: 1px dashed var(--line-dark); border-radius: 14px; color: var(--ink-soft); text-align: center; }
 .food-planner-empty strong { color: var(--ink); font-family: var(--serif); font-size: 19px; }
 .food-planner-empty p { margin: 0; font-size: 11px; }
