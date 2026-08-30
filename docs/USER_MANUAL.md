@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.12
+**Manual version:** 1.13
 
 **Last reviewed:** 30 August 2026
 
@@ -15,7 +15,8 @@ MitoTrace is a private educational tool for recording metabolomics laboratory re
 - sample collection conditions;
 - diet, supplement, medication, and exercise changes;
 - patient-reported outcomes;
-- longitudinal comparisons and metabolite trajectories; and
+- longitudinal comparisons and metabolite trajectories;
+- an evidence-guided food discussion planner for carefully bounded result–food links; and
 - clinician-ready reports.
 
 MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove that an intervention caused a change, or replace clinician interpretation.
@@ -47,6 +48,7 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 - **Timeline:** Compares saved examinations and displays trajectories.
 - **Cycle map:** Explores the Krebs/TCA cycle and connected fuel routes.
 - **Interpretation:** Reviews carefully bounded pattern flags.
+- **Food guide:** Uses the current examination and selected range basis to build a value-specific food discussion guide.
 - **Evidence:** Opens the scientific sources used for pathway and interpretation context.
 - **Manual:** Opens this complete user manual in a new browser tab. The manual follows the device's light or dark appearance and can be printed or saved as a PDF.
 
@@ -320,7 +322,48 @@ Each trajectory card includes:
 
 Bar height is relative within that metabolite only. Do not compare the height of one metabolite’s bars with another metabolite’s bars.
 
-## 13. Data-quality centre
+## 13. Using the food discussion planner
+
+The **Food guide** reviews every numerical result that is above or below the currently selected laboratory range or clinician target. It does not generate guidance for values without a usable selected range.
+
+Each expanded card shows:
+
+- the metabolite, recorded value, selected range, and status;
+- **Foods to discuss** when a defensible food link is available, or a **Food decision** explaining why no metabolite-specific change is supported;
+- why the result may be relevant;
+- what should be verified before changing food;
+- a safety boundary; and
+- a direct evidence source.
+
+Use **Food options only** to focus on cards with food examples. Context-first cards remain important: they prevent a nonspecific result from being converted into a guessed diet.
+
+### Current targeted guidance
+
+The first curated release contains dedicated rules for:
+
+- low 25-hydroxyvitamin D;
+- low 5-MTHF;
+- high methylmalonate;
+- low ALA, EPA, or DHA;
+- high oxalate; and
+- high 5-HIAA.
+
+Every other above- or below-range metabolite receives its existing metabolite-specific interpretation and an explicit statement that no isolated food change is supported. MitoTrace deliberately prefers no recommendation over an unsupported recommendation.
+
+### Evidence scope and update policy
+
+The planner uses a curated, versioned evidence registry reviewed on the manual's **Last reviewed** date. It currently links to NIH Office of Dietary Supplements fact sheets, NIDDK guidance, Mayo Clinic Laboratories preparation guidance, and the existing metabolite interpretation sources.
+
+It does not perform a live literature search, include every publication, calculate nutrient requirements, or prove that a metabolite abnormality came from food. Scientific literature is incomplete, sometimes conflicting, and changes over time; MitoTrace must not describe its evidence set as “all scientific data.” Future evidence additions require source review, conservative wording, tests, and a manual update.
+
+### Safety limits
+
+- Do not use the planner to start, stop, or dose a supplement.
+- Do not stop a prescribed medicine because of a food-guide card or laboratory preparation note.
+- Food allergies, pregnancy, kidney or liver disease, diabetes, eating disorders, malabsorption, fluid restrictions, and medicine interactions are not fully assessed.
+- A clinician or registered dietitian should review unexpected, persistent, severe, or clinically concerning results and any substantial diet change.
+
+## 14. Data-quality centre
 
 The readiness score checks for:
 
@@ -332,7 +375,7 @@ The readiness score checks for:
 
 Select **Review current examination** to correct the loaded examination. A high readiness score improves organisation and comparability but does not validate the medical meaning of the data.
 
-## 14. Creating a clinician report
+## 15. Creating a clinician report
 
 1. Set the desired **Compare from** and **Compare to** examinations.
 2. Choose the metabolite category or favourite view to include.
@@ -347,7 +390,7 @@ Select **Review current examination** to correct the loaded examination. A high 
 
 The interpretation boundary is retained in the report.
 
-## 15. Creating an encrypted clinician package
+## 16. Creating an encrypted clinician package
 
 An encrypted package keeps the site owner-only while allowing a report file to be shared separately.
 
@@ -368,15 +411,16 @@ Important limitations:
 - Do not send the file and passphrase together.
 - Use communication methods approved by the patient’s clinician or organisation.
 
-## 16. Privacy and storage
+## 17. Privacy and storage
 
 - Saved examinations, laboratory import profiles, and revision history are stored in the private site database and separated by the signed-in account.
 - Theme, trajectory preferences, favourites, and unfinished drafts are stored only on the current device.
 - Current-examination CSV export, complete-timeline CSV export, selected-comparison CSV export, and encrypted-package creation happen in the browser.
+- Food-guide rules run in the browser against the currently loaded examination. Values are not sent to an external recommendation or artificial-intelligence service.
 - Closing the browser does not delete saved examinations.
 - Clearing browser storage can remove local preferences and unfinished drafts but does not remove saved private examinations.
 
-## 17. Troubleshooting
+## 18. Troubleshooting
 
 ### My saved examinations do not appear
 
@@ -420,6 +464,17 @@ This file combines all saved examinations for external review and portability. T
 
 Read the correction message above the examination form. Replace non-numeric text in result, range, target, or reported-limit fields with the numerical value printed by the laboratory. Both `1.5` and `1,5` are accepted. If the report uses a non-numeric state such as below detection limit, select the matching **Result state** and enter only the numerical reported limit, when one is supplied. Confirm that each completed low endpoint is less than or equal to its high endpoint, then save again.
 
+### The food guide shows no cards
+
+- Confirm that the current examination contains numerical results.
+- Confirm that the selected laboratory range or clinician target is recorded.
+- Check whether the results are inside that selected range.
+- Switch the range basis only when the alternative ranges were supplied by the laboratory or clinician.
+
+### The food guide says context first
+
+This is intentional. MitoTrace could not support a metabolite-specific food change from that isolated result. Expand the card to review why, what context is missing, and the evidence source. Do not treat the absence of a food suggestion as proof that the result is unimportant.
+
 ### Export comparison CSV is unavailable
 
 - Save at least two examinations; the illustrative demonstration timeline cannot be exported as personal data.
@@ -432,17 +487,18 @@ Read the correction message above the examination form. Replace non-numeric text
 - Confirm the file was not modified after download.
 - Generate a new package if the passphrase is lost.
 
-## 18. Glossary
+## 19. Glossary
 
 - **Baseline:** The earliest examination in the current timeline.
 - **Clinician target:** A range recorded separately from the laboratory interval.
 - **Comparison quality:** A score based on recorded examination context and comparability.
 - **Detection state:** A non-numeric laboratory result such as not detected or below quantification limit.
+- **Food discussion guide:** A bounded educational review of food options, uncertainty, verification steps, and safety prompts; it is not a prescription.
 - **Laboratory profile:** Saved CSV column assignments for a recurring laboratory export.
 - **Metabolic flux:** The rate of material moving through a biochemical pathway; MitoTrace does not calculate it.
 - **Reference interval:** The low and high values supplied by the reporting laboratory.
 - **Trajectory:** The sequence of recorded values across examinations.
 
-## 19. Safety reminder
+## 20. Safety reminder
 
-MitoTrace organises reported measurements and context. It does not infer enzyme activity, identify a nutrient deficiency, recommend supplementation, prescribe a diet, diagnose disease, or establish that an intervention caused a laboratory change. Discuss unexpected, persistent, or clinically concerning results with a qualified clinician.
+MitoTrace organises reported measurements and context. Its food discussion planner provides carefully bounded educational options where a reviewed link exists, but it does not infer enzyme activity, identify a nutrient deficiency, recommend supplementation, prescribe a diet, diagnose disease, or establish that an intervention caused a laboratory change. Discuss unexpected, persistent, or clinically concerning results with a qualified clinician.

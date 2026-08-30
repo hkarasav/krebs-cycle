@@ -1,0 +1,188 @@
+import { getMetaboliteInterpretation } from "./interpretations";
+import {
+  METABOLITES,
+  measurementStatus,
+  type DatasetPayload,
+  type MeasurementStatus,
+  type RangeBasis,
+} from "./metabolism";
+
+export type FoodGuidanceTier = "food-options" | "context-first";
+
+export type FoodDiscussionItem = {
+  metaboliteId: string;
+  metaboliteName: string;
+  status: Extract<MeasurementStatus, "high" | "low">;
+  valueLabel: string;
+  rangeLabel: string;
+  tier: FoodGuidanceTier;
+  foodOptions: string[];
+  why: string;
+  verify: string;
+  safety: string;
+  evidenceLabel: string;
+  evidenceUrl: string;
+};
+
+type TargetedRule = Omit<
+  FoodDiscussionItem,
+  "metaboliteId" | "metaboliteName" | "status" | "valueLabel" | "rangeLabel"
+>;
+
+const ODS = {
+  vitaminD: "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+  folate: "https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/",
+  omega3: "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-HealthProfessional/",
+  vitaminB12: "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
+} as const;
+
+function targetedRule(id: string, status: "high" | "low"): TargetedRule | null {
+  if (id === "vitamin-d-25oh" && status === "low") {
+    return {
+      tier: "food-options",
+      foodOptions: [
+        "Fatty fish such as trout, salmon, tuna or mackerel.",
+        "Foods labelled as vitamin-D-fortified, including some milk, plant beverages and breakfast cereals.",
+        "Egg yolk and UV-exposed mushrooms can contribute smaller or variable amounts.",
+      ],
+      why: "25-hydroxyvitamin D is the standard status marker, but food intake is only one contributor; sun exposure, absorption, liver and kidney handling, body composition and medicines can also matter.",
+      verify: "Confirm the unit, laboratory interval, repeated result and clinical context. A clinician should decide whether food alone is sufficient and whether treatment or further testing is needed.",
+      safety: "Do not calculate or start a vitamin D supplement dose from MitoTrace. Excess supplemental vitamin D can be harmful.",
+      evidenceLabel: "NIH Office of Dietary Supplements · Vitamin D",
+      evidenceUrl: ODS.vitaminD,
+    };
+  }
+
+  if (id === "5-mthf" && status === "low") {
+    return {
+      tier: "food-options",
+      foodOptions: [
+        "Dark-green leafy vegetables, asparagus and Brussels sprouts.",
+        "Beans, peas and lentils, alongside fruit such as oranges.",
+        "Enriched or fortified grain products when they fit the person's dietary pattern.",
+      ],
+      why: "Food folate supports one-carbon metabolism, but a single 5-MTHF result is not a complete folate assessment and can be influenced by recent intake, method and related nutrients.",
+      verify: "Review vitamin B12 status, medicines, alcohol exposure, absorption concerns and pregnancy planning with a qualified clinician.",
+      safety: "Do not use high-dose folate to self-treat this value. Large supplemental amounts can complicate recognition of vitamin B12 deficiency.",
+      evidenceLabel: "NIH Office of Dietary Supplements · Folate",
+      evidenceUrl: ODS.folate,
+    };
+  }
+
+  if (id === "methylmalonate" && status === "high") {
+    return {
+      tier: "food-options",
+      foodOptions: [
+        "Vitamin-B12-containing foods such as fish, meat, poultry, eggs and dairy, when suitable.",
+        "Vitamin-B12-fortified foods can be useful in vegan or low-animal-food dietary patterns; check the label.",
+      ],
+      why: "Methylmalonate can rise with vitamin B12 deficiency, but it is not specific and can also be influenced by kidney function and other clinical factors.",
+      verify: "Discuss serum vitamin B12, kidney function, symptoms, medicines such as metformin or acid suppressants, and absorption history before changing intake.",
+      safety: "Food options do not replace evaluation of neurological symptoms, anemia, malabsorption or kidney disease. Do not infer a supplement dose from this result.",
+      evidenceLabel: "NIH Office of Dietary Supplements · Vitamin B12",
+      evidenceUrl: ODS.vitaminB12,
+    };
+  }
+
+  if (["alpha-linolenate", "epa", "dha"].includes(id) && status === "low") {
+    const ala = id === "alpha-linolenate";
+    return {
+      tier: "food-options",
+      foodOptions: ala
+        ? [
+            "ALA sources such as chia seeds, flaxseed, walnuts, and canola or soybean oil.",
+            "Use these as substitutions within the existing eating pattern rather than simply adding extra energy.",
+          ]
+        : [
+            "EPA and DHA sources such as salmon, sardines, herring, mackerel or trout.",
+            "For a plant-based pattern, discuss appropriately fortified foods and whether clinician-guided algal products are relevant.",
+          ],
+      why: ala
+        ? "ALA is an essential fatty acid obtained from food."
+        : "EPA and DHA occur mainly in fish and seafood; conversion from plant ALA is limited. A laboratory fatty-acid value still depends on specimen type, method and the rest of the fatty-acid pattern.",
+      verify: "Confirm specimen type, whether the result is a percentage or concentration, the laboratory interval, dietary pattern, allergy status and relevant medicines.",
+      safety: "Do not infer a fish-oil dose from this result. Supplements can interact with medicines and are outside this food discussion guide.",
+      evidenceLabel: "NIH Office of Dietary Supplements · Omega-3 fatty acids",
+      evidenceUrl: ODS.omega3,
+    };
+  }
+
+  if (id === "oxalate" && status === "high") {
+    return {
+      tier: "context-first",
+      foodOptions: [
+        "Do not start a broad low-oxalate diet from this result alone.",
+        "If calcium-oxalate stone risk is clinically confirmed, a clinician or renal dietitian may review fluid needs, food calcium, sodium, animal protein and high-oxalate foods together.",
+      ],
+      why: "Oxalate handling depends on endogenous production, gut absorption, kidney excretion, collection quality and the type of kidney-stone risk; restriction can be inappropriate without that context.",
+      verify: "Review specimen type, urine collection, kidney function, stone history and stone composition with a clinician.",
+      safety: "Fluid and mineral advice must be individualized in kidney, heart or fluid-balance disorders.",
+      evidenceLabel: "NIDDK · Eating, diet and nutrition for kidney stones",
+      evidenceUrl: "https://www.niddk.nih.gov/health-information/urologic-diseases/kidney-stones/eating-diet-nutrition",
+    };
+  }
+
+  if (id === "5-hiaa" && status === "high") {
+    return {
+      tier: "context-first",
+      foodOptions: [
+        "Do not make a long-term food restriction from this value.",
+        "Before repeat testing, follow the ordering laboratory's exact preparation instructions rather than a generic internet list.",
+      ],
+      why: "Urinary 5-HIAA can be affected by serotonin-rich foods, caffeine and medicines around collection, so preparation artifacts must be considered before interpretation.",
+      verify: "Confirm collection duration, preparation instructions, medicines and supplements with the ordering clinician and laboratory.",
+      safety: "Never stop a prescribed medicine for repeat testing unless the prescribing clinician says it is safe.",
+      evidenceLabel: "Mayo Clinic Laboratories · 5-HIAA urine test",
+      evidenceUrl: "https://www.mayocliniclabs.com/test-catalog/overview/9248",
+    };
+  }
+
+  return null;
+}
+
+function rangeLabel(dataset: DatasetPayload, id: string, basis: RangeBasis) {
+  const measurement = dataset.measurements[id];
+  const low = basis === "doctor" ? measurement?.doctorLow : measurement?.low;
+  const high = basis === "doctor" ? measurement?.doctorHigh : measurement?.high;
+  if (low && high) return `${low}–${high}`;
+  if (low) return `≥ ${low}`;
+  if (high) return `≤ ${high}`;
+  return "not recorded";
+}
+
+export function buildFoodDiscussionGuide(
+  dataset: DatasetPayload,
+  basis: RangeBasis,
+) {
+  return METABOLITES.flatMap((definition): FoodDiscussionItem[] => {
+    const measurement = dataset.measurements[definition.id];
+    const status = measurementStatus(measurement, basis);
+    if (status !== "high" && status !== "low") return [];
+    const interpretation = getMetaboliteInterpretation(definition);
+    const targeted = targetedRule(definition.id, status);
+    const fallback: TargetedRule = {
+      tier: "context-first",
+      foodOptions: [
+        "No metabolite-specific food change is supported from this isolated result.",
+        "Use the complete dietary pattern and clinical history—not one metabolite—to guide a dietitian discussion.",
+      ],
+      why: `${interpretation.meaning} ${status === "high" ? interpretation.high : interpretation.low}`,
+      verify: "Review the specimen, units, laboratory method, collection conditions, medicines, repeated measurements and related metabolites before considering a food change.",
+      safety: interpretation.caution,
+      evidenceLabel: "Metabolite interpretation source",
+      evidenceUrl: interpretation.source,
+    };
+
+    return [{
+      metaboliteId: definition.id,
+      metaboliteName: definition.shortName ?? definition.name,
+      status,
+      valueLabel: `${measurement?.value || "—"}${measurement?.unit ? ` ${measurement.unit}` : ""}`,
+      rangeLabel: rangeLabel(dataset, definition.id, basis),
+      ...(targeted ?? fallback),
+    }];
+  }).sort((left, right) => {
+    if (left.tier !== right.tier) return left.tier === "food-options" ? -1 : 1;
+    return left.metaboliteName.localeCompare(right.metaboliteName);
+  });
+}

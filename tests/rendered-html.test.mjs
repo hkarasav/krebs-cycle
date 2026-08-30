@@ -10,9 +10,11 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     hosting,
     metabolism,
     interpretations,
+    foodGuidance,
     cycle,
     csv,
     longitudinalComponent,
+    foodPlanner,
     longitudinal,
     metaboliteTooltip,
     schema,
@@ -32,10 +34,15 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     readFile(new URL("../.openai/hosting.json", import.meta.url), "utf8"),
     readFile(new URL("../lib/metabolism.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/interpretations.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/food-guidance.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/cycle.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/csv.ts", import.meta.url), "utf8"),
     readFile(
       new URL("../app/components/LongitudinalDashboard.tsx", import.meta.url),
+      "utf8",
+    ),
+    readFile(
+      new URL("../app/components/FoodDiscussionPlanner.tsx", import.meta.url),
       "utf8",
     ),
     readFile(new URL("../lib/longitudinal.ts", import.meta.url), "utf8"),
@@ -78,6 +85,14 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     interpretations,
     /does not diagnose either condition/,
   );
+  assert.match(foodGuidance, /export function buildFoodDiscussionGuide/);
+  assert.match(foodGuidance, /No metabolite-specific food change is supported/);
+  assert.match(foodGuidance, /vitamin-d-25oh/);
+  assert.match(foodGuidance, /5-mthf/);
+  assert.match(foodGuidance, /methylmalonate/);
+  assert.match(foodGuidance, /alpha-linolenate/);
+  assert.match(foodGuidance, /id === "oxalate"/);
+  assert.match(foodGuidance, /id === "5-hiaa"/);
   assert.match(cycle, /nutrients:/);
   assert.match(cycle, /B1 → TPP/);
   assert.match(css, /metabolite-tooltip/);
@@ -128,6 +143,12 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /Diet and intervention/);
   assert.match(component, /Patient outcomes/);
   assert.match(component, /Below quantification limit/);
+  assert.match(component, /href="#food-guide"/);
+  assert.match(component, /FoodDiscussionPlanner dataset=\{dataset\}/);
+  assert.match(foodPlanner, /Evidence-guided food discussion/);
+  assert.match(foodPlanner, /Food options only/);
+  assert.match(foodPlanner, /Clinical review required/);
+  assert.match(foodPlanner, /Pregnancy, kidney or liver disease/);
   assert.match(component, /Review \{skippedAnalytes\.length\} unrecognised analyte/);
   assert.match(component, /These CSV rows were not imported/);
   assert.match(component, /duplicate recognised metabolite rows are stopped for review/);
@@ -193,7 +214,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.12/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.13/);
   assert.match(userManual, /\*\*Last reviewed:\*\* 30 August 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
@@ -214,6 +235,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /My examination will not save because of measurement fields/);
   assert.match(userManual, /Start from any saved examination/);
   assert.match(userManual, /The source examination remains unchanged/);
+  assert.match(userManual, /Using the food discussion planner/);
+  assert.match(userManual, /must not describe its evidence set as/);
+  assert.match(userManual, /Values are not sent to an external recommendation or artificial-intelligence service/);
   assert.match(publishedManual, /<title>MitoTrace User Manual<\/title>/);
   assert.match(publishedManual, /Back to MitoTrace/);
   assert.match(publishedManual, /Print or save PDF/);

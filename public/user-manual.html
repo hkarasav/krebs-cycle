@@ -58,16 +58,17 @@
 <li><a href="#using-the-longitudinal-timeline">10. Using the longitudinal timeline</a></li>
 <li><a href="#individual-outcome-trajectories">11. Individual outcome trajectories</a></li>
 <li><a href="#metabolite-trajectories">12. Metabolite trajectories</a></li>
-<li><a href="#data-quality-centre">13. Data-quality centre</a></li>
-<li><a href="#creating-a-clinician-report">14. Creating a clinician report</a></li>
-<li><a href="#creating-an-encrypted-clinician-package">15. Creating an encrypted clinician package</a></li>
-<li><a href="#privacy-and-storage">16. Privacy and storage</a></li>
-<li><a href="#troubleshooting">17. Troubleshooting</a></li>
-<li><a href="#glossary">18. Glossary</a></li>
-<li><a href="#safety-reminder">19. Safety reminder</a></li></ol>
+<li><a href="#using-the-food-discussion-planner">13. Using the food discussion planner</a></li>
+<li><a href="#data-quality-centre">14. Data-quality centre</a></li>
+<li><a href="#creating-a-clinician-report">15. Creating a clinician report</a></li>
+<li><a href="#creating-an-encrypted-clinician-package">16. Creating an encrypted clinician package</a></li>
+<li><a href="#privacy-and-storage">17. Privacy and storage</a></li>
+<li><a href="#troubleshooting">18. Troubleshooting</a></li>
+<li><a href="#glossary">19. Glossary</a></li>
+<li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.12</p>
+<p><strong>Manual version:</strong> 1.13</p>
 <p><strong>Last reviewed:</strong> 30 August 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -78,7 +79,8 @@
 <li>sample collection conditions;</li>
 <li>diet, supplement, medication, and exercise changes;</li>
 <li>patient-reported outcomes;</li>
-<li>longitudinal comparisons and metabolite trajectories; and</li>
+<li>longitudinal comparisons and metabolite trajectories;</li>
+<li>an evidence-guided food discussion planner for carefully bounded result–food links; and</li>
 <li>clinician-ready reports.</li>
 </ul>
 <p>MitoTrace does <strong>not</strong> diagnose a condition, calculate metabolic flux, prove that an intervention caused a change, or replace clinician interpretation.</p>
@@ -108,6 +110,7 @@
 <li><strong>Timeline:</strong> Compares saved examinations and displays trajectories.</li>
 <li><strong>Cycle map:</strong> Explores the Krebs/TCA cycle and connected fuel routes.</li>
 <li><strong>Interpretation:</strong> Reviews carefully bounded pattern flags.</li>
+<li><strong>Food guide:</strong> Uses the current examination and selected range basis to build a value-specific food discussion guide.</li>
 <li><strong>Evidence:</strong> Opens the scientific sources used for pathway and interpretation context.</li>
 <li><strong>Manual:</strong> Opens this complete user manual in a new browser tab. The manual follows the device's light or dark appearance and can be printed or saved as a PDF.</li>
 </ul>
@@ -318,7 +321,40 @@
 <li>the number of examinations with a result and the recorded unit.</li>
 </ul>
 <p>Bar height is relative within that metabolite only. Do not compare the height of one metabolite’s bars with another metabolite’s bars.</p>
-<h2 id="data-quality-centre">13. Data-quality centre</h2>
+<h2 id="using-the-food-discussion-planner">13. Using the food discussion planner</h2>
+<p>The <strong>Food guide</strong> reviews every numerical result that is above or below the currently selected laboratory range or clinician target. It does not generate guidance for values without a usable selected range.</p>
+<p>Each expanded card shows:</p>
+<ul>
+<li>the metabolite, recorded value, selected range, and status;</li>
+<li><strong>Foods to discuss</strong> when a defensible food link is available, or a <strong>Food decision</strong> explaining why no metabolite-specific change is supported;</li>
+<li>why the result may be relevant;</li>
+<li>what should be verified before changing food;</li>
+<li>a safety boundary; and</li>
+<li>a direct evidence source.</li>
+</ul>
+<p>Use <strong>Food options only</strong> to focus on cards with food examples. Context-first cards remain important: they prevent a nonspecific result from being converted into a guessed diet.</p>
+<h3 id="current-targeted-guidance">Current targeted guidance</h3>
+<p>The first curated release contains dedicated rules for:</p>
+<ul>
+<li>low 25-hydroxyvitamin D;</li>
+<li>low 5-MTHF;</li>
+<li>high methylmalonate;</li>
+<li>low ALA, EPA, or DHA;</li>
+<li>high oxalate; and</li>
+<li>high 5-HIAA.</li>
+</ul>
+<p>Every other above- or below-range metabolite receives its existing metabolite-specific interpretation and an explicit statement that no isolated food change is supported. MitoTrace deliberately prefers no recommendation over an unsupported recommendation.</p>
+<h3 id="evidence-scope-and-update-policy">Evidence scope and update policy</h3>
+<p>The planner uses a curated, versioned evidence registry reviewed on the manual's <strong>Last reviewed</strong> date. It currently links to NIH Office of Dietary Supplements fact sheets, NIDDK guidance, Mayo Clinic Laboratories preparation guidance, and the existing metabolite interpretation sources.</p>
+<p>It does not perform a live literature search, include every publication, calculate nutrient requirements, or prove that a metabolite abnormality came from food. Scientific literature is incomplete, sometimes conflicting, and changes over time; MitoTrace must not describe its evidence set as “all scientific data.” Future evidence additions require source review, conservative wording, tests, and a manual update.</p>
+<h3 id="safety-limits">Safety limits</h3>
+<ul>
+<li>Do not use the planner to start, stop, or dose a supplement.</li>
+<li>Do not stop a prescribed medicine because of a food-guide card or laboratory preparation note.</li>
+<li>Food allergies, pregnancy, kidney or liver disease, diabetes, eating disorders, malabsorption, fluid restrictions, and medicine interactions are not fully assessed.</li>
+<li>A clinician or registered dietitian should review unexpected, persistent, severe, or clinically concerning results and any substantial diet change.</li>
+</ul>
+<h2 id="data-quality-centre">14. Data-quality centre</h2>
 <p>The readiness score checks for:</p>
 <ul>
 <li>missing examination dates;</li>
@@ -328,7 +364,7 @@
 <li>incompatible units across visits.</li>
 </ul>
 <p>Select <strong>Review current examination</strong> to correct the loaded examination. A high readiness score improves organisation and comparability but does not validate the medical meaning of the data.</p>
-<h2 id="creating-a-clinician-report">14. Creating a clinician report</h2>
+<h2 id="creating-a-clinician-report">15. Creating a clinician report</h2>
 <ol>
 <li>Set the desired <strong>Compare from</strong> and <strong>Compare to</strong> examinations.</li>
 <li>Choose the metabolite category or favourite view to include.</li>
@@ -346,7 +382,7 @@
 <li>Use the browser’s print dialog to print the report or save it as a PDF.</li>
 </ol>
 <p>The interpretation boundary is retained in the report.</p>
-<h2 id="creating-an-encrypted-clinician-package">15. Creating an encrypted clinician package</h2>
+<h2 id="creating-an-encrypted-clinician-package">16. Creating an encrypted clinician package</h2>
 <p>An encrypted package keeps the site owner-only while allowing a report file to be shared separately.</p>
 <ol>
 <li>Open <strong>Clinician report</strong> and select the desired report sections.</li>
@@ -365,15 +401,16 @@
 <li>Do not send the file and passphrase together.</li>
 <li>Use communication methods approved by the patient’s clinician or organisation.</li>
 </ul>
-<h2 id="privacy-and-storage">16. Privacy and storage</h2>
+<h2 id="privacy-and-storage">17. Privacy and storage</h2>
 <ul>
 <li>Saved examinations, laboratory import profiles, and revision history are stored in the private site database and separated by the signed-in account.</li>
 <li>Theme, trajectory preferences, favourites, and unfinished drafts are stored only on the current device.</li>
 <li>Current-examination CSV export, complete-timeline CSV export, selected-comparison CSV export, and encrypted-package creation happen in the browser.</li>
+<li>Food-guide rules run in the browser against the currently loaded examination. Values are not sent to an external recommendation or artificial-intelligence service.</li>
 <li>Closing the browser does not delete saved examinations.</li>
 <li>Clearing browser storage can remove local preferences and unfinished drafts but does not remove saved private examinations.</li>
 </ul>
-<h2 id="troubleshooting">17. Troubleshooting</h2>
+<h2 id="troubleshooting">18. Troubleshooting</h2>
 <h3 id="my-saved-examinations-do-not-appear">My saved examinations do not appear</h3>
 <ul>
 <li>Confirm that you are signed in with the same account used to save them.</li>
@@ -408,6 +445,15 @@
 </ul>
 <h3 id="my-examination-will-not-save-because-of-measurement-fields">My examination will not save because of measurement fields</h3>
 <p>Read the correction message above the examination form. Replace non-numeric text in result, range, target, or reported-limit fields with the numerical value printed by the laboratory. Both <code>1.5</code> and <code>1,5</code> are accepted. If the report uses a non-numeric state such as below detection limit, select the matching <strong>Result state</strong> and enter only the numerical reported limit, when one is supplied. Confirm that each completed low endpoint is less than or equal to its high endpoint, then save again.</p>
+<h3 id="the-food-guide-shows-no-cards">The food guide shows no cards</h3>
+<ul>
+<li>Confirm that the current examination contains numerical results.</li>
+<li>Confirm that the selected laboratory range or clinician target is recorded.</li>
+<li>Check whether the results are inside that selected range.</li>
+<li>Switch the range basis only when the alternative ranges were supplied by the laboratory or clinician.</li>
+</ul>
+<h3 id="the-food-guide-says-context-first">The food guide says context first</h3>
+<p>This is intentional. MitoTrace could not support a metabolite-specific food change from that isolated result. Expand the card to review why, what context is missing, and the evidence source. Do not treat the absence of a food suggestion as proof that the result is unimportant.</p>
 <h3 id="export-comparison-csv-is-unavailable">Export comparison CSV is unavailable</h3>
 <ul>
 <li>Save at least two examinations; the illustrative demonstration timeline cannot be exported as personal data.</li>
@@ -420,19 +466,20 @@
 <li>Confirm the file was not modified after download.</li>
 <li>Generate a new package if the passphrase is lost.</li>
 </ul>
-<h2 id="glossary">18. Glossary</h2>
+<h2 id="glossary">19. Glossary</h2>
 <ul>
 <li><strong>Baseline:</strong> The earliest examination in the current timeline.</li>
 <li><strong>Clinician target:</strong> A range recorded separately from the laboratory interval.</li>
 <li><strong>Comparison quality:</strong> A score based on recorded examination context and comparability.</li>
 <li><strong>Detection state:</strong> A non-numeric laboratory result such as not detected or below quantification limit.</li>
+<li><strong>Food discussion guide:</strong> A bounded educational review of food options, uncertainty, verification steps, and safety prompts; it is not a prescription.</li>
 <li><strong>Laboratory profile:</strong> Saved CSV column assignments for a recurring laboratory export.</li>
 <li><strong>Metabolic flux:</strong> The rate of material moving through a biochemical pathway; MitoTrace does not calculate it.</li>
 <li><strong>Reference interval:</strong> The low and high values supplied by the reporting laboratory.</li>
 <li><strong>Trajectory:</strong> The sequence of recorded values across examinations.</li>
 </ul>
-<h2 id="safety-reminder">19. Safety reminder</h2>
-<p>MitoTrace organises reported measurements and context. It does not infer enzyme activity, identify a nutrient deficiency, recommend supplementation, prescribe a diet, diagnose disease, or establish that an intervention caused a laboratory change. Discuss unexpected, persistent, or clinically concerning results with a qualified clinician.</p></article>
+<h2 id="safety-reminder">20. Safety reminder</h2>
+<p>MitoTrace organises reported measurements and context. Its food discussion planner provides carefully bounded educational options where a reviewed link exists, but it does not infer enzyme activity, identify a nutrient deficiency, recommend supplementation, prescribe a diet, diagnose disease, or establish that an intervention caused a laboratory change. Discuss unexpected, persistent, or clinically concerning results with a qualified clinician.</p></article>
   </main>
 </body>
 </html>

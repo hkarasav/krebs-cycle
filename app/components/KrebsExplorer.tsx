@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import LongitudinalDashboard from "./LongitudinalDashboard";
+import FoodDiscussionPlanner from "./FoodDiscussionPlanner";
 import MetaboliteTooltip from "./MetaboliteTooltip";
 import {
   CYCLE_NODES,
@@ -2120,6 +2121,7 @@ export default function KrebsExplorer() {
           <a href="#timeline">Timeline</a>
           <a href="#cycle">Cycle map</a>
           <a href="#interpretation">Interpretation</a>
+          <a href="#food-guide">Food guide</a>
           <a href="#evidence">Evidence</a>
           <a href="/user-manual.html" target="_blank" rel="noreferrer">
             Manual
@@ -2390,6 +2392,8 @@ export default function KrebsExplorer() {
             </p>
           </div>
         </section>
+
+        <FoodDiscussionPlanner dataset={dataset} rangeBasis={rangeBasis} />
 
         <ResearchSection />
 
