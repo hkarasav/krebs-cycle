@@ -8,6 +8,20 @@ import {
 } from "./metabolism";
 
 export type FoodGuidanceTier = "food-options" | "context-first";
+export type FoodHistoryKind =
+  | "recurring"
+  | "newly-outside"
+  | "mixed"
+  | "units-mixed"
+  | "single";
+
+export type FoodHistoryPoint = {
+  key: string;
+  examinationName: string;
+  sampleDate: string;
+  valueLabel: string;
+  status: Extract<MeasurementStatus, "high" | "normal" | "low">;
+};
 
 export type FoodDiscussionItem = {
   metaboliteId: string;
@@ -15,6 +29,9 @@ export type FoodDiscussionItem = {
   status: Extract<MeasurementStatus, "high" | "low">;
   valueLabel: string;
   rangeLabel: string;
+  historyKind: FoodHistoryKind;
+  historySummary: string;
+  history: FoodHistoryPoint[];
   tier: FoodGuidanceTier;
   foodOptions: string[];
   why: string;
@@ -26,7 +43,14 @@ export type FoodDiscussionItem = {
 
 type TargetedRule = Omit<
   FoodDiscussionItem,
-  "metaboliteId" | "metaboliteName" | "status" | "valueLabel" | "rangeLabel"
+  | "metaboliteId"
+  | "metaboliteName"
+  | "status"
+  | "valueLabel"
+  | "rangeLabel"
+  | "historyKind"
+  | "historySummary"
+  | "history"
 >;
 
 const ODS = {
@@ -150,9 +174,92 @@ function rangeLabel(dataset: DatasetPayload, id: string, basis: RangeBasis) {
   return "not recorded";
 }
 
+function combinedTimeline(current: DatasetPayload, datasets: DatasetPayload[]) {
+  const unique = new Map<string, DatasetPayload>();
+  for (const item of datasets) {
+    unique.set(item.id ? `id:${item.id}` : `visit:${item.name}|${item.sampleDate}`, item);
+  }
+  unique.set(
+    current.id ? `id:${current.id}` : `current:${current.name}|${current.sampleDate}`,
+    current,
+  );
+  return [...unique.values()].sort((left, right) => {
+    if (!left.sampleDate && !right.sampleDate) return left.name.localeCompare(right.name);
+    if (!left.sampleDate) return 1;
+    if (!right.sampleDate) return -1;
+    return left.sampleDate.localeCompare(right.sampleDate);
+  });
+}
+
+function metaboliteHistory(
+  current: DatasetPayload,
+  datasets: DatasetPayload[],
+  id: string,
+  basis: RangeBasis,
+) {
+  const points = combinedTimeline(current, datasets).flatMap((item, index): FoodHistoryPoint[] => {
+    const measurement = item.measurements[id];
+    const status = measurementStatus(measurement, basis);
+    if (status !== "high" && status !== "normal" && status !== "low") return [];
+    return [{
+      key: item.id ?? `${item.name}-${item.sampleDate}-${index}`,
+      examinationName: item.name || "Untitled examination",
+      sampleDate: item.sampleDate,
+      valueLabel: `${measurement.value}${measurement.unit ? ` ${measurement.unit}` : ""}`,
+      status,
+    }];
+  });
+  const units = combinedTimeline(current, datasets).flatMap((item) => {
+    const measurement = item.measurements[id];
+    const status = measurementStatus(measurement, basis);
+    if (status !== "high" && status !== "normal" && status !== "low") return [];
+    return [measurement.unit.trim().toLocaleLowerCase()];
+  });
+  const unitsComparable = points.length < 2 || (
+    units.every(Boolean) && new Set(units).size === 1
+  );
+  const abnormalCount = points.filter((point) => point.status !== "normal").length;
+  const previous = points.at(-2);
+
+  if (points.length <= 1) {
+    return {
+      history: points,
+      historyKind: "single" as const,
+      historySummary: "Only one scored examination is available for this metabolite.",
+    };
+  }
+  if (!unitsComparable) {
+    return {
+      history: points,
+      historyKind: "units-mixed" as const,
+      historySummary: "Units differ across examinations, so the values are shown but not trend-prioritized.",
+    };
+  }
+  if (abnormalCount >= 2) {
+    return {
+      history: points,
+      historyKind: "recurring" as const,
+      historySummary: `Outside the selected range in ${abnormalCount} of ${points.length} scored examinations.`,
+    };
+  }
+  if (previous?.status === "normal") {
+    return {
+      history: points,
+      historyKind: "newly-outside" as const,
+      historySummary: "Changed from within range to outside range in the current examination.",
+    };
+  }
+  return {
+    history: points,
+    historyKind: "mixed" as const,
+    historySummary: "The recorded history is mixed; review timing and collection context before acting.",
+  };
+}
+
 export function buildFoodDiscussionGuide(
   dataset: DatasetPayload,
   basis: RangeBasis,
+  datasets: DatasetPayload[] = [],
 ) {
   return METABOLITES.flatMap((definition): FoodDiscussionItem[] => {
     const measurement = dataset.measurements[definition.id];
@@ -160,6 +267,7 @@ export function buildFoodDiscussionGuide(
     if (status !== "high" && status !== "low") return [];
     const interpretation = getMetaboliteInterpretation(definition);
     const targeted = targetedRule(definition.id, status);
+    const history = metaboliteHistory(dataset, datasets, definition.id, basis);
     const fallback: TargetedRule = {
       tier: "context-first",
       foodOptions: [
@@ -179,9 +287,20 @@ export function buildFoodDiscussionGuide(
       status,
       valueLabel: `${measurement?.value || "—"}${measurement?.unit ? ` ${measurement.unit}` : ""}`,
       rangeLabel: rangeLabel(dataset, definition.id, basis),
+      ...history,
       ...(targeted ?? fallback),
     }];
   }).sort((left, right) => {
+    const priority: Record<FoodHistoryKind, number> = {
+      recurring: 0,
+      "newly-outside": 1,
+      mixed: 2,
+      "units-mixed": 3,
+      single: 4,
+    };
+    if (priority[left.historyKind] !== priority[right.historyKind]) {
+      return priority[left.historyKind] - priority[right.historyKind];
+    }
     if (left.tier !== right.tier) return left.tier === "food-options" ? -1 : 1;
     return left.metaboliteName.localeCompare(right.metaboliteName);
   });

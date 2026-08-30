@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.13
+**Manual version:** 1.14
 
 **Last reviewed:** 30 August 2026
 
@@ -48,7 +48,7 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 - **Timeline:** Compares saved examinations and displays trajectories.
 - **Cycle map:** Explores the Krebs/TCA cycle and connected fuel routes.
 - **Interpretation:** Reviews carefully bounded pattern flags.
-- **Food guide:** Uses the current examination and selected range basis to build a value-specific food discussion guide.
+- **Food guide:** Uses the current examination, saved history, and selected range basis to build a value-specific food discussion guide.
 - **Evidence:** Opens the scientific sources used for pathway and interpretation context.
 - **Manual:** Opens this complete user manual in a new browser tab. The manual follows the device's light or dark appearance and can be printed or saved as a PDF.
 
@@ -335,6 +335,20 @@ Each expanded card shows:
 - a safety boundary; and
 - a direct evidence source.
 
+### How the complete timeline is used
+
+For each flagged metabolite in the current examination, MitoTrace also reviews its scored history across the current examination and all saved examinations:
+
+- **Recurring:** The metabolite is outside its selected range in at least two scored examinations.
+- **Newly outside:** The previous scored examination was within range and the current examination is outside range.
+- **Mixed:** The recorded history does not form a simple recurring or newly outside pattern.
+- **Units differ:** Historical values are displayed, but the card is not trend-prioritised because the units are not directly comparable.
+- **Single examination:** Only one scored value is available.
+
+Recurring patterns appear before newly outside, mixed, mixed-unit, and single-examination cards. Within each card, the value strip shows the date, value, unit, and status for every scored examination. Each examination is classified against its own recorded selected range; MitoTrace does not reuse the current range for older results.
+
+This ordering prioritises review, not medical severity. A newly abnormal or single extreme result can still require urgent clinical attention, while a recurring mild flag may reflect stable collection, method, diet, medicine, or physiology rather than disease.
+
 Use **Food options only** to focus on cards with food examples. Context-first cards remain important: they prevent a nonspecific result from being converted into a guessed diet.
 
 ### Current targeted guidance
@@ -474,6 +488,10 @@ Read the correction message above the examination form. Replace non-numeric text
 ### The food guide says context first
 
 This is intentional. MitoTrace could not support a metabolite-specific food change from that isolated result. Expand the card to review why, what context is missing, and the evidence source. Do not treat the absence of a food suggestion as proof that the result is unimportant.
+
+### The food guide says units differ
+
+The historical values use different units or at least one scored examination has no unit. MitoTrace displays the recorded values but does not use them to prioritise a longitudinal pattern. Check each laboratory report and correct units only when the source report confirms the change; do not convert or guess units inside MitoTrace without an approved clinical method.
 
 ### Export comparison CSV is unavailable
 

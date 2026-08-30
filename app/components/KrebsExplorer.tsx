@@ -2393,7 +2393,7 @@ export default function KrebsExplorer() {
           </div>
         </section>
 
-        <FoodDiscussionPlanner dataset={dataset} rangeBasis={rangeBasis} />
+        <FoodDiscussionPlanner dataset={dataset} datasets={datasets} rangeBasis={rangeBasis} />
 
         <ResearchSection />
 

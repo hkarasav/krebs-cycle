@@ -6,16 +6,18 @@ import type { DatasetPayload, RangeBasis } from "../../lib/metabolism";
 
 export default function FoodDiscussionPlanner({
   dataset,
+  datasets,
   rangeBasis,
 }: {
   dataset: DatasetPayload;
+  datasets: DatasetPayload[];
   rangeBasis: RangeBasis;
 }) {
   const [foodOptionsOnly, setFoodOptionsOnly] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const items = useMemo(
-    () => buildFoodDiscussionGuide(dataset, rangeBasis),
-    [dataset, rangeBasis],
+    () => buildFoodDiscussionGuide(dataset, rangeBasis, datasets),
+    [dataset, datasets, rangeBasis],
   );
   const foodOptionCount = items.filter((item) => item.tier === "food-options").length;
   const filtered = foodOptionsOnly
@@ -86,6 +88,23 @@ export default function FoodDiscussionPlanner({
                 <em>{item.tier === "food-options" ? "Food options" : "Context first"}</em>
               </summary>
               <div className="food-guidance-body">
+                <section className={`food-history-panel history-${item.historyKind}`}>
+                  <h3>Across examinations</h3>
+                  <strong>{item.historySummary}</strong>
+                  <div className="food-history-values">
+                    {item.history.map((point) => (
+                      <span
+                        className={`status-${point.status}`}
+                        key={point.key}
+                        aria-label={`${point.examinationName}: ${point.valueLabel}, ${point.status}`}
+                      >
+                        <small>{point.sampleDate || "No date"}</small>
+                        <b>{point.valueLabel}</b>
+                      </span>
+                    ))}
+                  </div>
+                  <p>Each examination is classified against its own recorded {rangeBasis === "lab" ? "laboratory range" : "doctor target"}.</p>
+                </section>
                 <section>
                   <h3>{item.tier === "food-options" ? "Foods to discuss" : "Food decision"}</h3>
                   <ul>{item.foodOptions.map((option) => <li key={option}>{option}</li>)}</ul>

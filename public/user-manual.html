@@ -68,7 +68,7 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.13</p>
+<p><strong>Manual version:</strong> 1.14</p>
 <p><strong>Last reviewed:</strong> 30 August 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -110,7 +110,7 @@
 <li><strong>Timeline:</strong> Compares saved examinations and displays trajectories.</li>
 <li><strong>Cycle map:</strong> Explores the Krebs/TCA cycle and connected fuel routes.</li>
 <li><strong>Interpretation:</strong> Reviews carefully bounded pattern flags.</li>
-<li><strong>Food guide:</strong> Uses the current examination and selected range basis to build a value-specific food discussion guide.</li>
+<li><strong>Food guide:</strong> Uses the current examination, saved history, and selected range basis to build a value-specific food discussion guide.</li>
 <li><strong>Evidence:</strong> Opens the scientific sources used for pathway and interpretation context.</li>
 <li><strong>Manual:</strong> Opens this complete user manual in a new browser tab. The manual follows the device's light or dark appearance and can be printed or saved as a PDF.</li>
 </ul>
@@ -332,6 +332,17 @@
 <li>a safety boundary; and</li>
 <li>a direct evidence source.</li>
 </ul>
+<h3 id="how-the-complete-timeline-is-used">How the complete timeline is used</h3>
+<p>For each flagged metabolite in the current examination, MitoTrace also reviews its scored history across the current examination and all saved examinations:</p>
+<ul>
+<li><strong>Recurring:</strong> The metabolite is outside its selected range in at least two scored examinations.</li>
+<li><strong>Newly outside:</strong> The previous scored examination was within range and the current examination is outside range.</li>
+<li><strong>Mixed:</strong> The recorded history does not form a simple recurring or newly outside pattern.</li>
+<li><strong>Units differ:</strong> Historical values are displayed, but the card is not trend-prioritised because the units are not directly comparable.</li>
+<li><strong>Single examination:</strong> Only one scored value is available.</li>
+</ul>
+<p>Recurring patterns appear before newly outside, mixed, mixed-unit, and single-examination cards. Within each card, the value strip shows the date, value, unit, and status for every scored examination. Each examination is classified against its own recorded selected range; MitoTrace does not reuse the current range for older results.</p>
+<p>This ordering prioritises review, not medical severity. A newly abnormal or single extreme result can still require urgent clinical attention, while a recurring mild flag may reflect stable collection, method, diet, medicine, or physiology rather than disease.</p>
 <p>Use <strong>Food options only</strong> to focus on cards with food examples. Context-first cards remain important: they prevent a nonspecific result from being converted into a guessed diet.</p>
 <h3 id="current-targeted-guidance">Current targeted guidance</h3>
 <p>The first curated release contains dedicated rules for:</p>
@@ -454,6 +465,8 @@
 </ul>
 <h3 id="the-food-guide-says-context-first">The food guide says context first</h3>
 <p>This is intentional. MitoTrace could not support a metabolite-specific food change from that isolated result. Expand the card to review why, what context is missing, and the evidence source. Do not treat the absence of a food suggestion as proof that the result is unimportant.</p>
+<h3 id="the-food-guide-says-units-differ">The food guide says units differ</h3>
+<p>The historical values use different units or at least one scored examination has no unit. MitoTrace displays the recorded values but does not use them to prioritise a longitudinal pattern. Check each laboratory report and correct units only when the source report confirms the change; do not convert or guess units inside MitoTrace without an approved clinical method.</p>
 <h3 id="export-comparison-csv-is-unavailable">Export comparison CSV is unavailable</h3>
 <ul>
 <li>Save at least two examinations; the illustrative demonstration timeline cannot be exported as personal data.</li>
