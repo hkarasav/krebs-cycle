@@ -1,5 +1,6 @@
 import { ensureDatasetSchema, ensureRevisionSchema, getD1 } from "../../../db";
 import {
+  measurementValidationIssues,
   normalizeMeasurementsForStorage,
   type DatasetPayload,
   type Measurement,
@@ -73,6 +74,12 @@ function validatePayload(payload: Partial<DatasetPayload>) {
       ? payload.measurements
       : {};
   const measurements = normalizeMeasurementsForStorage(rawMeasurements);
+  const measurementIssues = measurementValidationIssues(measurements);
+  if (measurementIssues.length) {
+    return {
+      error: `Correct invalid measurement fields before saving. ${measurementIssues.slice(0, 4).join(" ")}`,
+    } as const;
+  }
   const serialized = JSON.stringify(measurements);
   if (serialized.length > 250_000) {
     return { error: "This dataset is too large to save." } as const;

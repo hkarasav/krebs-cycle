@@ -67,7 +67,7 @@
 <li><a href="#safety-reminder">19. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.10</p>
+<p><strong>Manual version:</strong> 1.11</p>
 <p><strong>Last reviewed:</strong> 30 August 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -177,6 +177,7 @@
 <li>clinician target low and high limits.</li>
 </ul>
 <p>MitoTrace accepts decimal points during entry but stores numerical decimals using decimal commas for consistent display.</p>
+<p>Before saving, MitoTrace checks every result, range endpoint, clinician target, and reported detection or quantification limit. These fields must contain a number when completed; decimal points and decimal commas are both accepted. Saving also stops when a completed low endpoint exceeds its corresponding high endpoint. The correction message names the affected metabolites and fields. The same checks run again at private storage, so invalid values cannot bypass the editor.</p>
 <h3 id="detection-states">Detection states</h3>
 <p>Use the appropriate non-numeric state instead of inventing a numerical value:</p>
 <ul>
@@ -395,6 +396,8 @@
 <li>Review units, sample type, laboratory method, and reference intervals.</li>
 <li>Use the data-quality centre and comparison-quality reasons.</li>
 </ul>
+<h3 id="my-examination-will-not-save-because-of-measurement-fields">My examination will not save because of measurement fields</h3>
+<p>Read the correction message above the examination form. Replace non-numeric text in result, range, target, or reported-limit fields with the numerical value printed by the laboratory. Both <code>1.5</code> and <code>1,5</code> are accepted. If the report uses a non-numeric state such as below detection limit, select the matching <strong>Result state</strong> and enter only the numerical reported limit, when one is supplied. Confirm that each completed low endpoint is less than or equal to its high endpoint, then save again.</p>
 <h3 id="export-comparison-csv-is-unavailable">Export comparison CSV is unavailable</h3>
 <ul>
 <li>Save at least two examinations; the illustrative demonstration timeline cannot be exported as personal data.</li>

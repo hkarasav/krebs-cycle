@@ -490,6 +490,46 @@ export function normalizeMeasurementsForStorage(
   );
 }
 
+export function measurementValidationIssues(
+  measurements?: Record<string, Measurement>,
+) {
+  const issues: string[] = [];
+  const names = new Map(METABOLITES.map((definition) => [definition.id, definition.name]));
+  const numericFields = [
+    ["value", "result"],
+    ["low", "laboratory low"],
+    ["high", "laboratory high"],
+    ["doctorLow", "doctor target low"],
+    ["doctorHigh", "doctor target high"],
+    ["detectionLimit", "reported limit"],
+  ] as const;
+
+  for (const [id, source] of Object.entries(measurements ?? {})) {
+    const measurement = normalizeMeasurement(source);
+    const name = names.get(id) ?? id;
+    for (const [field, label] of numericFields) {
+      const value = measurement[field] ?? "";
+      if (value.trim() && parseLocalizedNumber(value) === null) {
+        issues.push(`${name}: ${label} must be numeric.`);
+      }
+    }
+
+    const labLow = parseLocalizedNumber(measurement.low);
+    const labHigh = parseLocalizedNumber(measurement.high);
+    if (labLow !== null && labHigh !== null && labLow > labHigh) {
+      issues.push(`${name}: laboratory low exceeds laboratory high.`);
+    }
+
+    const doctorLow = parseLocalizedNumber(measurement.doctorLow);
+    const doctorHigh = parseLocalizedNumber(measurement.doctorHigh);
+    if (doctorLow !== null && doctorHigh !== null && doctorLow > doctorHigh) {
+      issues.push(`${name}: doctor target low exceeds doctor target high.`);
+    }
+  }
+
+  return issues;
+}
+
 export function measurementStatus(
   measurement?: Measurement,
   basis: RangeBasis = "lab",

@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.10
+**Manual version:** 1.11
 
 **Last reviewed:** 30 August 2026
 
@@ -133,6 +133,8 @@ For each metabolite, enter only information present on the report or explicitly 
 - clinician target low and high limits.
 
 MitoTrace accepts decimal points during entry but stores numerical decimals using decimal commas for consistent display.
+
+Before saving, MitoTrace checks every result, range endpoint, clinician target, and reported detection or quantification limit. These fields must contain a number when completed; decimal points and decimal commas are both accepted. Saving also stops when a completed low endpoint exceeds its corresponding high endpoint. The correction message names the affected metabolites and fields. The same checks run again at private storage, so invalid values cannot bypass the editor.
 
 ### Detection states
 
@@ -402,6 +404,10 @@ This file combines all saved examinations for external review and portability. T
 - Check the selected range basis.
 - Review units, sample type, laboratory method, and reference intervals.
 - Use the data-quality centre and comparison-quality reasons.
+
+### My examination will not save because of measurement fields
+
+Read the correction message above the examination form. Replace non-numeric text in result, range, target, or reported-limit fields with the numerical value printed by the laboratory. Both `1.5` and `1,5` are accepted. If the report uses a non-numeric state such as below detection limit, select the matching **Result state** and enter only the numerical reported limit, when one is supplied. Confirm that each completed low endpoint is less than or equal to its high endpoint, then save again.
 
 ### Export comparison CSV is unavailable
 

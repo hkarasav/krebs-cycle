@@ -27,6 +27,7 @@ import {
   EVIDENCE_LINKS,
   METABOLITES,
   enteredMeasurementCount,
+  measurementValidationIssues,
   measurementStatus,
   normalizeDecimal,
   normalizeMeasurement,
@@ -1940,6 +1941,16 @@ export default function KrebsExplorer() {
   async function saveDataset() {
     if (!dataset.name.trim()) {
       setNotice("Give the dataset a name before saving.");
+      setEntryOpen(true);
+      return;
+    }
+    const measurementIssues = measurementValidationIssues(dataset.measurements);
+    if (measurementIssues.length) {
+      const shown = measurementIssues.slice(0, 4).join(" ");
+      const remaining = measurementIssues.length - 4;
+      setNotice(
+        `Correct the measurement fields before saving. ${shown}${remaining > 0 ? ` ${remaining} more issue${remaining === 1 ? "" : "s"}.` : ""} Decimal points or commas are accepted.`,
+      );
       setEntryOpen(true);
       return;
     }

@@ -17,6 +17,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     metaboliteTooltip,
     schema,
     importProfilesRoute,
+    datasetsRoute,
+    datasetRoute,
     historyRoute,
     userManual,
     publishedManual,
@@ -43,6 +45,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     ),
     readFile(new URL("../db/schema.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/api/import-profiles/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/datasets/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/datasets/[id]/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/api/datasets/[id]/history/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../docs/USER_MANUAL.md", import.meta.url), "utf8"),
     readFile(new URL("../public/user-manual.html", import.meta.url), "utf8"),
@@ -60,6 +64,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /Decimal points are stored as\s+decimal commas/);
   assert.match(component, /MetaboliteTooltip/);
   assert.match(metabolism, /normalizeMeasurementsForStorage/);
+  assert.match(metabolism, /export function measurementValidationIssues/);
+  assert.match(metabolism, /laboratory low exceeds laboratory high/);
+  assert.match(metabolism, /doctor target low exceeds doctor target high/);
   assert.match(metabolism, /replace\("\.", ","\)/);
   assert.match(interpretations, /Dopamine metabolite · HVA/);
   assert.match(interpretations, /Serotonin metabolite · 5-HIAA/);
@@ -78,6 +85,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /accept="\.csv,text\/csv"/);
   assert.match(component, /Examination details and context were also restored/);
   assert.match(component, /Review everything, then choose Save dataset/);
+  assert.match(component, /Correct the measurement fields before saving/);
   assert.match(component, /Reusable laboratory layouts/);
   assert.match(component, /Import one examination per file/);
   assert.match(component, /Complete timeline exports are not merged/);
@@ -174,12 +182,14 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(schema, /labImportProfiles/);
   assert.match(schema, /datasetRevisions/);
   assert.match(importProfilesRoute, /header_signature/);
+  assert.match(datasetsRoute, /measurementValidationIssues/);
+  assert.match(datasetRoute, /Correct invalid measurement fields before saving/);
   assert.match(historyRoute, /dataset_revisions/);
   assert.match(userManual, /MitoTrace Longitudinal User Manual/);
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.10/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.11/);
   assert.match(userManual, /\*\*Last reviewed:\*\* 30 August 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
@@ -196,6 +206,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /A listed analyte is not evidence that the laboratory result is unimportant/);
   assert.match(userManual, /MitoTrace never chooses which duplicate result to keep/);
   assert.match(userManual, /No duplicate row is selected or overwritten automatically/);
+  assert.match(userManual, /same checks run again at private storage/);
+  assert.match(userManual, /My examination will not save because of measurement fields/);
   assert.match(publishedManual, /<title>MitoTrace User Manual<\/title>/);
   assert.match(publishedManual, /Back to MitoTrace/);
   assert.match(publishedManual, /Print or save PDF/);

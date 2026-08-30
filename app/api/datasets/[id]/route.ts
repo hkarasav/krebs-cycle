@@ -1,5 +1,6 @@
 import { ensureDatasetSchema, ensureRevisionSchema, getD1 } from "../../../../db";
 import {
+  measurementValidationIssues,
   normalizeMeasurementsForStorage,
   type DatasetPayload,
 } from "../../../../lib/metabolism";
@@ -47,6 +48,15 @@ export async function PUT(
         ? payload.measurements
         : {};
     const measurements = normalizeMeasurementsForStorage(rawMeasurements);
+    const measurementIssues = measurementValidationIssues(measurements);
+    if (measurementIssues.length) {
+      return Response.json(
+        {
+          error: `Correct invalid measurement fields before saving. ${measurementIssues.slice(0, 4).join(" ")}`,
+        },
+        { status: 400 },
+      );
+    }
     const serialized = JSON.stringify(measurements);
     if (serialized.length > 250_000) {
       return Response.json(
