@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.9
+**Manual version:** 1.10
 
 **Last reviewed:** 30 August 2026
 
@@ -176,6 +176,8 @@ A coloured flag is a question for review, not a diagnosis. Select the informatio
 8. Select **Import and review**.
 9. Review all imported results, units, ranges, context fields, and skipped rows. MitoTrace indicates when examination context was restored from one of its own exports. If rows were skipped, an expanded review panel names every distinct unrecognised analyte from the file.
 10. Select **Save dataset** when the examination is correct.
+
+MitoTrace stops the import if more than one usable row matches the same recognised metabolite. The error names the duplicated metabolites. Keep one intended row for each metabolite in the source file, then import it again; MitoTrace never chooses which duplicate result to keep.
 
 ### Reusing laboratory profiles
 
@@ -379,6 +381,10 @@ Important limitations:
 ### Some CSV rows were skipped
 
 Open the **Review unrecognised analytes** panel above the imported examination fields. It lists every distinct laboratory analyte name that MitoTrace did not recognise; repeated rows with the same spelling appear once. Check the laboratory spelling and enter supported analytes manually when appropriate. A listed analyte is not evidence that the laboratory result is unimportant—it only means MitoTrace could not match the name safely.
+
+### My CSV contains duplicate metabolite rows
+
+MitoTrace stops before creating an imported examination when two or more usable rows resolve to the same recognised metabolite. Review the metabolite names shown in the error, confirm which laboratory row belongs in this examination, remove or separate the duplicates in a copy of the CSV, and import again. No duplicate row is selected or overwritten automatically.
 
 ### The complete timeline CSV does not import as one examination
 

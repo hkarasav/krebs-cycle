@@ -1812,7 +1812,7 @@ function CsvImportDialog({ open, onClose, onImported }: {
           {error && <p className="import-error" role="alert">{error}</p>}
         </div>
         <footer className="drawer-footer">
-          <p>Complete timeline exports are not merged. Imported values remain editable before you save.</p>
+          <p>Complete timeline exports are not merged, and duplicate recognised metabolite rows are stopped for review. Imported values remain editable before you save.</p>
           <div>
             <button className="button secondary" onClick={onClose}>Cancel</button>
             <button className="button primary" disabled={!inspection || working} onClick={() => void completeImport()}>{working ? "Importing…" : "Import and review"}</button>

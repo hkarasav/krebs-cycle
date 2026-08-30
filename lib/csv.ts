@@ -359,6 +359,7 @@ export function importDatasetCsv(
   let skippedCount = 0;
   const skippedAnalytes: string[] = [];
   const skippedAnalyteKeys = new Set<string>();
+  const duplicateMetabolites = new Set<string>();
 
   for (const row of dataRows) {
     const sourceName = cellAt(row, columns.metabolite);
@@ -422,8 +423,18 @@ export function importDatasetCsv(
       continue;
     }
 
+    if (Object.hasOwn(measurements, definition.id)) {
+      duplicateMetabolites.add(definition.name);
+      continue;
+    }
     measurements[definition.id] = measurement;
     importedCount += 1;
+  }
+
+  if (duplicateMetabolites.size) {
+    throw new Error(
+      `Duplicate metabolite rows were found: ${[...duplicateMetabolites].join(", ")}. Keep one row per metabolite and import the file again.`,
+    );
   }
 
   if (!importedCount) {
