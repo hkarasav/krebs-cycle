@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.14
+**Manual version:** 1.15
 
 **Last reviewed:** 30 August 2026
 
@@ -351,6 +351,21 @@ This ordering prioritises review, not medical severity. A newly abnormal or sing
 
 Use **Food options only** to focus on cards with food examples. Context-first cards remain important: they prevent a nonspecific result from being converted into a guessed diet.
 
+### Applying Food fit settings
+
+Expand **Food fit settings** above the result cards to make the curated examples better match the person who will eat them:
+
+1. Choose **No food-pattern filter**, **Pescatarian**, **Vegetarian**, or **Vegan**.
+2. Under **Hide examples containing**, optionally select fish or shellfish, dairy, egg, or tree nuts.
+3. Review the remaining examples in each expanded metabolite card.
+4. Select **Reset food fit** to return to the unrestricted default.
+
+The selected settings are remembered only on the current device. They hide tagged examples; they do not create replacement foods, change metabolite interpretation, or alter saved examinations. Context-first safety instructions are never filtered.
+
+If every curated example for a card is hidden, MitoTrace displays **No curated food example remains** instead of proposing an unreviewed substitute. A note on the card shows how many examples were hidden.
+
+Food fit settings are an organisation aid, not an allergy checker. They do not inspect product ingredients or manufacturing cross-contact, assess food–medicine interactions, or establish that a food is clinically suitable. Verify labels and use qualified allergy, medical, or dietetic advice where appropriate.
+
 ### Current targeted guidance
 
 The first curated release contains dedicated rules for:
@@ -374,7 +389,7 @@ It does not perform a live literature search, include every publication, calcula
 
 - Do not use the planner to start, stop, or dose a supplement.
 - Do not stop a prescribed medicine because of a food-guide card or laboratory preparation note.
-- Food allergies, pregnancy, kidney or liver disease, diabetes, eating disorders, malabsorption, fluid restrictions, and medicine interactions are not fully assessed.
+- Food fit settings do not make the planner an allergy or interaction checker. Food allergies, pregnancy, kidney or liver disease, diabetes, eating disorders, malabsorption, fluid restrictions, and medicine interactions are not fully assessed.
 - A clinician or registered dietitian should review unexpected, persistent, severe, or clinically concerning results and any substantial diet change.
 
 ## 14. Data-quality centre
@@ -428,7 +443,7 @@ Important limitations:
 ## 17. Privacy and storage
 
 - Saved examinations, laboratory import profiles, and revision history are stored in the private site database and separated by the signed-in account.
-- Theme, trajectory preferences, favourites, and unfinished drafts are stored only on the current device.
+- Theme, trajectory preferences, favourites, Food fit settings, and unfinished drafts are stored only on the current device.
 - Current-examination CSV export, complete-timeline CSV export, selected-comparison CSV export, and encrypted-package creation happen in the browser.
 - Food-guide rules run in the browser against the currently loaded examination. Values are not sent to an external recommendation or artificial-intelligence service.
 - Closing the browser does not delete saved examinations.
@@ -493,6 +508,10 @@ This is intentional. MitoTrace could not support a metabolite-specific food chan
 
 The historical values use different units or at least one scored examination has no unit. MitoTrace displays the recorded values but does not use them to prioritise a longitudinal pattern. Check each laboratory report and correct units only when the source report confirms the change; do not convert or guess units inside MitoTrace without an approved clinical method.
 
+### The food guide says no curated food example remains
+
+The current dietary-pattern or example-exclusion settings hid every curated example for that card. Expand **Food fit settings** to review or reset the filters. Do not treat the empty list as evidence that the metabolite is unimportant, and do not substitute a different food automatically. A registered dietitian can help identify a suitable option when restriction or allergy safety is complex.
+
 ### Export comparison CSV is unavailable
 
 - Save at least two examinations; the illustrative demonstration timeline cannot be exported as personal data.
@@ -512,6 +531,7 @@ The historical values use different units or at least one scored examination has
 - **Comparison quality:** A score based on recorded examination context and comparability.
 - **Detection state:** A non-numeric laboratory result such as not detected or below quantification limit.
 - **Food discussion guide:** A bounded educational review of food options, uncertainty, verification steps, and safety prompts; it is not a prescription.
+- **Food fit settings:** Device-only filters that hide curated examples by dietary pattern or selected food category; they are not an allergy or interaction checker.
 - **Laboratory profile:** Saved CSV column assignments for a recurring laboratory export.
 - **Metabolic flux:** The rate of material moving through a biochemical pathway; MitoTrace does not calculate it.
 - **Reference interval:** The low and high values supplied by the reporting laboratory.

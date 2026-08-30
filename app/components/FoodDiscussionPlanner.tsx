@@ -1,8 +1,22 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { buildFoodDiscussionGuide } from "../../lib/food-guidance";
+import { useEffect, useMemo, useState } from "react";
+import {
+  buildFoodDiscussionGuide,
+  compatibleFoodOptions,
+  type DietaryPattern,
+  type FoodExclusion,
+} from "../../lib/food-guidance";
 import type { DatasetPayload, RangeBasis } from "../../lib/metabolism";
+
+const FOOD_FIT_KEY = "mitotrace-food-fit";
+const FOOD_EXCLUSIONS: Array<{ id: FoodExclusion; label: string }> = [
+  { id: "fish", label: "Fish or shellfish" },
+  { id: "dairy", label: "Dairy" },
+  { id: "egg", label: "Egg" },
+  { id: "tree-nut", label: "Tree nuts" },
+];
+const DIETARY_PATTERNS: DietaryPattern[] = ["unrestricted", "pescatarian", "vegetarian", "vegan"];
 
 export default function FoodDiscussionPlanner({
   dataset,
@@ -15,15 +29,65 @@ export default function FoodDiscussionPlanner({
 }) {
   const [foodOptionsOnly, setFoodOptionsOnly] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [dietaryPattern, setDietaryPattern] = useState<DietaryPattern>("unrestricted");
+  const [foodExclusions, setFoodExclusions] = useState<FoodExclusion[]>([]);
+  const [foodFitLoaded, setFoodFitLoaded] = useState(false);
   const items = useMemo(
     () => buildFoodDiscussionGuide(dataset, rangeBasis, datasets),
     [dataset, datasets, rangeBasis],
   );
-  const foodOptionCount = items.filter((item) => item.tier === "food-options").length;
+  const compatibleOptions = useMemo(
+    () => new Map(items.map((item) => [
+      item.metaboliteId,
+      compatibleFoodOptions(item, dietaryPattern, foodExclusions),
+    ])),
+    [items, dietaryPattern, foodExclusions],
+  );
+  const foodOptionCount = items.filter(
+    (item) => item.tier === "food-options" && compatibleOptions.get(item.metaboliteId)?.length,
+  ).length;
   const filtered = foodOptionsOnly
     ? items.filter((item) => item.tier === "food-options")
     : items;
   const visible = showAll ? filtered : filtered.slice(0, 6);
+
+  useEffect(() => {
+    const restore = window.setTimeout(() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(FOOD_FIT_KEY) ?? "null") as {
+          dietaryPattern?: DietaryPattern;
+          foodExclusions?: FoodExclusion[];
+        } | null;
+        if (saved?.dietaryPattern && DIETARY_PATTERNS.includes(saved.dietaryPattern)) {
+          setDietaryPattern(saved.dietaryPattern);
+        }
+        if (Array.isArray(saved?.foodExclusions)) {
+          const allowed = new Set(FOOD_EXCLUSIONS.map((item) => item.id));
+          setFoodExclusions(saved.foodExclusions.filter((item) => allowed.has(item)));
+        }
+      } catch {
+        // Ignore an unreadable device-only preference and keep the safe defaults.
+      } finally {
+        setFoodFitLoaded(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(restore);
+  }, []);
+
+  useEffect(() => {
+    if (!foodFitLoaded) return;
+    try {
+      localStorage.setItem(FOOD_FIT_KEY, JSON.stringify({ dietaryPattern, foodExclusions }));
+    } catch {
+      // The filters still work for this session when device storage is unavailable.
+    }
+  }, [dietaryPattern, foodExclusions, foodFitLoaded]);
+
+  function toggleExclusion(exclusion: FoodExclusion) {
+    setFoodExclusions((current) => current.includes(exclusion)
+      ? current.filter((item) => item !== exclusion)
+      : [...current, exclusion]);
+  }
 
   return (
     <section className="food-planner-section" id="food-guide" aria-labelledby="food-guide-title">
@@ -66,6 +130,55 @@ export default function FoodDiscussionPlanner({
         </label>
       </div>
 
+      <details className="food-fit-settings">
+        <summary>
+          <span><strong>Food fit settings</strong><small>Filter the curated examples</small></span>
+          <em>{dietaryPattern === "unrestricted" ? "No pattern filter" : dietaryPattern}</em>
+        </summary>
+        <div className="food-fit-body">
+          <label className="food-pattern-field">
+            Dietary pattern
+            <select
+              value={dietaryPattern}
+              onChange={(event) => setDietaryPattern(event.target.value as DietaryPattern)}
+            >
+              <option value="unrestricted">No food-pattern filter</option>
+              <option value="pescatarian">Pescatarian</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="vegan">Vegan</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>Hide examples containing</legend>
+            {FOOD_EXCLUSIONS.map((exclusion) => (
+              <label key={exclusion.id}>
+                <input
+                  type="checkbox"
+                  checked={foodExclusions.includes(exclusion.id)}
+                  onChange={() => toggleExclusion(exclusion.id)}
+                />
+                {exclusion.label}
+              </label>
+            ))}
+          </fieldset>
+          <button
+            className="text-button"
+            type="button"
+            onClick={() => {
+              setDietaryPattern("unrestricted");
+              setFoodExclusions([]);
+            }}
+          >
+            Reset food fit
+          </button>
+          <p id="food-fit-boundary">
+            These settings only hide examples. They do not check ingredients,
+            cross-contact, food–medicine interactions or clinical suitability.
+            Always verify the product label and use qualified allergy or dietetic advice.
+          </p>
+        </div>
+      </details>
+
       {!filtered.length ? (
         <div className="food-planner-empty">
           <strong>{items.length ? "No food-specific link is supported" : "No above- or below-range result to review"}</strong>
@@ -77,7 +190,10 @@ export default function FoodDiscussionPlanner({
         </div>
       ) : (
         <div className="food-guidance-grid">
-          {visible.map((item, index) => (
+          {visible.map((item, index) => {
+            const options = compatibleOptions.get(item.metaboliteId) ?? item.foodOptions;
+            const hiddenOptionCount = item.foodOptions.length - options.length;
+            return (
             <details className={`food-guidance-card tier-${item.tier}`} key={item.metaboliteId} open={index === 0}>
               <summary>
                 <span className={`food-status status-${item.status}`}>{item.status}</span>
@@ -107,7 +223,16 @@ export default function FoodDiscussionPlanner({
                 </section>
                 <section>
                   <h3>{item.tier === "food-options" ? "Foods to discuss" : "Food decision"}</h3>
-                  <ul>{item.foodOptions.map((option) => <li key={option}>{option}</li>)}</ul>
+                  {options.length ? (
+                    <ul>{options.map((option) => <li key={option.label}>{option.label}</li>)}</ul>
+                  ) : (
+                    <p className="food-fit-empty">No curated food example remains after the current food fit filters. Do not substitute automatically.</p>
+                  )}
+                  {!!hiddenOptionCount && (
+                    <p className="food-filter-note">
+                      {hiddenOptionCount} example{hiddenOptionCount === 1 ? " was" : "s were"} hidden by Food fit settings.
+                    </p>
+                  )}
                 </section>
                 <section>
                   <h3>Why</h3>
@@ -126,7 +251,8 @@ export default function FoodDiscussionPlanner({
                 </a>
               </div>
             </details>
-          ))}
+            );
+          })}
         </div>
       )}
 

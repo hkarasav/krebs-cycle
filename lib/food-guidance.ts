@@ -8,6 +8,13 @@ import {
 } from "./metabolism";
 
 export type FoodGuidanceTier = "food-options" | "context-first";
+export type DietaryPattern = "unrestricted" | "pescatarian" | "vegetarian" | "vegan";
+export type FoodExclusion = "fish" | "dairy" | "egg" | "tree-nut";
+export type FoodOption = {
+  label: string;
+  incompatiblePatterns?: DietaryPattern[];
+  contains?: FoodExclusion[];
+};
 export type FoodHistoryKind =
   | "recurring"
   | "newly-outside"
@@ -33,7 +40,7 @@ export type FoodDiscussionItem = {
   historySummary: string;
   history: FoodHistoryPoint[];
   tier: FoodGuidanceTier;
-  foodOptions: string[];
+  foodOptions: FoodOption[];
   why: string;
   verify: string;
   safety: string;
@@ -65,9 +72,20 @@ function targetedRule(id: string, status: "high" | "low"): TargetedRule | null {
     return {
       tier: "food-options",
       foodOptions: [
-        "Fatty fish such as trout, salmon, tuna or mackerel.",
-        "Foods labelled as vitamin-D-fortified, including some milk, plant beverages and breakfast cereals.",
-        "Egg yolk and UV-exposed mushrooms can contribute smaller or variable amounts.",
+        {
+          label: "Fatty fish such as trout, salmon, tuna or mackerel.",
+          incompatiblePatterns: ["vegetarian", "vegan"],
+          contains: ["fish"],
+        },
+        {
+          label: "A vitamin-D-fortified milk, plant beverage or breakfast cereal that fits the selected dietary pattern; check the label.",
+        },
+        {
+          label: "Egg yolk can contribute a smaller amount.",
+          incompatiblePatterns: ["vegan"],
+          contains: ["egg"],
+        },
+        { label: "UV-exposed mushrooms can provide a variable amount; check the label." },
       ],
       why: "25-hydroxyvitamin D is the standard status marker, but food intake is only one contributor; sun exposure, absorption, liver and kidney handling, body composition and medicines can also matter.",
       verify: "Confirm the unit, laboratory interval, repeated result and clinical context. A clinician should decide whether food alone is sufficient and whether treatment or further testing is needed.",
@@ -81,9 +99,9 @@ function targetedRule(id: string, status: "high" | "low"): TargetedRule | null {
     return {
       tier: "food-options",
       foodOptions: [
-        "Dark-green leafy vegetables, asparagus and Brussels sprouts.",
-        "Beans, peas and lentils, alongside fruit such as oranges.",
-        "Enriched or fortified grain products when they fit the person's dietary pattern.",
+        { label: "Dark-green leafy vegetables, asparagus and Brussels sprouts." },
+        { label: "Beans, peas and lentils, alongside fruit such as oranges." },
+        { label: "Enriched or fortified grain products when they fit the person's dietary pattern." },
       ],
       why: "Food folate supports one-carbon metabolism, but a single 5-MTHF result is not a complete folate assessment and can be influenced by recent intake, method and related nutrients.",
       verify: "Review vitamin B12 status, medicines, alcohol exposure, absorption concerns and pregnancy planning with a qualified clinician.",
@@ -97,8 +115,26 @@ function targetedRule(id: string, status: "high" | "low"): TargetedRule | null {
     return {
       tier: "food-options",
       foodOptions: [
-        "Vitamin-B12-containing foods such as fish, meat, poultry, eggs and dairy, when suitable.",
-        "Vitamin-B12-fortified foods can be useful in vegan or low-animal-food dietary patterns; check the label.",
+        {
+          label: "Fish or shellfish that contain vitamin B12, when suitable.",
+          incompatiblePatterns: ["vegetarian", "vegan"],
+          contains: ["fish"],
+        },
+        {
+          label: "Meat or poultry that contain vitamin B12, when suitable.",
+          incompatiblePatterns: ["pescatarian", "vegetarian", "vegan"],
+        },
+        {
+          label: "Eggs that contain vitamin B12, when suitable.",
+          incompatiblePatterns: ["vegan"],
+          contains: ["egg"],
+        },
+        {
+          label: "Dairy foods that contain vitamin B12, when suitable.",
+          incompatiblePatterns: ["vegan"],
+          contains: ["dairy"],
+        },
+        { label: "Vitamin-B12-fortified foods can be useful in vegan or low-animal-food dietary patterns; check the label." },
       ],
       why: "Methylmalonate can rise with vitamin B12 deficiency, but it is not specific and can also be influenced by kidney function and other clinical factors.",
       verify: "Discuss serum vitamin B12, kidney function, symptoms, medicines such as metformin or acid suppressants, and absorption history before changing intake.",
@@ -114,12 +150,17 @@ function targetedRule(id: string, status: "high" | "low"): TargetedRule | null {
       tier: "food-options",
       foodOptions: ala
         ? [
-            "ALA sources such as chia seeds, flaxseed, walnuts, and canola or soybean oil.",
-            "Use these as substitutions within the existing eating pattern rather than simply adding extra energy.",
+            { label: "ALA sources such as chia seeds, flaxseed, and canola or soybean oil." },
+            { label: "Walnuts are an ALA source.", contains: ["tree-nut"] },
+            { label: "Use these as substitutions within the existing eating pattern rather than simply adding extra energy." },
           ]
         : [
-            "EPA and DHA sources such as salmon, sardines, herring, mackerel or trout.",
-            "For a plant-based pattern, discuss appropriately fortified foods and whether clinician-guided algal products are relevant.",
+            {
+              label: "EPA and DHA sources such as salmon, sardines, herring, mackerel or trout.",
+              incompatiblePatterns: ["vegetarian", "vegan"],
+              contains: ["fish"],
+            },
+            { label: "For a plant-based pattern, discuss appropriately fortified foods and whether clinician-guided algal products are relevant." },
           ],
       why: ala
         ? "ALA is an essential fatty acid obtained from food."
@@ -135,8 +176,8 @@ function targetedRule(id: string, status: "high" | "low"): TargetedRule | null {
     return {
       tier: "context-first",
       foodOptions: [
-        "Do not start a broad low-oxalate diet from this result alone.",
-        "If calcium-oxalate stone risk is clinically confirmed, a clinician or renal dietitian may review fluid needs, food calcium, sodium, animal protein and high-oxalate foods together.",
+        { label: "Do not start a broad low-oxalate diet from this result alone." },
+        { label: "If calcium-oxalate stone risk is clinically confirmed, a clinician or renal dietitian may review fluid needs, food calcium, sodium, animal protein and high-oxalate foods together." },
       ],
       why: "Oxalate handling depends on endogenous production, gut absorption, kidney excretion, collection quality and the type of kidney-stone risk; restriction can be inappropriate without that context.",
       verify: "Review specimen type, urine collection, kidney function, stone history and stone composition with a clinician.",
@@ -150,8 +191,8 @@ function targetedRule(id: string, status: "high" | "low"): TargetedRule | null {
     return {
       tier: "context-first",
       foodOptions: [
-        "Do not make a long-term food restriction from this value.",
-        "Before repeat testing, follow the ordering laboratory's exact preparation instructions rather than a generic internet list.",
+        { label: "Do not make a long-term food restriction from this value." },
+        { label: "Before repeat testing, follow the ordering laboratory's exact preparation instructions rather than a generic internet list." },
       ],
       why: "Urinary 5-HIAA can be affected by serotonin-rich foods, caffeine and medicines around collection, so preparation artifacts must be considered before interpretation.",
       verify: "Confirm collection duration, preparation instructions, medicines and supplements with the ordering clinician and laboratory.",
@@ -271,8 +312,8 @@ export function buildFoodDiscussionGuide(
     const fallback: TargetedRule = {
       tier: "context-first",
       foodOptions: [
-        "No metabolite-specific food change is supported from this isolated result.",
-        "Use the complete dietary pattern and clinical history—not one metabolite—to guide a dietitian discussion.",
+        { label: "No metabolite-specific food change is supported from this isolated result." },
+        { label: "Use the complete dietary pattern and clinical history—not one metabolite—to guide a dietitian discussion." },
       ],
       why: `${interpretation.meaning} ${status === "high" ? interpretation.high : interpretation.low}`,
       verify: "Review the specimen, units, laboratory method, collection conditions, medicines, repeated measurements and related metabolites before considering a food change.",
@@ -303,5 +344,17 @@ export function buildFoodDiscussionGuide(
     }
     if (left.tier !== right.tier) return left.tier === "food-options" ? -1 : 1;
     return left.metaboliteName.localeCompare(right.metaboliteName);
+  });
+}
+
+export function compatibleFoodOptions(
+  item: FoodDiscussionItem,
+  pattern: DietaryPattern,
+  exclusions: FoodExclusion[],
+) {
+  if (item.tier !== "food-options") return item.foodOptions;
+  return item.foodOptions.filter((option) => {
+    if (option.incompatiblePatterns?.includes(pattern)) return false;
+    return !option.contains?.some((tag) => exclusions.includes(tag));
   });
 }

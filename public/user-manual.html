@@ -68,7 +68,7 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.14</p>
+<p><strong>Manual version:</strong> 1.15</p>
 <p><strong>Last reviewed:</strong> 30 August 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -344,6 +344,17 @@
 <p>Recurring patterns appear before newly outside, mixed, mixed-unit, and single-examination cards. Within each card, the value strip shows the date, value, unit, and status for every scored examination. Each examination is classified against its own recorded selected range; MitoTrace does not reuse the current range for older results.</p>
 <p>This ordering prioritises review, not medical severity. A newly abnormal or single extreme result can still require urgent clinical attention, while a recurring mild flag may reflect stable collection, method, diet, medicine, or physiology rather than disease.</p>
 <p>Use <strong>Food options only</strong> to focus on cards with food examples. Context-first cards remain important: they prevent a nonspecific result from being converted into a guessed diet.</p>
+<h3 id="applying-food-fit-settings">Applying Food fit settings</h3>
+<p>Expand <strong>Food fit settings</strong> above the result cards to make the curated examples better match the person who will eat them:</p>
+<ol>
+<li>Choose <strong>No food-pattern filter</strong>, <strong>Pescatarian</strong>, <strong>Vegetarian</strong>, or <strong>Vegan</strong>.</li>
+<li>Under <strong>Hide examples containing</strong>, optionally select fish or shellfish, dairy, egg, or tree nuts.</li>
+<li>Review the remaining examples in each expanded metabolite card.</li>
+<li>Select <strong>Reset food fit</strong> to return to the unrestricted default.</li>
+</ol>
+<p>The selected settings are remembered only on the current device. They hide tagged examples; they do not create replacement foods, change metabolite interpretation, or alter saved examinations. Context-first safety instructions are never filtered.</p>
+<p>If every curated example for a card is hidden, MitoTrace displays <strong>No curated food example remains</strong> instead of proposing an unreviewed substitute. A note on the card shows how many examples were hidden.</p>
+<p>Food fit settings are an organisation aid, not an allergy checker. They do not inspect product ingredients or manufacturing cross-contact, assess food–medicine interactions, or establish that a food is clinically suitable. Verify labels and use qualified allergy, medical, or dietetic advice where appropriate.</p>
 <h3 id="current-targeted-guidance">Current targeted guidance</h3>
 <p>The first curated release contains dedicated rules for:</p>
 <ul>
@@ -362,7 +373,7 @@
 <ul>
 <li>Do not use the planner to start, stop, or dose a supplement.</li>
 <li>Do not stop a prescribed medicine because of a food-guide card or laboratory preparation note.</li>
-<li>Food allergies, pregnancy, kidney or liver disease, diabetes, eating disorders, malabsorption, fluid restrictions, and medicine interactions are not fully assessed.</li>
+<li>Food fit settings do not make the planner an allergy or interaction checker. Food allergies, pregnancy, kidney or liver disease, diabetes, eating disorders, malabsorption, fluid restrictions, and medicine interactions are not fully assessed.</li>
 <li>A clinician or registered dietitian should review unexpected, persistent, severe, or clinically concerning results and any substantial diet change.</li>
 </ul>
 <h2 id="data-quality-centre">14. Data-quality centre</h2>
@@ -415,7 +426,7 @@
 <h2 id="privacy-and-storage">17. Privacy and storage</h2>
 <ul>
 <li>Saved examinations, laboratory import profiles, and revision history are stored in the private site database and separated by the signed-in account.</li>
-<li>Theme, trajectory preferences, favourites, and unfinished drafts are stored only on the current device.</li>
+<li>Theme, trajectory preferences, favourites, Food fit settings, and unfinished drafts are stored only on the current device.</li>
 <li>Current-examination CSV export, complete-timeline CSV export, selected-comparison CSV export, and encrypted-package creation happen in the browser.</li>
 <li>Food-guide rules run in the browser against the currently loaded examination. Values are not sent to an external recommendation or artificial-intelligence service.</li>
 <li>Closing the browser does not delete saved examinations.</li>
@@ -467,6 +478,8 @@
 <p>This is intentional. MitoTrace could not support a metabolite-specific food change from that isolated result. Expand the card to review why, what context is missing, and the evidence source. Do not treat the absence of a food suggestion as proof that the result is unimportant.</p>
 <h3 id="the-food-guide-says-units-differ">The food guide says units differ</h3>
 <p>The historical values use different units or at least one scored examination has no unit. MitoTrace displays the recorded values but does not use them to prioritise a longitudinal pattern. Check each laboratory report and correct units only when the source report confirms the change; do not convert or guess units inside MitoTrace without an approved clinical method.</p>
+<h3 id="the-food-guide-says-no-curated-food-example-remains">The food guide says no curated food example remains</h3>
+<p>The current dietary-pattern or example-exclusion settings hid every curated example for that card. Expand <strong>Food fit settings</strong> to review or reset the filters. Do not treat the empty list as evidence that the metabolite is unimportant, and do not substitute a different food automatically. A registered dietitian can help identify a suitable option when restriction or allergy safety is complex.</p>
 <h3 id="export-comparison-csv-is-unavailable">Export comparison CSV is unavailable</h3>
 <ul>
 <li>Save at least two examinations; the illustrative demonstration timeline cannot be exported as personal data.</li>
@@ -486,6 +499,7 @@
 <li><strong>Comparison quality:</strong> A score based on recorded examination context and comparability.</li>
 <li><strong>Detection state:</strong> A non-numeric laboratory result such as not detected or below quantification limit.</li>
 <li><strong>Food discussion guide:</strong> A bounded educational review of food options, uncertainty, verification steps, and safety prompts; it is not a prescription.</li>
+<li><strong>Food fit settings:</strong> Device-only filters that hide curated examples by dietary pattern or selected food category; they are not an allergy or interaction checker.</li>
 <li><strong>Laboratory profile:</strong> Saved CSV column assignments for a recurring laboratory export.</li>
 <li><strong>Metabolic flux:</strong> The rate of material moving through a biochemical pathway; MitoTrace does not calculate it.</li>
 <li><strong>Reference interval:</strong> The low and high values supplied by the reporting laboratory.</li>

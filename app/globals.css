@@ -3517,6 +3517,22 @@ textarea:focus-visible {
 .food-planner-toolbar > div span { margin-left: 8px; color: var(--green); font-weight: 800; }
 .food-planner-toolbar label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 11px; font-weight: 800; }
 .food-planner-toolbar input { width: 16px; height: 16px; accent-color: var(--blue); }
+.food-fit-settings { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.food-fit-settings > summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 15px; cursor: pointer; list-style: none; }
+.food-fit-settings > summary::-webkit-details-marker { display: none; }
+.food-fit-settings > summary span { display: grid; gap: 2px; }
+.food-fit-settings > summary strong { font-size: 12px; }
+.food-fit-settings > summary small { color: var(--ink-soft); font-size: 9px; }
+.food-fit-settings > summary em { padding: 4px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 9px; font-style: normal; font-weight: 850; text-transform: capitalize; }
+.food-fit-body { display: grid; grid-template-columns: minmax(180px, 0.7fr) minmax(360px, 1.5fr) auto; align-items: end; gap: 14px; padding: 15px; border-top: 1px solid var(--line); }
+.food-pattern-field { display: grid; gap: 6px; color: var(--ink-soft); font-size: 10px; font-weight: 850; }
+.food-pattern-field select { min-height: 40px; padding: 8px 10px; border: 1px solid var(--line-dark); border-radius: 9px; background: var(--surface-strong); color: var(--ink); font: 750 12px/1.2 var(--sans); }
+.food-fit-body fieldset { display: flex; flex-wrap: wrap; gap: 8px 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.food-fit-body legend { width: 100%; margin-bottom: 6px; color: var(--ink-soft); font-size: 10px; font-weight: 850; }
+.food-fit-body fieldset label { display: flex; align-items: center; gap: 6px; color: var(--ink); cursor: pointer; font-size: 10px; font-weight: 750; }
+.food-fit-body input { width: 15px; height: 15px; accent-color: var(--blue); }
+.food-fit-body > .text-button { align-self: center; }
+.food-fit-body > p { grid-column: 1 / -1; margin: 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 9px; line-height: 1.55; }
 .food-guidance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 .food-guidance-card { align-self: start; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
 .food-guidance-card.tier-food-options { border-color: color-mix(in srgb, var(--green) 38%, var(--line)); }
@@ -3537,6 +3553,8 @@ textarea:focus-visible {
 .food-guidance-body li { color: var(--ink-soft); font-size: 10px; line-height: 1.55; }
 .food-guidance-body p { margin: 0; }
 .food-guidance-body ul { display: grid; gap: 5px; margin: 0; padding-left: 17px; }
+.food-guidance-body .food-filter-note { margin-top: 7px; color: var(--blue); font-size: 9px; font-weight: 800; }
+.food-guidance-body .food-fit-empty { padding: 10px; border: 1px dashed var(--line-dark); border-radius: 8px; background: var(--surface-strong); color: var(--ink); }
 .food-guidance-body .food-history-panel { margin-top: 13px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-strong); }
 .food-history-panel.history-recurring { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
 .food-history-panel.history-newly-outside { border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); }
@@ -3897,6 +3915,9 @@ textarea:focus-visible {
   .clinical-boundary { grid-template-columns: 1fr; }
   .food-planner-boundary { grid-template-columns: 1fr; }
   .food-planner-toolbar { align-items: stretch; flex-direction: column; }
+  .food-fit-body { grid-template-columns: 1fr; }
+  .food-fit-body > p { grid-column: 1; }
+  .food-fit-body > .text-button { justify-self: start; }
   .food-guidance-grid { grid-template-columns: 1fr; }
   .food-guidance-card summary { grid-template-columns: auto 1fr; }
   .food-guidance-card summary em { grid-column: 2; }
