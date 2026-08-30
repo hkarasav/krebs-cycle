@@ -10,6 +10,7 @@ export type CsvImportResult = {
   dataset: DatasetPayload;
   importedCount: number;
   skippedCount: number;
+  restoredContext: boolean;
 };
 
 export type CsvColumnField =
@@ -104,8 +105,8 @@ function normalizedLabel(value: string) {
 
 function findHeaderIndex(rows: string[][]) {
   return rows.findIndex((row) =>
-    ["metabolite", "substance", "analyte"].includes(
-      normalizedLabel(row[0] ?? ""),
+    row.some((cell) =>
+      ["metabolite", "substance", "analyte"].includes(normalizedLabel(cell)),
     ),
   );
 }
@@ -222,6 +223,33 @@ function metadataBeforeHeader(rows: string[][], headerIndex: number) {
   );
 }
 
+const EXAMINATION_METADATA_COLUMNS = [
+  "dataset", "sample date", "laboratory", "notes", "specimen type",
+  "laboratory method", "collection type", "collection time", "fasting hours",
+  "urine normalisation", "exercise before collection", "recent illness",
+  "medication context", "menstrual context", "diet plan", "diet plan start",
+  "foods increased", "foods reduced", "supplements", "medication changes",
+  "exercise changes", "adherence percent", "significant events", "clinician note",
+  "energy score", "sleep score", "digestion score", "mood score",
+  "exercise tolerance score", "pain score", "weight kg", "waist cm", "primary goals",
+];
+
+function restoreSpreadsheetText(value: string) {
+  return /^'[=+@-]/.test(value) ? value.slice(1) : value;
+}
+
+function metadataFromTable(headers: string[], rows: string[][]) {
+  const normalizedHeaders = headers.map(normalizedLabel);
+  return new Map(
+    EXAMINATION_METADATA_COLUMNS.flatMap((name) => {
+      const index = normalizedHeaders.indexOf(name);
+      if (index < 0) return [];
+      const value = rows.map((row) => cellAt(row, index)).find(Boolean);
+      return value ? [[name, restoreSpreadsheetText(value)] as const] : [];
+    }),
+  );
+}
+
 export function inspectDatasetCsv(csvText: string): CsvInspection {
   if (!csvText.trim()) throw new Error("The selected CSV file is empty.");
   const detected = rowsWithDetectedDelimiter(csvText);
@@ -284,6 +312,8 @@ export function importDatasetCsv(
     [
       columns.value,
       columns.notDetected,
+      columns.detectionState,
+      columns.detectionLimit,
       columns.labLow,
       columns.labHigh,
       columns.doctorLow,
@@ -298,8 +328,9 @@ export function importDatasetCsv(
   const measurements: DatasetPayload["measurements"] = {};
   let importedCount = 0;
   let skippedCount = 0;
+  const dataRows = detected.rows.slice(headerIndex + 1);
 
-  for (const row of detected.rows.slice(headerIndex + 1)) {
+  for (const row of dataRows) {
     const sourceName = cellAt(row, columns.metabolite);
     if (!sourceName) continue;
     const normalizedName = normalizedLabel(sourceName);
@@ -321,6 +352,18 @@ export function importDatasetCsv(
       cellAt(row, columns.detectionState),
       notDetected,
     );
+    if (
+      detectionState === "not-tested" &&
+      !rawValue &&
+      !cellAt(row, columns.unit) &&
+      !cellAt(row, columns.detectionLimit) &&
+      !cellAt(row, columns.labLow) &&
+      !cellAt(row, columns.labHigh) &&
+      !cellAt(row, columns.doctorLow) &&
+      !cellAt(row, columns.doctorHigh)
+    ) {
+      continue;
+    }
     const measurement = normalizeMeasurement({
       value: detectionState === "measured" ? rawValue : "",
       unit: cellAt(row, columns.unit),
@@ -355,7 +398,10 @@ export function importDatasetCsv(
     );
   }
 
-  const metadata = metadataBeforeHeader(detected.rows, headerIndex);
+  const metadata = new Map([
+    ...metadataFromTable(headers, dataRows),
+    ...metadataBeforeHeader(detected.rows, headerIndex),
+  ]);
   const fallbackName = fileName.replace(/\.csv$/i, "").trim();
   return {
     dataset: {
@@ -402,5 +448,6 @@ export function importDatasetCsv(
     },
     importedCount,
     skippedCount,
+    restoredContext: metadata.size > 0,
   };
 }

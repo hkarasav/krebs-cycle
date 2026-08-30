@@ -1,8 +1,8 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.6
+**Manual version:** 1.7
 
-**Last reviewed:** 29 August 2026
+**Last reviewed:** 30 August 2026
 
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
@@ -174,7 +174,7 @@ A coloured flag is a question for review, not a diagnosis. Select the informatio
 6. Optionally select **Save these assignments as a private laboratory profile**.
 7. Give the profile a recognisable name.
 8. Select **Import and review**.
-9. Review all imported results, units, ranges, and skipped rows.
+9. Review all imported results, units, ranges, context fields, and skipped rows. MitoTrace indicates when examination context was restored from one of its own exports.
 10. Select **Save dataset** when the examination is correct.
 
 ### Reusing laboratory profiles
@@ -200,7 +200,9 @@ Updating an examination preserves its previous state in the version history. Loa
 
 Select **Export CSV** beside an examination in **Saved**, or load it and select **Export current CSV** near the bottom of the main page. The structured file contains one row per metabolite together with the examination context, outcomes, units, ranges, targets, and detection states. Metabolites without a reported result are labelled **not-tested**, not measured.
 
-The import assistant can map the metabolite result, unit, range, target, and detection-state columns from this file. Review the imported measurements and re-enter or confirm examination context such as collection conditions, interventions, and outcomes before saving, because those contextual columns are provided for review but are not automatically restored.
+The import assistant can map the metabolite result, unit, range, target, and detection-state columns from this file. When the file was produced by MitoTrace, it also restores the examination name, date, laboratory, notes, sample context, interventions, and outcomes. Review every restored field before saving.
+
+An imported export opens as a new unsaved examination. Database identity, creation and update timestamps, and revision history are not restored. This prevents an imported file from silently replacing an existing saved examination.
 
 ### Exporting the complete timeline
 

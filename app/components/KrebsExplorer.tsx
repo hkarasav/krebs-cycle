@@ -2040,7 +2040,10 @@ export default function KrebsExplorer() {
     const skipped = result.skippedCount
       ? ` ${result.skippedCount} unrecognised row${result.skippedCount === 1 ? " was" : "s were"} skipped.`
       : "";
-    setNotice(`Imported ${result.importedCount} metabolite result${result.importedCount === 1 ? "" : "s"}. Review them, then choose Save dataset.${skipped}`);
+    const context = result.restoredContext
+      ? " Examination details and context were also restored; review them before saving."
+      : "";
+    setNotice(`Imported ${result.importedCount} metabolite result${result.importedCount === 1 ? "" : "s"}.${context} Review everything, then choose Save dataset.${skipped}`);
   }
 
   return (

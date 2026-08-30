@@ -67,8 +67,8 @@
 <li><a href="#safety-reminder">19. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.6</p>
-<p><strong>Last reviewed:</strong> 29 August 2026</p>
+<p><strong>Manual version:</strong> 1.7</p>
+<p><strong>Last reviewed:</strong> 30 August 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
 <p>MitoTrace is a private educational tool for recording metabolomics laboratory results and following them across repeated examinations. It brings together:</p>
@@ -213,7 +213,7 @@
 <li>Optionally select <strong>Save these assignments as a private laboratory profile</strong>.</li>
 <li>Give the profile a recognisable name.</li>
 <li>Select <strong>Import and review</strong>.</li>
-<li>Review all imported results, units, ranges, and skipped rows.</li>
+<li>Review all imported results, units, ranges, context fields, and skipped rows. MitoTrace indicates when examination context was restored from one of its own exports.</li>
 <li>Select <strong>Save dataset</strong> when the examination is correct.</li>
 </ol>
 <h3 id="reusing-laboratory-profiles">Reusing laboratory profiles</h3>
@@ -231,7 +231,8 @@
 <p>Updating an examination preserves its previous state in the version history. Loading an earlier version lets you inspect it or save it again as the current version.</p>
 <h3 id="exporting-one-examination">Exporting one examination</h3>
 <p>Select <strong>Export CSV</strong> beside an examination in <strong>Saved</strong>, or load it and select <strong>Export current CSV</strong> near the bottom of the main page. The structured file contains one row per metabolite together with the examination context, outcomes, units, ranges, targets, and detection states. Metabolites without a reported result are labelled <strong>not-tested</strong>, not measured.</p>
-<p>The import assistant can map the metabolite result, unit, range, target, and detection-state columns from this file. Review the imported measurements and re-enter or confirm examination context such as collection conditions, interventions, and outcomes before saving, because those contextual columns are provided for review but are not automatically restored.</p>
+<p>The import assistant can map the metabolite result, unit, range, target, and detection-state columns from this file. When the file was produced by MitoTrace, it also restores the examination name, date, laboratory, notes, sample context, interventions, and outcomes. Review every restored field before saving.</p>
+<p>An imported export opens as a new unsaved examination. Database identity, creation and update timestamps, and revision history are not restored. This prevents an imported file from silently replacing an existing saved examination.</p>
 <h3 id="exporting-the-complete-timeline">Exporting the complete timeline</h3>
 <ol>
 <li>Select <strong>Saved</strong>.</li>

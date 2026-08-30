@@ -76,7 +76,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(css, /metabolite-tooltip/);
   assert.match(component, /Import CSV/);
   assert.match(component, /accept="\.csv,text\/csv"/);
-  assert.match(component, /Review them, then choose Save dataset/);
+  assert.match(component, /Examination details and context were also restored/);
+  assert.match(component, /Review everything, then choose Save dataset/);
   assert.match(component, /Reusable laboratory layouts/);
   assert.match(component, /Save these assignments as a private laboratory profile/);
   assert.match(component, /From latest/);
@@ -95,6 +96,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(csv, /export function importDatasetCsv/);
   assert.match(csv, /export function inspectDatasetCsv/);
   assert.match(csv, /CSV_COLUMN_FIELDS/);
+  assert.match(csv, /function metadataFromTable/);
+  assert.match(csv, /row\.some\(\(cell\)/);
+  assert.match(csv, /restoredContext: metadata\.size > 0/);
+  assert.match(csv, /detectionState === "not-tested"/);
   assert.match(csv, /Doctor target|doctor target/);
   assert.match(csv, /notDetected/);
   assert.match(csv, /replaceAll\("α", "alpha"\)/);
@@ -162,7 +167,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.6/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.7/);
+  assert.match(userManual, /\*\*Last reviewed:\*\* 30 August 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
   assert.match(userManual, /Exporting the complete timeline/);
@@ -172,6 +178,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /The button is unavailable while MitoTrace is showing demonstration data/);
   assert.match(userManual, /Exporting one examination/);
   assert.match(userManual, /labelled \*\*not-tested\*\*, not measured/);
+  assert.match(userManual, /Database identity, creation and update timestamps, and revision history are not restored/);
   assert.match(publishedManual, /<title>MitoTrace User Manual<\/title>/);
   assert.match(publishedManual, /Back to MitoTrace/);
   assert.match(publishedManual, /Print or save PDF/);
