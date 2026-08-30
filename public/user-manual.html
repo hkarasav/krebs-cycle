@@ -67,7 +67,7 @@
 <li><a href="#safety-reminder">19. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.7</p>
+<p><strong>Manual version:</strong> 1.8</p>
 <p><strong>Last reviewed:</strong> 30 August 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -206,7 +206,7 @@
 <h2 id="importing-a-csv">8. Importing a CSV</h2>
 <ol>
 <li>Select <strong>Import CSV</strong>.</li>
-<li>Choose a CSV file of up to 5 MB.</li>
+<li>Choose a CSV file of up to 5 MB containing one examination.</li>
 <li>Review the detected column assignments.</li>
 <li>For each MitoTrace field, choose the corresponding CSV column or <strong>Not present</strong>.</li>
 <li>Ensure <strong>Metabolite name</strong> and at least one useful result or range column are mapped.</li>
@@ -378,7 +378,7 @@
 <h3 id="some-csv-rows-were-skipped">Some CSV rows were skipped</h3>
 <p>The metabolite name may not match a recognised MitoTrace name or alias. Review the skipped count, then enter those results manually if the analytes are supported.</p>
 <h3 id="the-complete-timeline-csv-does-not-import-as-one-examination">The complete timeline CSV does not import as one examination</h3>
-<p>This file combines all saved examinations for external review and portability. It is not designed as a one-click restore file. Import an individual examination CSV through <strong>Import CSV</strong>, then review its column assignments and results before saving.</p>
+<p>This file combines all saved examinations for external review and portability. To prevent rows from different examinations being silently merged, MitoTrace rejects multi-examination CSV files before import. Import an individual examination CSV through <strong>Import CSV</strong>, then review its column assignments, context, and results before saving.</p>
 <h3 id="bars-are-very-small-or-hidden">Bars are very small or hidden</h3>
 <ul>
 <li>A short line can mean no numerical result was recorded.</li>

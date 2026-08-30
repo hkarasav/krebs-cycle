@@ -1743,7 +1743,7 @@ function CsvImportDialog({ open, onClose, onImported }: {
           <div>
             <span className="section-kicker">Reusable laboratory layouts</span>
             <h2 id="import-title">Import a CSV</h2>
-            <p>Review the column assignments once, then save them for the next export from the same laboratory.</p>
+            <p>Import one examination per file. Review the column assignments once, then save them for the next export from the same laboratory.</p>
           </div>
           <button className="icon-button" onClick={onClose} aria-label="Close CSV import">×</button>
         </header>
@@ -1792,7 +1792,7 @@ function CsvImportDialog({ open, onClose, onImported }: {
           {error && <p className="import-error" role="alert">{error}</p>}
         </div>
         <footer className="drawer-footer">
-          <p>Imported values remain editable before you save the examination.</p>
+          <p>Complete timeline exports are not merged. Imported values remain editable before you save.</p>
           <div>
             <button className="button secondary" onClick={onClose}>Cancel</button>
             <button className="button primary" disabled={!inspection || working} onClick={() => void completeImport()}>{working ? "Importing…" : "Import and review"}</button>

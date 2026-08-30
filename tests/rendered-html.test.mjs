@@ -79,6 +79,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /Examination details and context were also restored/);
   assert.match(component, /Review everything, then choose Save dataset/);
   assert.match(component, /Reusable laboratory layouts/);
+  assert.match(component, /Import one examination per file/);
+  assert.match(component, /Complete timeline exports are not merged/);
   assert.match(component, /Save these assignments as a private laboratory profile/);
   assert.match(component, /From latest/);
   assert.match(component, /function exportTimeline/);
@@ -97,6 +99,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(csv, /export function inspectDatasetCsv/);
   assert.match(csv, /CSV_COLUMN_FIELDS/);
   assert.match(csv, /function metadataFromTable/);
+  assert.match(csv, /function assertSingleExamination/);
+  assert.match(csv, /This CSV contains multiple examinations/);
   assert.match(csv, /row\.some\(\(cell\)/);
   assert.match(csv, /restoredContext: metadata\.size > 0/);
   assert.match(csv, /detectionState === "not-tested"/);
@@ -167,7 +171,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.7/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.8/);
   assert.match(userManual, /\*\*Last reviewed:\*\* 30 August 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
@@ -179,6 +183,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Exporting one examination/);
   assert.match(userManual, /labelled \*\*not-tested\*\*, not measured/);
   assert.match(userManual, /Database identity, creation and update timestamps, and revision history are not restored/);
+  assert.match(userManual, /MitoTrace rejects multi-examination CSV files before import/);
   assert.match(publishedManual, /<title>MitoTrace User Manual<\/title>/);
   assert.match(publishedManual, /Back to MitoTrace/);
   assert.match(publishedManual, /Print or save PDF/);

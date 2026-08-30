@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.7
+**Manual version:** 1.8
 
 **Last reviewed:** 30 August 2026
 
@@ -167,7 +167,7 @@ A coloured flag is a question for review, not a diagnosis. Select the informatio
 ## 8. Importing a CSV
 
 1. Select **Import CSV**.
-2. Choose a CSV file of up to 5 MB.
+2. Choose a CSV file of up to 5 MB containing one examination.
 3. Review the detected column assignments.
 4. For each MitoTrace field, choose the corresponding CSV column or **Not present**.
 5. Ensure **Metabolite name** and at least one useful result or range column are mapped.
@@ -382,7 +382,7 @@ The metabolite name may not match a recognised MitoTrace name or alias. Review t
 
 ### The complete timeline CSV does not import as one examination
 
-This file combines all saved examinations for external review and portability. It is not designed as a one-click restore file. Import an individual examination CSV through **Import CSV**, then review its column assignments and results before saving.
+This file combines all saved examinations for external review and portability. To prevent rows from different examinations being silently merged, MitoTrace rejects multi-examination CSV files before import. Import an individual examination CSV through **Import CSV**, then review its column assignments, context, and results before saving.
 
 ### Bars are very small or hidden
 

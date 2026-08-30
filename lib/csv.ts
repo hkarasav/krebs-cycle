@@ -250,6 +250,31 @@ function metadataFromTable(headers: string[], rows: string[][]) {
   );
 }
 
+function assertSingleExamination(headers: string[], rows: string[][]) {
+  const normalizedHeaders = headers.map(normalizedLabel);
+  const datasetIndex = normalizedHeaders.indexOf("dataset");
+  const dateIndex = normalizedHeaders.indexOf("sample date");
+  if (datasetIndex < 0 && dateIndex < 0) return;
+  const examinations = new Set(
+    rows
+      .map((row) => {
+        const name = datasetIndex >= 0
+          ? normalizedLabel(restoreSpreadsheetText(cellAt(row, datasetIndex)))
+          : "";
+        const date = dateIndex >= 0
+          ? isoDate(restoreSpreadsheetText(cellAt(row, dateIndex))) || normalizedLabel(cellAt(row, dateIndex))
+          : "";
+        return name || date ? `${name}|${date}` : "";
+      })
+      .filter(Boolean),
+  );
+  if (examinations.size > 1) {
+    throw new Error(
+      "This CSV contains multiple examinations. Import an individual examination export; complete timeline files cannot be merged into one examination.",
+    );
+  }
+}
+
 export function inspectDatasetCsv(csvText: string): CsvInspection {
   if (!csvText.trim()) throw new Error("The selected CSV file is empty.");
   const detected = rowsWithDetectedDelimiter(csvText);
@@ -257,6 +282,7 @@ export function inspectDatasetCsv(csvText: string): CsvInspection {
     throw new Error("The CSV needs a Metabolite column and at least one result column.");
   }
   const headers = detected.rows[detected.headerIndex];
+  assertSingleExamination(headers, detected.rows.slice(detected.headerIndex + 1));
   const indices = detectedColumns(headers);
   return {
     headers,
@@ -300,6 +326,8 @@ export function importDatasetCsv(
   }
 
   const headers = detected.rows[headerIndex];
+  const dataRows = detected.rows.slice(headerIndex + 1);
+  assertSingleExamination(headers, dataRows);
   const detectedColumnsForFile = detectedColumns(headers);
   const columns = Object.fromEntries(
     Object.entries(detectedColumnsForFile).map(([field, fallback]) => [
@@ -328,7 +356,6 @@ export function importDatasetCsv(
   const measurements: DatasetPayload["measurements"] = {};
   let importedCount = 0;
   let skippedCount = 0;
-  const dataRows = detected.rows.slice(headerIndex + 1);
 
   for (const row of dataRows) {
     const sourceName = cellAt(row, columns.metabolite);
