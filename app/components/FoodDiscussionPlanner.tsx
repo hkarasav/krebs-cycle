@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   buildFoodDiscussionGuide,
+  buildFoodDiscussionBrief,
   compatibleFoodOptions,
   type DietaryPattern,
   type FoodExclusion,
@@ -19,6 +20,10 @@ const FOOD_EXCLUSIONS: Array<{ id: FoodExclusion; label: string }> = [
 ];
 const DIETARY_PATTERNS: DietaryPattern[] = ["unrestricted", "pescatarian", "vegetarian", "vegan"];
 
+function safeFilePart(value: string) {
+  return value.trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "examination";
+}
+
 export default function FoodDiscussionPlanner({
   dataset,
   datasets,
@@ -33,6 +38,7 @@ export default function FoodDiscussionPlanner({
   const [dietaryPattern, setDietaryPattern] = useState<DietaryPattern>("unrestricted");
   const [foodExclusions, setFoodExclusions] = useState<FoodExclusion[]>([]);
   const [foodFitLoaded, setFoodFitLoaded] = useState(false);
+  const [briefStatus, setBriefStatus] = useState("");
   const items = useMemo(
     () => buildFoodDiscussionGuide(dataset, rangeBasis, datasets),
     [dataset, datasets, rangeBasis],
@@ -88,6 +94,26 @@ export default function FoodDiscussionPlanner({
     setFoodExclusions((current) => current.includes(exclusion)
       ? current.filter((item) => item !== exclusion)
       : [...current, exclusion]);
+  }
+
+  function downloadDiscussionBrief() {
+    const now = new Date();
+    const content = buildFoodDiscussionBrief(
+      dataset,
+      rangeBasis,
+      items,
+      dietaryPattern,
+      foodExclusions,
+      now.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }),
+    );
+    const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `mitotrace-food-discussion-${safeFilePart(dataset.name)}-${now.toISOString().slice(0, 10)}.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setBriefStatus("Discussion brief downloaded.");
+    window.setTimeout(() => setBriefStatus(""), 4000);
   }
 
   return (
@@ -180,6 +206,23 @@ export default function FoodDiscussionPlanner({
         </div>
       </details>
 
+      <div className="food-brief-actions">
+        <div>
+          <strong>Prepare for a clinical food discussion</strong>
+          <span>Includes every flagged card, its history, current Food fit filters, verification questions, safety notes and evidence links.</span>
+          <small>Downloaded text files are not encrypted and may contain sensitive health information.</small>
+        </div>
+        <button
+          className="button secondary compact"
+          type="button"
+          disabled={!items.length}
+          onClick={downloadDiscussionBrief}
+        >
+          Download discussion brief
+        </button>
+        <span className="food-brief-status" role="status" aria-live="polite">{briefStatus}</span>
+      </div>
+
       {!filtered.length ? (
         <div className="food-planner-empty">
           <strong>{items.length ? "No food-specific link is supported" : "No above- or below-range result to review"}</strong>
@@ -257,7 +300,7 @@ export default function FoodDiscussionPlanner({
                       {source.label} <span aria-hidden="true">↗</span>
                     </a>
                   ))}
-                  <small>Curated evidence registry reviewed 30 August 2026</small>
+                  <small>Curated evidence registry reviewed 1 September 2026</small>
                 </section>
               </div>
             </details>

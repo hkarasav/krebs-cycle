@@ -378,3 +378,65 @@ export function compatibleFoodOptions(
     return !option.contains?.some((tag) => exclusions.includes(tag));
   });
 }
+
+export function buildFoodDiscussionBrief(
+  dataset: DatasetPayload,
+  basis: RangeBasis,
+  items: FoodDiscussionItem[],
+  pattern: DietaryPattern,
+  exclusions: FoodExclusion[],
+  generatedOn: string,
+) {
+  const lines = [
+    "MITOTRACE FOOD DISCUSSION BRIEF",
+    "Educational preparation for clinician or registered-dietitian review",
+    "",
+    `Examination: ${dataset.name || "Untitled examination"}`,
+    `Sample date: ${dataset.sampleDate || "Not recorded"}`,
+    `Range basis: ${basis === "lab" ? "Laboratory range" : "Doctor target"}`,
+    `Dietary-pattern filter: ${pattern === "unrestricted" ? "None" : pattern}`,
+    `Hidden example categories: ${exclusions.length ? exclusions.join(", ") : "None"}`,
+    `Brief generated: ${generatedOn}`,
+    "",
+    "IMPORTANT BOUNDARY",
+    "This brief organises recorded laboratory values and curated educational food options. It does not diagnose a deficiency, prescribe a diet, calculate nutrient or supplement doses, assess allergy safety, or replace clinical care.",
+    "",
+  ];
+
+  items.forEach((item, index) => {
+    const options = compatibleFoodOptions(item, pattern, exclusions);
+    const hiddenCount = item.foodOptions.length - options.length;
+    lines.push(
+      `${index + 1}. ${item.metaboliteName} — ${item.status.toUpperCase()}`,
+      `Current value: ${item.valueLabel}`,
+      `Selected range: ${item.rangeLabel}`,
+      `Across examinations: ${item.historySummary}`,
+      "Recorded history:",
+      ...item.history.map((point) => `- ${point.sampleDate || "No date"}: ${point.valueLabel} (${point.status})`),
+      item.tier === "food-options" ? "Foods to discuss:" : "Food decision:",
+      ...(options.length
+        ? options.map((option) => `- ${option.label}`)
+        : ["- No curated food example remains after the current Food fit settings. Do not substitute automatically."]),
+      ...(hiddenCount ? [`- ${hiddenCount} curated example${hiddenCount === 1 ? " was" : "s were"} hidden by Food fit settings.`] : []),
+      `Why: ${item.why}`,
+      `Verify first: ${item.verify}`,
+      `Safety boundary: ${item.safety}`,
+      "Evidence used:",
+      `- ${item.evidenceLabel}: ${item.evidenceUrl}`,
+      ...(item.supportingEvidence ?? []).map((source) => `- ${source.label}: ${source.url}`),
+      "",
+    );
+  });
+
+  if (!items.length) {
+    lines.push("No above- or below-range numerical result with a usable selected range was available.", "");
+  }
+
+  lines.push(
+    "SHARING AND PRIVACY",
+    "This downloaded text file is not encrypted and can contain sensitive health information. Share it only through a method appropriate for the intended recipient.",
+    "",
+    "Curated evidence registry reviewed 1 September 2026.",
+  );
+  return `${lines.join("\n")}\n`;
+}

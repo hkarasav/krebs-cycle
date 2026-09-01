@@ -1,8 +1,8 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.16
+**Manual version:** 1.17
 
-**Last reviewed:** 30 August 2026
+**Last reviewed:** 1 September 2026
 
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
@@ -367,6 +367,22 @@ If every curated example for a card is hidden, MitoTrace displays **No curated f
 
 Food fit settings are an organisation aid, not an allergy checker. They do not inspect product ingredients or manufacturing cross-contact, assess food–medicine interactions, or establish that a food is clinically suitable. Verify labels and use qualified allergy, medical, or dietetic advice where appropriate.
 
+### Downloading a food discussion brief
+
+Select **Download discussion brief** above the food-guide cards to create a plain-text preparation document for a clinician or registered dietitian. The brief includes:
+
+- the current examination name, sample date, and selected range basis;
+- the active dietary-pattern and hidden-example settings;
+- every currently flagged metabolite, value, range, and longitudinal history;
+- the compatible curated food examples or context-first decision;
+- how many examples were hidden by Food fit settings;
+- the **Why**, **Verify first**, and **Safety boundary** text; and
+- every evidence link used by the card.
+
+The brief contains all flagged cards even when **Food options only** or **Show first six** is active on screen. It is a discussion aid, not a prescription, and does not calculate nutrient targets or supplement doses.
+
+The downloaded `.txt` file is not encrypted and may contain sensitive health information. It is created on the current device; MitoTrace does not upload the generated brief. Store and share it only through a method appropriate for the intended recipient. Use the separately documented encrypted clinician package when an encrypted MitoTrace file is required.
+
 ### Current targeted guidance
 
 The first curated release contains dedicated rules for:
@@ -448,6 +464,7 @@ Important limitations:
 
 - Saved examinations, laboratory import profiles, and revision history are stored in the private site database and separated by the signed-in account.
 - Theme, trajectory preferences, favourites, Food fit settings, and unfinished drafts are stored only on the current device.
+- Food discussion briefs are generated as unencrypted text downloads on the current device. MitoTrace does not upload the generated file.
 - Current-examination CSV export, complete-timeline CSV export, selected-comparison CSV export, and encrypted-package creation happen in the browser.
 - Food-guide rules run in the browser against the currently loaded examination. Values are not sent to an external recommendation or artificial-intelligence service.
 - Closing the browser does not delete saved examinations.
@@ -515,6 +532,10 @@ The historical values use different units or at least one scored examination has
 ### The food guide says no curated food example remains
 
 The current dietary-pattern or example-exclusion settings hid every curated example for that card. Expand **Food fit settings** to review or reset the filters. Do not treat the empty list as evidence that the metabolite is unimportant, and do not substitute a different food automatically. A registered dietitian can help identify a suitable option when restriction or allergy safety is complex.
+
+### Download discussion brief is unavailable
+
+The button remains unavailable until the current examination has at least one above- or below-range numerical result with a usable selected range. Record the result and its laboratory interval or clinician target, then review the food guide again.
 
 ### Export comparison CSV is unavailable
 

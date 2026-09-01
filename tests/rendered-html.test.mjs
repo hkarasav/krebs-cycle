@@ -91,6 +91,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(foodGuidance, /Units differ across examinations/);
   assert.match(foodGuidance, /No metabolite-specific food change is supported/);
   assert.match(foodGuidance, /export function compatibleFoodOptions/);
+  assert.match(foodGuidance, /export function buildFoodDiscussionBrief/);
+  assert.match(foodGuidance, /This downloaded text file is not encrypted/);
   assert.match(foodGuidance, /incompatiblePatterns/);
   assert.match(foodGuidance, /"fish" \| "dairy" \| "egg" \| "tree-nut"/);
   assert.match(foodGuidance, /id === "linoleate"/);
@@ -166,7 +168,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(foodPlanner, /No curated food example remains/);
   assert.match(foodPlanner, /They do not check ingredients/);
   assert.match(foodPlanner, /Evidence used/);
-  assert.match(foodPlanner, /Curated evidence registry reviewed 30 August 2026/);
+  assert.match(foodPlanner, /Curated evidence registry reviewed 1 September 2026/);
+  assert.match(foodPlanner, /Download discussion brief/);
+  assert.match(foodPlanner, /buildFoodDiscussionBrief/);
+  assert.match(foodPlanner, /text\/plain;charset=utf-8/);
   assert.match(component, /Review \{skippedAnalytes\.length\} unrecognised analyte/);
   assert.match(component, /These CSV rows were not imported/);
   assert.match(component, /duplicate recognised metabolite rows are stopped for review/);
@@ -232,8 +237,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.16/);
-  assert.match(userManual, /\*\*Last reviewed:\*\* 30 August 2026/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.17/);
+  assert.match(userManual, /\*\*Last reviewed:\*\* 1 September 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
   assert.match(userManual, /Exporting the complete timeline/);
@@ -259,8 +264,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.16/);
+  assert.match(userManual, /Manual version:\*\* 1\.17/);
   assert.match(userManual, /Applying Food fit settings/);
+  assert.match(userManual, /Downloading a food discussion brief/);
+  assert.match(userManual, /Download discussion brief is unavailable/);
   assert.match(userManual, /low linoleic acid/);
   assert.match(userManual, /The food guide says no curated food example remains/);
   assert.match(userManual, /not an allergy or interaction checker/);
