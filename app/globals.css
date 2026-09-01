@@ -3517,6 +3517,15 @@ textarea:focus-visible {
 .food-planner-toolbar > div span { margin-left: 8px; color: var(--green); font-weight: 800; }
 .food-planner-toolbar label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 11px; font-weight: 800; }
 .food-planner-toolbar input { width: 16px; height: 16px; accent-color: var(--blue); }
+.food-card-filters { display: grid; grid-template-columns: minmax(180px, 1.3fr) minmax(150px, 0.8fr) minmax(130px, 0.7fr) auto; align-items: end; gap: 10px; margin-top: 10px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.food-card-filters label { display: grid; gap: 6px; color: var(--ink-soft); font-size: 9px; font-weight: 850; letter-spacing: 0.04em; text-transform: uppercase; }
+.food-card-filters input,
+.food-card-filters select { width: 100%; min-height: 39px; padding: 8px 10px; border: 1px solid var(--line-dark); border-radius: 9px; background: var(--surface-strong); color: var(--ink); font: 750 11px/1.2 var(--sans); letter-spacing: normal; text-transform: none; }
+.food-card-filters input::placeholder { color: var(--ink-soft); font-weight: 600; }
+.food-card-filters input:focus-visible,
+.food-card-filters select:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 20%, transparent); outline-offset: 2px; }
+.food-card-filters .text-button { min-height: 39px; white-space: nowrap; }
+.food-card-filters .text-button:disabled { cursor: not-allowed; opacity: 0.45; }
 .food-fit-settings { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .food-fit-settings > summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 15px; cursor: pointer; list-style: none; }
 .food-fit-settings > summary::-webkit-details-marker { display: none; }
@@ -3924,6 +3933,8 @@ textarea:focus-visible {
   .clinical-boundary { grid-template-columns: 1fr; }
   .food-planner-boundary { grid-template-columns: 1fr; }
   .food-planner-toolbar { align-items: stretch; flex-direction: column; }
+  .food-card-filters { grid-template-columns: 1fr; }
+  .food-card-filters .text-button { justify-self: start; }
   .food-fit-body { grid-template-columns: 1fr; }
   .food-fit-body > p { grid-column: 1; }
   .food-fit-body > .text-button { justify-self: start; }

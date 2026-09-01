@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.17
+**Manual version:** 1.18
 
 **Last reviewed:** 1 September 2026
 
@@ -350,7 +350,17 @@ Recurring patterns appear before newly outside, mixed, mixed-unit, and single-ex
 
 This ordering prioritises review, not medical severity. A newly abnormal or single extreme result can still require urgent clinical attention, while a recurring mild flag may reflect stable collection, method, diet, medicine, or physiology rather than disease.
 
-Use **Food options only** to focus on cards with food examples. Context-first cards remain important: they prevent a nonspecific result from being converted into a guessed diet.
+### Finding a food-guide card
+
+Use the controls above the cards when an examination has many flagged results:
+
+- **Find a flagged metabolite** searches the metabolite names in the current food review.
+- **Longitudinal pattern** limits cards to recurring, newly outside, mixed, mixed-unit, or single-examination results.
+- **Current status** limits cards to high or low results.
+- **Food options only** limits the review to cards with curated food options. Context-first cards remain important because they prevent a nonspecific result from being converted into a guessed diet.
+- **Clear card filters** restores the complete set of flagged cards.
+
+The count above the controls shows how many cards match out of the complete flagged set. Card filters change only what is displayed; they do not change the examination, ranges, prioritisation, Food fit settings, or downloaded discussion brief.
 
 ### Applying Food fit settings
 
@@ -379,7 +389,7 @@ Select **Download discussion brief** above the food-guide cards to create a plai
 - the **Why**, **Verify first**, and **Safety boundary** text; and
 - every evidence link used by the card.
 
-The brief contains all flagged cards even when **Food options only** or **Show first six** is active on screen. It is a discussion aid, not a prescription, and does not calculate nutrient targets or supplement doses.
+The brief contains all flagged cards even when search, pattern, status, **Food options only**, or **Show first six** limits the cards on screen. It is a discussion aid, not a prescription, and does not calculate nutrient targets or supplement doses.
 
 The downloaded `.txt` file is not encrypted and may contain sensitive health information. It is created on the current device; MitoTrace does not upload the generated brief. Store and share it only through a method appropriate for the intended recipient. Use the separately documented encrypted clinician package when an encrypted MitoTrace file is required.
 
@@ -519,6 +529,7 @@ Read the correction message above the examination form. Replace non-numeric text
 - Confirm that the current examination contains numerical results.
 - Confirm that the selected laboratory range or clinician target is recorded.
 - Check whether the results are inside that selected range.
+- Select **Clear card filters** if the matching count is zero but flagged results exist.
 - Switch the range basis only when the alternative ranges were supplied by the laboratory or clinician.
 
 ### The food guide says context first

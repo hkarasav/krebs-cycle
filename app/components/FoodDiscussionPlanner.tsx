@@ -7,6 +7,7 @@ import {
   compatibleFoodOptions,
   type DietaryPattern,
   type FoodExclusion,
+  type FoodHistoryKind,
 } from "../../lib/food-guidance";
 import type { DatasetPayload, RangeBasis } from "../../lib/metabolism";
 
@@ -39,6 +40,9 @@ export default function FoodDiscussionPlanner({
   const [foodExclusions, setFoodExclusions] = useState<FoodExclusion[]>([]);
   const [foodFitLoaded, setFoodFitLoaded] = useState(false);
   const [briefStatus, setBriefStatus] = useState("");
+  const [metaboliteQuery, setMetaboliteQuery] = useState("");
+  const [historyFilter, setHistoryFilter] = useState<"all" | FoodHistoryKind>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "high" | "low">("all");
   const items = useMemo(
     () => buildFoodDiscussionGuide(dataset, rangeBasis, datasets),
     [dataset, datasets, rangeBasis],
@@ -53,10 +57,16 @@ export default function FoodDiscussionPlanner({
   const foodOptionCount = items.filter(
     (item) => item.tier === "food-options" && compatibleOptions.get(item.metaboliteId)?.length,
   ).length;
-  const filtered = foodOptionsOnly
-    ? items.filter((item) => item.tier === "food-options")
-    : items;
+  const normalizedQuery = metaboliteQuery.trim().toLocaleLowerCase();
+  const filtered = items.filter((item) => {
+    if (foodOptionsOnly && item.tier !== "food-options") return false;
+    if (historyFilter !== "all" && item.historyKind !== historyFilter) return false;
+    if (statusFilter !== "all" && item.status !== statusFilter) return false;
+    if (normalizedQuery && !item.metaboliteName.toLocaleLowerCase().includes(normalizedQuery)) return false;
+    return true;
+  });
   const visible = showAll ? filtered : filtered.slice(0, 6);
+  const hasCardFilters = Boolean(metaboliteQuery || historyFilter !== "all" || statusFilter !== "all" || foodOptionsOnly);
 
   useEffect(() => {
     const restore = window.setTimeout(() => {
@@ -140,9 +150,9 @@ export default function FoodDiscussionPlanner({
       </div>
 
       <div className="food-planner-toolbar">
-        <div>
-          <strong>{items.length}</strong> flagged result{items.length === 1 ? "" : "s"}
-          <span>{foodOptionCount} with food options</span>
+        <div className="food-planner-count">
+          <strong>{filtered.length}</strong> matching of {items.length} flagged
+          <span>{foodOptionCount} with compatible food options</span>
         </div>
         <label>
           <input
@@ -155,6 +165,66 @@ export default function FoodDiscussionPlanner({
           />
           Food options only
         </label>
+      </div>
+
+      <div className="food-card-filters" aria-label="Filter food-guide cards">
+        <label>
+          Find a flagged metabolite
+          <input
+            type="search"
+            value={metaboliteQuery}
+            placeholder="e.g. Vitamin D"
+            onChange={(event) => {
+              setMetaboliteQuery(event.target.value);
+              setShowAll(false);
+            }}
+          />
+        </label>
+        <label>
+          Longitudinal pattern
+          <select
+            value={historyFilter}
+            onChange={(event) => {
+              setHistoryFilter(event.target.value as "all" | FoodHistoryKind);
+              setShowAll(false);
+            }}
+          >
+            <option value="all">All patterns</option>
+            <option value="recurring">Recurring</option>
+            <option value="newly-outside">Newly outside</option>
+            <option value="mixed">Mixed</option>
+            <option value="units-mixed">Units differ</option>
+            <option value="single">Single examination</option>
+          </select>
+        </label>
+        <label>
+          Current status
+          <select
+            value={statusFilter}
+            onChange={(event) => {
+              setStatusFilter(event.target.value as "all" | "high" | "low");
+              setShowAll(false);
+            }}
+          >
+            <option value="all">High and low</option>
+            <option value="high">High only</option>
+            <option value="low">Low only</option>
+          </select>
+        </label>
+        <button
+          className="text-button"
+          type="button"
+          disabled={!hasCardFilters}
+          onClick={() => {
+            setMetaboliteQuery("");
+            setHistoryFilter("all");
+            setStatusFilter("all");
+            setFoodOptionsOnly(false);
+            setShowAll(false);
+          }}
+        >
+          Clear card filters
+        </button>
       </div>
 
       <details className="food-fit-settings">
@@ -225,10 +295,10 @@ export default function FoodDiscussionPlanner({
 
       {!filtered.length ? (
         <div className="food-planner-empty">
-          <strong>{items.length ? "No food-specific link is supported" : "No above- or below-range result to review"}</strong>
+          <strong>{items.length ? "No flagged results match these filters" : "No above- or below-range result to review"}</strong>
           <p>
             {items.length
-              ? "Turn off the filter to read the context-first explanations."
+              ? "Clear or broaden the card filters to return to the complete food review."
               : "Add results and the selected ranges before using the food discussion planner."}
           </p>
         </div>

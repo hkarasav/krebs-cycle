@@ -68,7 +68,7 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.17</p>
+<p><strong>Manual version:</strong> 1.18</p>
 <p><strong>Last reviewed:</strong> 1 September 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -344,7 +344,16 @@
 </ul>
 <p>Recurring patterns appear before newly outside, mixed, mixed-unit, and single-examination cards. Within each card, the value strip shows the date, value, unit, and status for every scored examination. Each examination is classified against its own recorded selected range; MitoTrace does not reuse the current range for older results.</p>
 <p>This ordering prioritises review, not medical severity. A newly abnormal or single extreme result can still require urgent clinical attention, while a recurring mild flag may reflect stable collection, method, diet, medicine, or physiology rather than disease.</p>
-<p>Use <strong>Food options only</strong> to focus on cards with food examples. Context-first cards remain important: they prevent a nonspecific result from being converted into a guessed diet.</p>
+<h3 id="finding-a-food-guide-card">Finding a food-guide card</h3>
+<p>Use the controls above the cards when an examination has many flagged results:</p>
+<ul>
+<li><strong>Find a flagged metabolite</strong> searches the metabolite names in the current food review.</li>
+<li><strong>Longitudinal pattern</strong> limits cards to recurring, newly outside, mixed, mixed-unit, or single-examination results.</li>
+<li><strong>Current status</strong> limits cards to high or low results.</li>
+<li><strong>Food options only</strong> limits the review to cards with curated food options. Context-first cards remain important because they prevent a nonspecific result from being converted into a guessed diet.</li>
+<li><strong>Clear card filters</strong> restores the complete set of flagged cards.</li>
+</ul>
+<p>The count above the controls shows how many cards match out of the complete flagged set. Card filters change only what is displayed; they do not change the examination, ranges, prioritisation, Food fit settings, or downloaded discussion brief.</p>
 <h3 id="applying-food-fit-settings">Applying Food fit settings</h3>
 <p>Expand <strong>Food fit settings</strong> above the result cards to make the curated examples better match the person who will eat them:</p>
 <ol>
@@ -367,7 +376,7 @@
 <li>the <strong>Why</strong>, <strong>Verify first</strong>, and <strong>Safety boundary</strong> text; and</li>
 <li>every evidence link used by the card.</li>
 </ul>
-<p>The brief contains all flagged cards even when <strong>Food options only</strong> or <strong>Show first six</strong> is active on screen. It is a discussion aid, not a prescription, and does not calculate nutrient targets or supplement doses.</p>
+<p>The brief contains all flagged cards even when search, pattern, status, <strong>Food options only</strong>, or <strong>Show first six</strong> limits the cards on screen. It is a discussion aid, not a prescription, and does not calculate nutrient targets or supplement doses.</p>
 <p>The downloaded <code>.txt</code> file is not encrypted and may contain sensitive health information. It is created on the current device; MitoTrace does not upload the generated brief. Store and share it only through a method appropriate for the intended recipient. Use the separately documented encrypted clinician package when an encrypted MitoTrace file is required.</p>
 <h3 id="current-targeted-guidance">Current targeted guidance</h3>
 <p>The first curated release contains dedicated rules for:</p>
@@ -489,6 +498,7 @@
 <li>Confirm that the current examination contains numerical results.</li>
 <li>Confirm that the selected laboratory range or clinician target is recorded.</li>
 <li>Check whether the results are inside that selected range.</li>
+<li>Select <strong>Clear card filters</strong> if the matching count is zero but flagged results exist.</li>
 <li>Switch the range basis only when the alternative ranges were supplied by the laboratory or clinician.</li>
 </ul>
 <h3 id="the-food-guide-says-context-first">The food guide says context first</h3>

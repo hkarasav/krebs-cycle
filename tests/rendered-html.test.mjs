@@ -172,6 +172,11 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(foodPlanner, /Download discussion brief/);
   assert.match(foodPlanner, /buildFoodDiscussionBrief/);
   assert.match(foodPlanner, /text\/plain;charset=utf-8/);
+  assert.match(foodPlanner, /Find a flagged metabolite/);
+  assert.match(foodPlanner, /Longitudinal pattern/);
+  assert.match(foodPlanner, /Current status/);
+  assert.match(foodPlanner, /Clear card filters/);
+  assert.match(foodPlanner, /No flagged results match these filters/);
   assert.match(component, /Review \{skippedAnalytes\.length\} unrecognised analyte/);
   assert.match(component, /These CSV rows were not imported/);
   assert.match(component, /duplicate recognised metabolite rows are stopped for review/);
@@ -237,7 +242,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.17/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.18/);
   assert.match(userManual, /\*\*Last reviewed:\*\* 1 September 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
@@ -264,7 +269,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.17/);
+  assert.match(userManual, /Manual version:\*\* 1\.18/);
+  assert.match(userManual, /Finding a food-guide card/);
   assert.match(userManual, /Applying Food fit settings/);
   assert.match(userManual, /Downloading a food discussion brief/);
   assert.match(userManual, /Download discussion brief is unavailable/);
