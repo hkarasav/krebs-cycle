@@ -307,6 +307,7 @@ export default function FoodDiscussionPlanner({
           {visible.map((item, index) => {
             const options = compatibleOptions.get(item.metaboliteId) ?? item.foodOptions;
             const hiddenOptionCount = item.foodOptions.length - options.length;
+            const recordedContextCount = item.contextChecks.filter((check) => check.recorded).length;
             return (
             <details className={`food-guidance-card tier-${item.tier}`} key={item.metaboliteId} open={index === 0}>
               <summary>
@@ -334,6 +335,21 @@ export default function FoodDiscussionPlanner({
                     ))}
                   </div>
                   <p>Each examination is classified against its own recorded {rangeBasis === "lab" ? "laboratory range" : "doctor target"}.</p>
+                </section>
+                <section className="food-context-readiness">
+                  <div>
+                    <h3>Context readiness</h3>
+                    <strong>{recordedContextCount} of {item.contextChecks.length} recorded</strong>
+                  </div>
+                  <p>Documentation completeness only—not medical confidence, evidence strength, severity or urgency.</p>
+                  <div className="food-context-checks">
+                    {item.contextChecks.map((check) => (
+                      <span className={check.recorded ? "recorded" : "clarify"} key={check.key}>
+                        <b aria-hidden="true">{check.recorded ? "✓" : "!"}</b>
+                        {check.label}
+                      </span>
+                    ))}
+                  </div>
                 </section>
                 <section>
                   <h3>{item.tier === "food-options" ? "Foods to discuss" : "Food decision"}</h3>

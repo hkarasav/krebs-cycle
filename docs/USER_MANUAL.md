@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.18
+**Manual version:** 1.19
 
 **Last reviewed:** 1 September 2026
 
@@ -332,6 +332,7 @@ Each expanded card shows:
 - **Foods to discuss** when a defensible food link is available, or a **Food decision** explaining why no metabolite-specific change is supported;
 - why the result may be relevant;
 - what should be verified before changing food;
+- a context-readiness checklist;
 - a safety boundary; and
 - the authoritative evidence source or sources used; and
 - the date the curated evidence registry was reviewed.
@@ -349,6 +350,24 @@ For each flagged metabolite in the current examination, MitoTrace also reviews i
 Recurring patterns appear before newly outside, mixed, mixed-unit, and single-examination cards. Within each card, the value strip shows the date, value, unit, and status for every scored examination. Each examination is classified against its own recorded selected range; MitoTrace does not reuse the current range for older results.
 
 This ordering prioritises review, not medical severity. A newly abnormal or single extreme result can still require urgent clinical attention, while a recurring mild flag may reflect stable collection, method, diet, medicine, or physiology rather than disease.
+
+### Using context readiness
+
+Each expanded card checks whether nine interpretation details are recorded for the current examination:
+
+- measurement unit;
+- the selected laboratory range or doctor target;
+- sample date;
+- specimen type;
+- laboratory method;
+- collection or fasting context;
+- medicine context;
+- supplement context; and
+- at least one repeated scored measurement.
+
+Recorded items show a check mark. Missing items show **Clarify**. Enter an explicit statement such as `None` or `No change` when that accurately documents medicine or supplement context; a blank field remains unrecorded.
+
+The number is a documentation-completeness count only. It is not a medical-confidence score, evidence grade, severity scale, urgency assessment, or guarantee that a recommendation is appropriate. A complete checklist can still accompany a misleading or clinically important result, and a missing field does not make a result unimportant.
 
 ### Finding a food-guide card
 
@@ -384,6 +403,7 @@ Select **Download discussion brief** above the food-guide cards to create a plai
 - the current examination name, sample date, and selected range basis;
 - the active dietary-pattern and hidden-example settings;
 - every currently flagged metabolite, value, range, and longitudinal history;
+- the context-readiness count and every recorded-or-clarify item;
 - the compatible curated food examples or context-first decision;
 - how many examples were hidden by Food fit settings;
 - the **Why**, **Verify first**, and **Safety boundary** text; and
@@ -543,6 +563,10 @@ The historical values use different units or at least one scored examination has
 ### The food guide says no curated food example remains
 
 The current dietary-pattern or example-exclusion settings hid every curated example for that card. Expand **Food fit settings** to review or reset the filters. Do not treat the empty list as evidence that the metabolite is unimportant, and do not substitute a different food automatically. A registered dietitian can help identify a suitable option when restriction or allergy safety is complex.
+
+### A context-readiness item says Clarify
+
+The corresponding detail is blank in the current examination, or there is no second scored result for **Repeated measurement**. Open the examination editor and record only information supported by the laboratory report or known visit context. Use an explicit `None` or `No change` only when it is accurate. Do not invent a unit, method, range, medicine history, supplement history, or collection condition to increase the count.
 
 ### Download discussion brief is unavailable
 

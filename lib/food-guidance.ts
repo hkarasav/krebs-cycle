@@ -30,6 +30,12 @@ export type FoodHistoryPoint = {
   status: Extract<MeasurementStatus, "high" | "normal" | "low">;
 };
 
+export type FoodContextCheck = {
+  key: string;
+  label: string;
+  recorded: boolean;
+};
+
 export type FoodDiscussionItem = {
   metaboliteId: string;
   metaboliteName: string;
@@ -39,6 +45,7 @@ export type FoodDiscussionItem = {
   historyKind: FoodHistoryKind;
   historySummary: string;
   history: FoodHistoryPoint[];
+  contextChecks: FoodContextCheck[];
   tier: FoodGuidanceTier;
   foodOptions: FoodOption[];
   why: string;
@@ -59,6 +66,7 @@ type TargetedRule = Omit<
   | "historyKind"
   | "historySummary"
   | "history"
+  | "contextChecks"
 >;
 
 const ODS = {
@@ -317,6 +325,42 @@ function metaboliteHistory(
   };
 }
 
+function hasRecordedText(value: string | undefined) {
+  return Boolean(value?.trim());
+}
+
+export function buildFoodContextChecks(
+  dataset: DatasetPayload,
+  id: string,
+  basis: RangeBasis,
+  history: FoodHistoryPoint[],
+): FoodContextCheck[] {
+  const measurement = dataset.measurements[id];
+  const selectedLow = basis === "doctor" ? measurement?.doctorLow : measurement?.low;
+  const selectedHigh = basis === "doctor" ? measurement?.doctorHigh : measurement?.high;
+  const sample = dataset.sampleContext;
+  const intervention = dataset.intervention;
+  return [
+    { key: "unit", label: "Measurement unit", recorded: hasRecordedText(measurement?.unit) },
+    { key: "range", label: basis === "doctor" ? "Doctor target" : "Laboratory range", recorded: hasRecordedText(selectedLow) || hasRecordedText(selectedHigh) },
+    { key: "date", label: "Sample date", recorded: hasRecordedText(dataset.sampleDate) },
+    { key: "specimen", label: "Specimen type", recorded: hasRecordedText(sample?.specimenType) },
+    { key: "method", label: "Laboratory method", recorded: hasRecordedText(sample?.laboratoryMethod) },
+    {
+      key: "collection",
+      label: "Collection or fasting context",
+      recorded: [sample?.collectionKind, sample?.collectionTime, sample?.fastingHours].some(hasRecordedText),
+    },
+    {
+      key: "medicines",
+      label: "Medicine context",
+      recorded: [sample?.medicationContext, intervention?.medicationChanges].some(hasRecordedText),
+    },
+    { key: "supplements", label: "Supplement context", recorded: hasRecordedText(intervention?.supplements) },
+    { key: "repeat", label: "Repeated measurement", recorded: history.length >= 2 },
+  ];
+}
+
 export function buildFoodDiscussionGuide(
   dataset: DatasetPayload,
   basis: RangeBasis,
@@ -329,6 +373,7 @@ export function buildFoodDiscussionGuide(
     const interpretation = getMetaboliteInterpretation(definition);
     const targeted = targetedRule(definition.id, status);
     const history = metaboliteHistory(dataset, datasets, definition.id, basis);
+    const contextChecks = buildFoodContextChecks(dataset, definition.id, basis, history.history);
     const fallback: TargetedRule = {
       tier: "context-first",
       foodOptions: [
@@ -349,6 +394,7 @@ export function buildFoodDiscussionGuide(
       valueLabel: `${measurement?.value || "—"}${measurement?.unit ? ` ${measurement.unit}` : ""}`,
       rangeLabel: rangeLabel(dataset, definition.id, basis),
       ...history,
+      contextChecks,
       ...(targeted ?? fallback),
     }];
   }).sort((left, right) => {
@@ -413,6 +459,9 @@ export function buildFoodDiscussionBrief(
       `Across examinations: ${item.historySummary}`,
       "Recorded history:",
       ...item.history.map((point) => `- ${point.sampleDate || "No date"}: ${point.valueLabel} (${point.status})`),
+      `Context recorded: ${item.contextChecks.filter((check) => check.recorded).length} of ${item.contextChecks.length}`,
+      ...item.contextChecks.map((check) => `- ${check.recorded ? "Recorded" : "Clarify"}: ${check.label}`),
+      "Context completeness is not medical confidence, evidence strength, severity or urgency.",
       item.tier === "food-options" ? "Foods to discuss:" : "Food decision:",
       ...(options.length
         ? options.map((option) => `- ${option.label}`)

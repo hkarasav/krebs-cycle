@@ -3584,6 +3584,16 @@ textarea:focus-visible {
 .food-history-values span.status-normal { border-top-color: var(--green); }
 .food-history-values small { color: var(--ink-soft); font-size: 8px; }
 .food-history-values b { overflow: hidden; color: var(--ink); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.food-guidance-body .food-context-readiness { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-strong); }
+.food-context-readiness > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.food-context-readiness > div:first-child h3 { margin: 0; }
+.food-context-readiness > div:first-child strong { color: var(--ink); font-size: 11px; }
+.food-context-readiness > p { margin-top: 6px; font-size: 8px; }
+.food-context-checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.food-context-checks span { display: inline-flex; align-items: center; gap: 4px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-soft); font-size: 8px; font-weight: 800; }
+.food-context-checks span b { display: grid; width: 13px; height: 13px; place-items: center; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 8px; }
+.food-context-checks span.clarify { border-color: color-mix(in srgb, var(--amber) 40%, var(--line)); color: var(--amber); }
+.food-context-checks span.clarify b { background: var(--amber-soft); color: var(--amber); }
 .food-guidance-body .food-safety-note { padding: 12px; border-radius: 9px; background: var(--amber-soft); }
 .food-guidance-body .food-safety-note h3,
 .food-guidance-body .food-safety-note p { color: var(--amber); }

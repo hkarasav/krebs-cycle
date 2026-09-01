@@ -92,6 +92,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(foodGuidance, /No metabolite-specific food change is supported/);
   assert.match(foodGuidance, /export function compatibleFoodOptions/);
   assert.match(foodGuidance, /export function buildFoodDiscussionBrief/);
+  assert.match(foodGuidance, /export function buildFoodContextChecks/);
+  assert.match(foodGuidance, /Context completeness is not medical confidence/);
   assert.match(foodGuidance, /This downloaded text file is not encrypted/);
   assert.match(foodGuidance, /incompatiblePatterns/);
   assert.match(foodGuidance, /"fish" \| "dairy" \| "egg" \| "tree-nut"/);
@@ -177,6 +179,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(foodPlanner, /Current status/);
   assert.match(foodPlanner, /Clear card filters/);
   assert.match(foodPlanner, /No flagged results match these filters/);
+  assert.match(foodPlanner, /Context readiness/);
+  assert.match(foodPlanner, /Documentation completeness only/);
+  assert.match(foodPlanner, /item\.contextChecks\.map/);
   assert.match(component, /Review \{skippedAnalytes\.length\} unrecognised analyte/);
   assert.match(component, /These CSV rows were not imported/);
   assert.match(component, /duplicate recognised metabolite rows are stopped for review/);
@@ -242,7 +247,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.18/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.19/);
   assert.match(userManual, /\*\*Last reviewed:\*\* 1 September 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
@@ -269,7 +274,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.18/);
+  assert.match(userManual, /Manual version:\*\* 1\.19/);
+  assert.match(userManual, /Using context readiness/);
+  assert.match(userManual, /A context-readiness item says Clarify/);
   assert.match(userManual, /Finding a food-guide card/);
   assert.match(userManual, /Applying Food fit settings/);
   assert.match(userManual, /Downloading a food discussion brief/);

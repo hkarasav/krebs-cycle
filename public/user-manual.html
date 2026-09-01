@@ -68,7 +68,7 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.18</p>
+<p><strong>Manual version:</strong> 1.19</p>
 <p><strong>Last reviewed:</strong> 1 September 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -329,6 +329,7 @@
 <li><strong>Foods to discuss</strong> when a defensible food link is available, or a <strong>Food decision</strong> explaining why no metabolite-specific change is supported;</li>
 <li>why the result may be relevant;</li>
 <li>what should be verified before changing food;</li>
+<li>a context-readiness checklist;</li>
 <li>a safety boundary; and</li>
 <li>the authoritative evidence source or sources used; and</li>
 <li>the date the curated evidence registry was reviewed.</li>
@@ -344,6 +345,21 @@
 </ul>
 <p>Recurring patterns appear before newly outside, mixed, mixed-unit, and single-examination cards. Within each card, the value strip shows the date, value, unit, and status for every scored examination. Each examination is classified against its own recorded selected range; MitoTrace does not reuse the current range for older results.</p>
 <p>This ordering prioritises review, not medical severity. A newly abnormal or single extreme result can still require urgent clinical attention, while a recurring mild flag may reflect stable collection, method, diet, medicine, or physiology rather than disease.</p>
+<h3 id="using-context-readiness">Using context readiness</h3>
+<p>Each expanded card checks whether nine interpretation details are recorded for the current examination:</p>
+<ul>
+<li>measurement unit;</li>
+<li>the selected laboratory range or doctor target;</li>
+<li>sample date;</li>
+<li>specimen type;</li>
+<li>laboratory method;</li>
+<li>collection or fasting context;</li>
+<li>medicine context;</li>
+<li>supplement context; and</li>
+<li>at least one repeated scored measurement.</li>
+</ul>
+<p>Recorded items show a check mark. Missing items show <strong>Clarify</strong>. Enter an explicit statement such as <code>None</code> or <code>No change</code> when that accurately documents medicine or supplement context; a blank field remains unrecorded.</p>
+<p>The number is a documentation-completeness count only. It is not a medical-confidence score, evidence grade, severity scale, urgency assessment, or guarantee that a recommendation is appropriate. A complete checklist can still accompany a misleading or clinically important result, and a missing field does not make a result unimportant.</p>
 <h3 id="finding-a-food-guide-card">Finding a food-guide card</h3>
 <p>Use the controls above the cards when an examination has many flagged results:</p>
 <ul>
@@ -371,6 +387,7 @@
 <li>the current examination name, sample date, and selected range basis;</li>
 <li>the active dietary-pattern and hidden-example settings;</li>
 <li>every currently flagged metabolite, value, range, and longitudinal history;</li>
+<li>the context-readiness count and every recorded-or-clarify item;</li>
 <li>the compatible curated food examples or context-first decision;</li>
 <li>how many examples were hidden by Food fit settings;</li>
 <li>the <strong>Why</strong>, <strong>Verify first</strong>, and <strong>Safety boundary</strong> text; and</li>
@@ -507,6 +524,8 @@
 <p>The historical values use different units or at least one scored examination has no unit. MitoTrace displays the recorded values but does not use them to prioritise a longitudinal pattern. Check each laboratory report and correct units only when the source report confirms the change; do not convert or guess units inside MitoTrace without an approved clinical method.</p>
 <h3 id="the-food-guide-says-no-curated-food-example-remains">The food guide says no curated food example remains</h3>
 <p>The current dietary-pattern or example-exclusion settings hid every curated example for that card. Expand <strong>Food fit settings</strong> to review or reset the filters. Do not treat the empty list as evidence that the metabolite is unimportant, and do not substitute a different food automatically. A registered dietitian can help identify a suitable option when restriction or allergy safety is complex.</p>
+<h3 id="a-context-readiness-item-says-clarify">A context-readiness item says Clarify</h3>
+<p>The corresponding detail is blank in the current examination, or there is no second scored result for <strong>Repeated measurement</strong>. Open the examination editor and record only information supported by the laboratory report or known visit context. Use an explicit <code>None</code> or <code>No change</code> only when it is accurate. Do not invent a unit, method, range, medicine history, supplement history, or collection condition to increase the count.</p>
 <h3 id="download-discussion-brief-is-unavailable">Download discussion brief is unavailable</h3>
 <p>The button remains unavailable until the current examination has at least one above- or below-range numerical result with a usable selected range. Record the result and its laboratory interval or clinician target, then review the food guide again.</p>
 <h3 id="export-comparison-csv-is-unavailable">Export comparison CSV is unavailable</h3>
