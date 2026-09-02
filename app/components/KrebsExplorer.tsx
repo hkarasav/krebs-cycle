@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import LongitudinalDashboard from "./LongitudinalDashboard";
+import ModalDrawer from "./ModalDrawer";
 import FoodDiscussionPlanner from "./FoodDiscussionPlanner";
 import MetaboliteTooltip from "./MetaboliteTooltip";
 import {
@@ -818,12 +819,9 @@ function MeasurementDrawer({
   }
 
   return (
-    <div className="drawer-backdrop" role="presentation">
+    <ModalDrawer labelledBy="entry-title" onClose={onClose}>
       <section
         className="measurement-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="entry-title"
       >
         <header className="drawer-header">
           <div>
@@ -1393,7 +1391,7 @@ function MeasurementDrawer({
           </div>
         </footer>
       </section>
-    </div>
+    </ModalDrawer>
   );
 }
 
@@ -1460,12 +1458,9 @@ function DatasetDrawer({
   }
 
   return (
-    <div className="drawer-backdrop" role="presentation">
+    <ModalDrawer labelledBy="saved-title" onClose={onClose}>
       <section
         className="saved-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="saved-title"
       >
         <header className="drawer-header">
           <div>
@@ -1607,7 +1602,7 @@ function DatasetDrawer({
           </button>
         </footer>
       </section>
-    </div>
+    </ModalDrawer>
   );
 }
 
@@ -1768,8 +1763,8 @@ function CsvImportDialog({ open, onClose, onImported }: {
   }
 
   return (
-    <div className="drawer-backdrop" role="presentation">
-      <section className="import-drawer" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <ModalDrawer labelledBy="import-title" onClose={onClose}>
+      <section className="import-drawer">
         <header className="drawer-header">
           <div>
             <span className="section-kicker">Reusable laboratory layouts</span>
@@ -1830,7 +1825,7 @@ function CsvImportDialog({ open, onClose, onImported }: {
           </div>
         </footer>
       </section>
-    </div>
+    </ModalDrawer>
   );
 }
 
@@ -1891,20 +1886,6 @@ export default function KrebsExplorer() {
     }, 400);
     return () => window.clearTimeout(timer);
   }, [dataset, entryOpen, isDemo]);
-
-  useEffect(() => {
-    if (!entryOpen && !savedOpen && !importOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const closeTopDrawer = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      if (importOpen) setImportOpen(false);
-      else if (savedOpen) setSavedOpen(false);
-      else setEntryOpen(false);
-    };
-    window.addEventListener("keydown", closeTopDrawer);
-    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", closeTopDrawer); };
-  }, [entryOpen, importOpen, savedOpen]);
 
   useEffect(() => {
     let preferredTheme: "light" | "dark" = window.matchMedia(

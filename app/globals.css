@@ -100,8 +100,11 @@ a {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid rgba(62, 117, 156, 0.34);
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
 
@@ -1661,9 +1664,24 @@ textarea:focus-visible {
   position: fixed;
   z-index: 100;
   inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+}
+
+.drawer-backdrop[open] {
   display: flex;
   align-items: stretch;
   justify-content: flex-end;
+}
+
+.drawer-backdrop::backdrop {
   background: rgba(16, 25, 39, 0.56);
   backdrop-filter: blur(4px);
   animation: fade-in 140ms ease-out;
@@ -3651,7 +3669,7 @@ textarea:focus-visible {
 .report-visit-summary small { color: var(--ink-soft); }
 .report-option { display: flex; align-items: center; gap: 10px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; font-size: 12px; font-weight: 750; }
 .report-option input { width: 17px; height: 17px; accent-color: var(--blue); }
-.report-boundary-note { margin: 5px 0 0; color: var(--ink-soft); font-size: 11px; line-height: 1.5; }
+.report-boundary-note { margin: 5px 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
 .encrypted-share-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 7px; padding: 16px; border: 1px solid #c8d8e4; border-radius: 12px; background: var(--blue-soft); }
 .encrypted-share-panel > div,
 .encrypted-share-panel > button,
@@ -3664,6 +3682,33 @@ textarea:focus-visible {
 .encrypted-share-panel input { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line-dark); border-radius: 8px; background: var(--surface-strong); color: var(--ink); }
 .share-message { margin: 0; color: var(--green); font-size: 11px; font-weight: 800; }
 .share-guidance { margin: 0; }
+
+/* Keep dialog instructions and safety guidance readable in both themes. */
+.drawer-header .icon-button { min-width: 44px; min-height: 44px; flex-shrink: 0; }
+.drawer-header p,
+.drawer-footer > p,
+.privacy-footer p,
+.encrypted-share-panel > div > small,
+.encrypted-share-panel .share-guidance {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.drawer-backdrop label,
+.drawer-backdrop .section-kicker,
+.import-file-picker span,
+.report-visit-summary span,
+.revision-list > p,
+.revision-list > button span {
+  font-size: 12px;
+}
+.drawer-header,
+.drawer-footer,
+.privacy-footer { flex-shrink: 0; }
+@media (max-height: 600px) {
+  .drawer-backdrop > section { overflow-y: auto; }
+  .drawer-backdrop > section > * { flex-shrink: 0; }
+  .drawer-backdrop .drawer-header { padding-top: 16px; padding-bottom: 16px; }
+}
 
 .longitudinal-entry-grid {
   display: grid;

@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.21
+**Manual version:** 1.22
 
 **Last reviewed:** 2 September 2026
 
@@ -51,6 +51,12 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 - **Food guide:** Uses the current examination, saved history, and selected range basis to build a value-specific food discussion guide.
 - **Evidence:** Opens the scientific sources used for pathway and interpretation context.
 - **Manual:** Opens this complete user manual in a new browser tab. The manual follows the device's light or dark appearance and can be printed or saved as a PDF.
+
+### Keyboard navigation and readable dialogs
+
+The examination editor, **Saved** library, **Import CSV** assistant, and **Build report** use modal dialogs. When one opens, keyboard focus moves to its Close button. Use **Tab** and **Shift+Tab** to move through its controls; the page behind the dialog cannot be operated while it is open. Press **Escape**, or activate Close or Cancel, to dismiss it. Focus returns to the control that opened it when that control is still present. Closing a dialog does not save an examination; use **Save dataset** or **Update dataset** to save your work.
+
+Keyboard focus has a visible outline, including on drop-down menus and expandable summaries. Dialog close buttons have larger targets, and dialog instructions and privacy guidance use larger text. Browser zoom remains available; on shorter screens, scroll within the dialog to reach its remaining fields and actions. These improvements are not a claim of a complete accessibility audit.
 
 ## 4. Creating an examination
 
@@ -440,7 +446,7 @@ Every other above- or below-range metabolite receives its existing metabolite-sp
 
 ### Evidence scope and update policy
 
-The planner uses a curated, versioned evidence registry reviewed on the manual's **Last reviewed** date. Every card now labels the registry review date beside its source links. It currently links to NIH Office of Dietary Supplements fact sheets, NIH MedlinePlus/NIDDK food guidance, Mayo Clinic Laboratories preparation guidance, and the existing metabolite interpretation sources.
+The planner uses a curated, versioned evidence registry reviewed on 1 September 2026. Every card now labels the registry review date beside its source links. It currently links to NIH Office of Dietary Supplements fact sheets, NIH MedlinePlus/NIDDK food guidance, Mayo Clinic Laboratories preparation guidance, and the existing metabolite interpretation sources.
 
 The low-linoleic-acid rule reflects authoritative guidance that linoleic acid is an essential omega-6 fatty acid and that common dietary sources include liquid vegetable oils. The rule does not equate a low laboratory value with essential-fatty-acid deficiency, calculate an intake target, or recommend adding energy without considering substitution and the complete clinical context.
 
@@ -512,6 +518,10 @@ Important limitations:
 - Clearing browser storage can remove local preferences and unfinished drafts but does not remove saved private examinations.
 
 ## 18. Troubleshooting
+
+### I cannot reach the page behind an open dialog
+
+This is intentional: keyboard focus stays in the open dialog. Press **Escape** or select its Close button to return to the page. If controls do not fit on screen, scroll within the dialog or adjust browser zoom. Use an up-to-date browser with native modal-dialog support.
 
 ### My saved examinations do not appear
 

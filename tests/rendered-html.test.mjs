@@ -259,7 +259,20 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.21/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.22/);
+  assert.match(userManual, /Keyboard navigation and readable dialogs/);
+  assert.match(userManual, /Focus returns to the control that opened it/);
+  assert.match(publishedManual, /Keyboard navigation and readable dialogs/);
+  for (const title of ["entry-title", "saved-title", "import-title"]) {
+    assert.ok(component.includes(`<ModalDrawer labelledBy="${title}"`));
+  }
+  assert.match(longitudinalComponent, /<ModalDrawer labelledBy="report-title"/);
+  const modal = await readFile(new URL("../app/components/ModalDrawer.tsx", import.meta.url), "utf8");
+  assert.match(modal, /<dialog/);
+  assert.match(modal, /aria-labelledby=\{labelledBy\}/);
+  assert.match(modal, /onCancel=/);
+  assert.match(css, /select:focus-visible/);
+  assert.match(css, /summary:focus-visible/);
   assert.match(userManual, /\*\*Last reviewed:\*\* 2 September 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
@@ -286,7 +299,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.21/);
+  assert.match(userManual, /Manual version:\*\* 1\.22/);
   assert.match(userManual, /Context recorded/);
   assert.match(userManual, /Matching/);
   assert.match(userManual, /only domains recorded at both selected examinations/);

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import MetaboliteTooltip from "./MetaboliteTooltip";
+import ModalDrawer from "./ModalDrawer";
 import {
   comparableOutcomeChange,
   comparisonQuality,
@@ -360,13 +361,6 @@ export default function LongitudinalDashboard({
     window.addEventListener("afterprint", finish, { once: true });
     return () => window.removeEventListener("afterprint", finish);
   }, [reportPrinting]);
-
-  useEffect(() => {
-    if (!reportOpen) return;
-    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setReportOpen(false); };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [reportOpen]);
 
   const categoryMetabolites = useMemo(
     () => favouritesOnly
@@ -1013,8 +1007,8 @@ export default function LongitudinalDashboard({
       </div>
 
       {reportOpen && (
-        <div className="drawer-backdrop" role="presentation">
-          <section className="report-drawer" role="dialog" aria-modal="true" aria-labelledby="report-title">
+        <ModalDrawer labelledBy="report-title" onClose={() => setReportOpen(false)}>
+          <section className="report-drawer">
             <header className="drawer-header">
               <div><span className="section-kicker">Clinician-ready summary</span><h2 id="report-title">Build report</h2><p>Choose what to include, then use the print dialog to save a PDF or print a copy.</p></div>
               <button className="icon-button" onClick={() => setReportOpen(false)} aria-label="Close report builder">×</button>
@@ -1041,7 +1035,7 @@ export default function LongitudinalDashboard({
             </div>
             <footer className="drawer-footer"><p>PDF availability depends on your browser’s print options.</p><div><button className="button secondary" onClick={() => setReportOpen(false)}>Cancel</button><button className="button primary" onClick={() => { setReportPrinting(true); setReportOpen(false); window.setTimeout(() => window.print(), 80); }}>Print or save PDF</button></div></footer>
           </section>
-        </div>
+        </ModalDrawer>
       )}
     </section>
   );
