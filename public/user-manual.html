@@ -68,7 +68,7 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.20</p>
+<p><strong>Manual version:</strong> 1.21</p>
 <p><strong>Last reviewed:</strong> 2 September 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -100,7 +100,7 @@
 <ul>
 <li><strong>Dark theme / Light theme:</strong> Changes the display theme. The preference is remembered on the current device.</li>
 <li><strong>Import CSV:</strong> Opens the CSV import and column-mapping assistant.</li>
-<li><strong>Saved:</strong> Opens the private dataset library.</li>
+<li><strong>Saved:</strong> Opens the private dataset library. Its count shows an ellipsis while the library is loading and the complete examination count after loading succeeds.</li>
 <li><strong>Resume draft:</strong> Appears when an unfinished examination is available on the current device.</li>
 <li><strong>From latest:</strong> Starts a new examination using laboratory details, units, and ranges from the most recent saved examination. To use any other saved examination, open <strong>Saved</strong> and select <strong>Use as template</strong> beside it.</li>
 <li><strong>New dataset:</strong> Starts a completely blank examination.</li>
@@ -236,6 +236,7 @@
 <p>If the laboratory changes its export format, return to <strong>Automatic detection</strong>, correct the assignments, and save a new profile. Obsolete profiles can be deleted from the import assistant.</p>
 <h2 id="saved-datasets-and-version-history">9. Saved datasets and version history</h2>
 <p>Select <strong>Saved</strong> to open the dataset library.</p>
+<p>MitoTrace loads the private library in bounded pages until every saved examination has been retrieved. Search, sorting, the longitudinal timeline, food-history review, and complete-timeline export then use the complete loaded library rather than only the first page.</p>
 <p>Use <strong>Find an examination</strong> to search by examination name, sample date, laboratory, or laboratory method. Use <strong>Sort saved examinations</strong> to arrange results newest first, oldest first, or alphabetically by examination name. The count beside these controls shows how many saved examinations match. Select <strong>Clear search</strong> when no examinations match.</p>
 <ul>
 <li><strong>Load:</strong> Opens an examination for review or editing.</li>
@@ -256,6 +257,7 @@
 <li>Store the downloaded file in an appropriately protected location.</li>
 </ol>
 <p>The timeline export contains every saved examination and one row for each metabolite in each examination. It includes sample context, intervention details, outcomes, values, units, detection states, laboratory intervals, and clinician targets. The export is created entirely in the browser and is not uploaded elsewhere.</p>
+<p>If the private library cannot be loaded or refreshed, MitoTrace displays a visible message with <strong>Try again</strong>. When a complete library was loaded earlier in the same session, it remains visible while the refresh is retried. Do not treat a failed or still-loading library as a newly generated complete export.</p>
 <p>The combined timeline CSV is intended for review, analysis, or data portability. It is not a one-click MitoTrace restore file. To re-import laboratory data, use an individual examination CSV and review it through the normal import assistant.</p>
 <h2 id="using-the-longitudinal-timeline">10. Using the longitudinal timeline</h2>
 <h3 id="examination-rail">Examination rail</h3>
@@ -485,8 +487,9 @@
 <h3 id="my-saved-examinations-do-not-appear">My saved examinations do not appear</h3>
 <ul>
 <li>Confirm that you are signed in with the same account used to save them.</li>
-<li>Reload the site and reopen <strong>Saved</strong>.</li>
-<li>If the private store is temporarily unavailable, wait and try again.</li>
+<li>Use <strong>Try again</strong> in the message above the timeline.</li>
+<li>The <strong>Saved</strong> count shows an ellipsis until all pages have loaded; wait for a number before assuming the library is empty.</li>
+<li>If the private store remains unavailable, wait and try again later.</li>
 </ul>
 <h3 id="my-csv-is-rejected">My CSV is rejected</h3>
 <ul>

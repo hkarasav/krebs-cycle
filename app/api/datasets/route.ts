@@ -31,6 +31,17 @@ function ownerForRequest(request: Request) {
   return null;
 }
 
+function boundedInteger(
+  value: string | null,
+  fallback: number,
+  maximum: number,
+) {
+  if (value === null || value.trim() === "") return fallback;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 0) return fallback;
+  return Math.min(parsed, maximum);
+}
+
 function toDataset(row: DatasetRow): DatasetPayload {
   let measurements: Record<string, Measurement> = {};
   try {
@@ -117,21 +128,41 @@ export async function GET(request: Request) {
 
   try {
     await Promise.all([ensureDatasetSchema(), ensureRevisionSchema()]);
-    const result = await getD1()
+    const url = new URL(request.url);
+    const limit = Math.max(1, boundedInteger(url.searchParams.get("limit"), 100, 100));
+    const offset = boundedInteger(url.searchParams.get("offset"), 0, 1_000_000);
+    const d1 = getD1();
+    const totalRow = await d1
+      .prepare(
+        `SELECT COUNT(*) AS count
+         FROM metabolite_datasets
+         WHERE owner_email = ?`,
+      )
+      .bind(owner)
+      .first<{ count: number }>();
+    const result = await d1
       .prepare(
         `SELECT d.id, d.name, d.sample_date, d.lab_name, d.notes, d.measurements_json, d.metadata_json,
                 d.created_at, d.updated_at,
                 (SELECT COUNT(*) FROM dataset_revisions r WHERE r.dataset_id = d.id AND r.owner_email = d.owner_email) AS revision_count
          FROM metabolite_datasets d
          WHERE d.owner_email = ?
-         ORDER BY d.updated_at DESC
-         LIMIT 100`,
+         ORDER BY d.updated_at DESC, d.id DESC
+         LIMIT ? OFFSET ?`,
       )
-      .bind(owner)
+      .bind(owner, limit, offset)
       .all<DatasetRow>();
 
+    const rows = result.results ?? [];
+    const totalCount = Number(totalRow?.count ?? rows.length);
+    const nextOffset = offset + rows.length < totalCount
+      ? offset + rows.length
+      : null;
+
     return Response.json({
-      datasets: (result.results ?? []).map(toDataset),
+      datasets: rows.map(toDataset),
+      totalCount,
+      nextOffset,
     });
   } catch {
     return Response.json(

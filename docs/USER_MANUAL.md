@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.20
+**Manual version:** 1.21
 
 **Last reviewed:** 2 September 2026
 
@@ -38,7 +38,7 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 
 - **Dark theme / Light theme:** Changes the display theme. The preference is remembered on the current device.
 - **Import CSV:** Opens the CSV import and column-mapping assistant.
-- **Saved:** Opens the private dataset library.
+- **Saved:** Opens the private dataset library. Its count shows an ellipsis while the library is loading and the complete examination count after loading succeeds.
 - **Resume draft:** Appears when an unfinished examination is available on the current device.
 - **From latest:** Starts a new examination using laboratory details, units, and ranges from the most recent saved examination. To use any other saved examination, open **Saved** and select **Use as template** beside it.
 - **New dataset:** Starts a completely blank examination.
@@ -205,6 +205,8 @@ If the laboratory changes its export format, return to **Automatic detection**, 
 
 Select **Saved** to open the dataset library.
 
+MitoTrace loads the private library in bounded pages until every saved examination has been retrieved. Search, sorting, the longitudinal timeline, food-history review, and complete-timeline export then use the complete loaded library rather than only the first page.
+
 Use **Find an examination** to search by examination name, sample date, laboratory, or laboratory method. Use **Sort saved examinations** to arrange results newest first, oldest first, or alphabetically by examination name. The count beside these controls shows how many saved examinations match. Select **Clear search** when no examinations match.
 
 - **Load:** Opens an examination for review or editing.
@@ -230,6 +232,8 @@ An imported export opens as a new unsaved examination. Database identity, creati
 3. Store the downloaded file in an appropriately protected location.
 
 The timeline export contains every saved examination and one row for each metabolite in each examination. It includes sample context, intervention details, outcomes, values, units, detection states, laboratory intervals, and clinician targets. The export is created entirely in the browser and is not uploaded elsewhere.
+
+If the private library cannot be loaded or refreshed, MitoTrace displays a visible message with **Try again**. When a complete library was loaded earlier in the same session, it remains visible while the refresh is retried. Do not treat a failed or still-loading library as a newly generated complete export.
 
 The combined timeline CSV is intended for review, analysis, or data portability. It is not a one-click MitoTrace restore file. To re-import laboratory data, use an individual examination CSV and review it through the normal import assistant.
 
@@ -512,8 +516,9 @@ Important limitations:
 ### My saved examinations do not appear
 
 - Confirm that you are signed in with the same account used to save them.
-- Reload the site and reopen **Saved**.
-- If the private store is temporarily unavailable, wait and try again.
+- Use **Try again** in the message above the timeline.
+- The **Saved** count shows an ellipsis until all pages have loaded; wait for a number before assuming the library is empty.
+- If the private store remains unavailable, wait and try again later.
 
 ### My CSV is rejected
 

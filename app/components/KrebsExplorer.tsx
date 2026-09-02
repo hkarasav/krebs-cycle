@@ -43,6 +43,7 @@ import {
   type RangeBasis,
   type SampleContext,
 } from "../../lib/metabolism";
+import { collectDatasetPages } from "../../lib/dataset-pages";
 import {
   EMPTY_INTERVENTION,
   EMPTY_OUTCOMES,
@@ -1843,6 +1844,10 @@ export default function KrebsExplorer() {
     datasetCopy(DEMO_DATASET),
   );
   const [datasets, setDatasets] = useState<DatasetPayload[]>([]);
+  const [datasetLoadStatus, setDatasetLoadStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
+  const [datasetLoadError, setDatasetLoadError] = useState("");
   const [skippedImportAnalytes, setSkippedImportAnalytes] = useState<string[]>([]);
   const [entryOpen, setEntryOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
@@ -1934,16 +1939,35 @@ export default function KrebsExplorer() {
   }
 
   async function refreshDatasets() {
+    setDatasetLoadStatus("loading");
+    setDatasetLoadError("");
     try {
-      const response = await fetch("/api/datasets");
-      const payload = (await response.json()) as {
-        datasets?: DatasetPayload[];
-      };
-      if (response.ok) {
-        setDatasets((payload.datasets ?? []).map(datasetCopy));
-      }
-    } catch {
-      // The live cycle remains usable if the private store is temporarily offline.
+      const result = await collectDatasetPages<DatasetPayload>(async (offset) => {
+        const response = await fetch(`/api/datasets?limit=100&offset=${offset}`);
+        const payload = (await response.json()) as {
+          datasets?: DatasetPayload[];
+          error?: string;
+          nextOffset?: number | null;
+          totalCount?: number;
+        };
+        if (!response.ok) {
+          throw new Error(payload.error || "The private examination library could not be reached.");
+        }
+        return {
+          datasets: payload.datasets ?? [],
+          nextOffset: payload.nextOffset ?? null,
+          totalCount: payload.totalCount ?? payload.datasets?.length ?? 0,
+        };
+      });
+      setDatasets(result.datasets.map(datasetCopy));
+      setDatasetLoadStatus("ready");
+    } catch (error) {
+      setDatasetLoadStatus("error");
+      setDatasetLoadError(
+        error instanceof Error
+          ? error.message
+          : "The private examination library could not be reached.",
+      );
     }
   }
 
@@ -2150,8 +2174,9 @@ export default function KrebsExplorer() {
           <button
             className="button secondary compact"
             onClick={() => setSavedOpen(true)}
+            aria-busy={datasetLoadStatus === "loading"}
           >
-            Saved <span className="count-pill">{datasets.length}</span>
+            Saved <span className="count-pill">{datasetLoadStatus === "loading" ? "…" : datasets.length}</span>
           </button>
           {hasDraft && <button className="button secondary compact" onClick={resumeDraft}>Resume draft</button>}
           {!!datasets.length && <button className="button secondary compact" onClick={startFromLatest}>From latest</button>}
@@ -2245,6 +2270,25 @@ export default function KrebsExplorer() {
       )}
 
       <div className="content-shell">
+        {datasetLoadStatus === "error" && (
+          <div className="dataset-load-status" role="alert">
+            <div>
+              <strong>
+                {datasets.length
+                  ? "Saved examinations could not be refreshed."
+                  : "Saved examinations are temporarily unavailable."}
+              </strong>
+              <span>{datasetLoadError}</span>
+            </div>
+            <button
+              className="button secondary compact"
+              type="button"
+              onClick={() => void refreshDatasets()}
+            >
+              Try again
+            </button>
+          </div>
+        )}
         <LongitudinalDashboard
           datasets={datasets}
           current={dataset}

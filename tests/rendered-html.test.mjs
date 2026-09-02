@@ -16,6 +16,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
     longitudinalComponent,
     foodPlanner,
     longitudinal,
+    datasetPages,
     metaboliteTooltip,
     schema,
     importProfilesRoute,
@@ -46,6 +47,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
       "utf8",
     ),
     readFile(new URL("../lib/longitudinal.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/dataset-pages.ts", import.meta.url), "utf8"),
     readFile(
       new URL("../app/components/MetaboliteTooltip.tsx", import.meta.url),
       "utf8",
@@ -239,18 +241,25 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(longitudinal, /completenessScore/);
   assert.match(longitudinal, /matchScore/);
   assert.match(longitudinal, /metaboliteChanges/);
+  assert.match(datasetPages, /collectDatasetPages/);
+  assert.match(datasetPages, /seenOffsets/);
+  assert.match(component, /Saved examinations are temporarily unavailable/);
+  assert.match(component, /Try again/);
   assert.match(css, /@media print/);
   assert.match(schema, /labImportProfiles/);
   assert.match(schema, /datasetRevisions/);
   assert.match(importProfilesRoute, /header_signature/);
   assert.match(datasetsRoute, /measurementValidationIssues/);
+  assert.match(datasetsRoute, /nextOffset/);
+  assert.match(datasetsRoute, /totalCount/);
+  assert.match(datasetsRoute, /LIMIT \? OFFSET \?/);
   assert.match(datasetRoute, /Correct invalid measurement fields before saving/);
   assert.match(historyRoute, /dataset_revisions/);
   assert.match(userManual, /MitoTrace Longitudinal User Manual/);
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.20/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.21/);
   assert.match(userManual, /\*\*Last reviewed:\*\* 2 September 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
@@ -277,10 +286,12 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.20/);
+  assert.match(userManual, /Manual version:\*\* 1\.21/);
   assert.match(userManual, /Context recorded/);
   assert.match(userManual, /Matching/);
   assert.match(userManual, /only domains recorded at both selected examinations/);
+  assert.match(userManual, /bounded pages until every saved examination has been retrieved/);
+  assert.match(userManual, /Use \*\*Try again\*\*/);
   assert.match(userManual, /Using context readiness/);
   assert.match(userManual, /A context-readiness item says Clarify/);
   assert.match(userManual, /Finding a food-guide card/);
