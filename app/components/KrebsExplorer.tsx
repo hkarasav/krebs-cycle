@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { nextTabIndex } from "../../lib/tab-navigation";
 import LongitudinalDashboard from "./LongitudinalDashboard";
 import ModalDrawer from "./ModalDrawer";
 import FoodDiscussionPlanner from "./FoodDiscussionPlanner";
@@ -357,6 +358,8 @@ function FuelSelector({
   rangeBasis: RangeBasis;
 }) {
   const route = FUEL_ROUTES[activeRoute];
+  const routeIds: FuelRoute[] = ["carbohydrate", "lipid", "protein"];
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const observation = routeObservation(activeRoute, measurements, rangeBasis);
 
   return (
@@ -367,14 +370,26 @@ function FuelSelector({
           <h2 id="fuel-heading">Three entrances. One mitochondrial core.</h2>
         </div>
         <div className="fuel-tabs" role="tablist" aria-label="Energy source">
-          {(["carbohydrate", "lipid", "protein"] as FuelRoute[]).map(
-            (routeId) => (
+          {routeIds.map(
+            (routeId, index) => (
               <button
                 key={routeId}
+                id={`fuel-tab-${routeId}`}
+                ref={(element) => { tabRefs.current[index] = element; }}
+                type="button"
                 className={activeRoute === routeId ? "active" : ""}
                 onClick={() => onRouteChange(routeId)}
+                onKeyDown={(event) => {
+                  const next = nextTabIndex(event.key, index, routeIds.length);
+                  if (next === null) return;
+                  event.preventDefault();
+                  onRouteChange(routeIds[next]);
+                  tabRefs.current[next]?.focus();
+                }}
                 role="tab"
                 aria-selected={activeRoute === routeId}
+                aria-controls="fuel-route-panel"
+                tabIndex={activeRoute === routeId ? 0 : -1}
               >
                 {routeId === "carbohydrate"
                   ? "Carbohydrates"
@@ -387,7 +402,7 @@ function FuelSelector({
         </div>
       </div>
 
-      <div className={`fuel-route route-${activeRoute}`}>
+      <div className={`fuel-route route-${activeRoute}`} id="fuel-route-panel" role="tabpanel" aria-labelledby={`fuel-tab-${activeRoute}`} tabIndex={0}>
         <div className="route-copy">
           <span className="route-eyebrow">{route.eyebrow}</span>
           <h3>{route.title}</h3>
@@ -878,12 +893,13 @@ function MeasurementDrawer({
             Sample date
             <input
               type="date"
+              aria-describedby="sample-date-hint"
               value={dataset.sampleDate}
               onChange={(event) =>
                 onChange({ ...dataset, sampleDate: event.target.value })
               }
             />
-            <small>Displayed as day/month/year.</small>
+            <small id="sample-date-hint">Date format follows your browser settings. Check the day, month and year before saving.</small>
           </label>
           <label>
             Laboratory

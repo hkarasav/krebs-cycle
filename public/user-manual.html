@@ -68,7 +68,7 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.22</p>
+<p><strong>Manual version:</strong> 1.23</p>
 <p><strong>Last reviewed:</strong> 2 September 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -117,6 +117,9 @@
 <h3 id="keyboard-navigation-and-readable-dialogs">Keyboard navigation and readable dialogs</h3>
 <p>The examination editor, <strong>Saved</strong> library, <strong>Import CSV</strong> assistant, and <strong>Build report</strong> use modal dialogs. When one opens, keyboard focus moves to its Close button. Use <strong>Tab</strong> and <strong>Shift+Tab</strong> to move through its controls; the page behind the dialog cannot be operated while it is open. Press <strong>Escape</strong>, or activate Close or Cancel, to dismiss it. Focus returns to the control that opened it when that control is still present. Closing a dialog does not save an examination; use <strong>Save dataset</strong> or <strong>Update dataset</strong> to save your work.</p>
 <p>Keyboard focus has a visible outline, including on drop-down menus and expandable summaries. Dialog close buttons have larger targets, and dialog instructions and privacy guidance use larger text. Browser zoom remains available; on shorter screens, scroll within the dialog to reach its remaining fields and actions. These improvements are not a claim of a complete accessibility audit.</p>
+<h3 id="energy-source-keyboard-controls">Energy-source keyboard controls</h3>
+<p>Use <strong>Tab</strong> to reach the selected <strong>Carbohydrates</strong>, <strong>Lipids</strong>, or <strong>Proteins</strong> tab. Use <strong>Left Arrow</strong> and <strong>Right Arrow</strong> to select the previous or next route; navigation wraps at either end. <strong>Home</strong> selects Carbohydrates and <strong>End</strong> selects Proteins. The route content updates immediately. Press <strong>Tab</strong> again to enter the route panel and continue to its evidence link.</p>
+<p>The food guide uses larger labels and explanation text, and long result summaries wrap instead of being cut off. History strips can still be scrolled horizontally. Metabolite information buttons, favourite stars, and measured-change actions have larger targets.</p>
 <h2 id="creating-an-examination">4. Creating an examination</h2>
 <h3 id="start-with-a-blank-examination">Start with a blank examination</h3>
 <ol>
@@ -126,6 +129,7 @@
 <li>Complete the applicable context and measurement fields.</li>
 <li>Select <strong>Save dataset</strong>.</li>
 </ol>
+<p>The <strong>Sample date</strong> field follows your browser's date format, which may be day/month/year or month/day/year. Check the day, month and year before saving. The stored calendar date and CSV date format are unchanged.</p>
 <h3 id="start-from-the-latest-examination">Start from the latest examination</h3>
 <p>Use <strong>From latest</strong> when the next examination comes from the same laboratory and uses the same reporting format.</p>
 <p>MitoTrace carries forward:</p>
@@ -487,6 +491,8 @@
 <li>Clearing browser storage can remove local preferences and unfinished drafts but does not remove saved private examinations.</li>
 </ul>
 <h2 id="troubleshooting">18. Troubleshooting</h2>
+<h3 id="my-date-field-uses-a-different-order">My date field uses a different order</h3>
+<p>The native date picker follows browser and device locale settings. Use the picker or the displayed field order, and verify the full calendar date before saving; do not assume the day always appears first.</p>
 <h3 id="i-cannot-reach-the-page-behind-an-open-dialog">I cannot reach the page behind an open dialog</h3>
 <p>This is intentional: keyboard focus stays in the open dialog. Press <strong>Escape</strong> or select its Close button to return to the page. If controls do not fit on screen, scroll within the dialog or adjust browser zoom. Use an up-to-date browser with native modal-dialog support.</p>
 <h3 id="my-saved-examinations-do-not-appear">My saved examinations do not appear</h3>

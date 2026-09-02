@@ -10,7 +10,7 @@
     "dev": "node scripts/build-user-manual.mjs && vinext dev",
     "build": "node scripts/build-user-manual.mjs && vinext build",
     "start": "vinext start",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs tests/longitudinal.test.mjs tests/dataset-pages.test.mjs tests/modal-lifecycle.test.mjs",
+    "test": "npm run build && node --test tests/rendered-html.test.mjs tests/longitudinal.test.mjs tests/dataset-pages.test.mjs tests/modal-lifecycle.test.mjs tests/tab-navigation.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern work",
     "db:generate": "drizzle-kit generate"
   },

@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.22
+**Manual version:** 1.23
 
 **Last reviewed:** 2 September 2026
 
@@ -58,6 +58,12 @@ The examination editor, **Saved** library, **Import CSV** assistant, and **Build
 
 Keyboard focus has a visible outline, including on drop-down menus and expandable summaries. Dialog close buttons have larger targets, and dialog instructions and privacy guidance use larger text. Browser zoom remains available; on shorter screens, scroll within the dialog to reach its remaining fields and actions. These improvements are not a claim of a complete accessibility audit.
 
+### Energy-source keyboard controls
+
+Use **Tab** to reach the selected **Carbohydrates**, **Lipids**, or **Proteins** tab. Use **Left Arrow** and **Right Arrow** to select the previous or next route; navigation wraps at either end. **Home** selects Carbohydrates and **End** selects Proteins. The route content updates immediately. Press **Tab** again to enter the route panel and continue to its evidence link.
+
+The food guide uses larger labels and explanation text, and long result summaries wrap instead of being cut off. History strips can still be scrolled horizontally. Metabolite information buttons, favourite stars, and measured-change actions have larger targets.
+
 ## 4. Creating an examination
 
 ### Start with a blank examination
@@ -67,6 +73,8 @@ Keyboard focus has a visible outline, including on drop-down menus and expandabl
 3. Enter the sample date and laboratory name.
 4. Complete the applicable context and measurement fields.
 5. Select **Save dataset**.
+
+The **Sample date** field follows your browser's date format, which may be day/month/year or month/day/year. Check the day, month and year before saving. The stored calendar date and CSV date format are unchanged.
 
 ### Start from the latest examination
 
@@ -518,6 +526,10 @@ Important limitations:
 - Clearing browser storage can remove local preferences and unfinished drafts but does not remove saved private examinations.
 
 ## 18. Troubleshooting
+
+### My date field uses a different order
+
+The native date picker follows browser and device locale settings. Use the picker or the displayed field order, and verify the full calendar date before saving; do not assume the day always appears first.
 
 ### I cannot reach the page behind an open dialog
 
