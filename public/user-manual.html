@@ -68,8 +68,8 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.19</p>
-<p><strong>Last reviewed:</strong> 1 September 2026</p>
+<p><strong>Manual version:</strong> 1.20</p>
+<p><strong>Last reviewed:</strong> 2 September 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
 <p>MitoTrace is a private educational tool for recording metabolomics laboratory results and following them across repeated examinations. It brings together:</p>
@@ -160,7 +160,8 @@
 <li>medication context; and</li>
 <li>menstrual context, when relevant.</li>
 </ul>
-<p>These details contribute to the comparison-quality score. The score describes recorded comparability; it is not a confidence interval or statistical significance test.</p>
+<p>These details contribute to the comparison-quality review. MitoTrace reports <strong>Context recorded</strong>, which describes how much applicable context is present across both examinations, separately from <strong>Matching</strong>, which describes the proportion of details recorded at both examinations that match. Urine normalisation is assessed when a urine specimen or a normalisation method is recorded. Menstrual-cycle context is assessed when it is recorded at either examination. A blank recent-illness field is treated as no illness, stress, or poor sleep recorded.</p>
+<p>The headline label uses the more conservative of context completeness and recorded-context matching, so a few matching fields cannot hide substantial missing context. These measures describe documentation and recorded comparability; they are not confidence intervals, statistical-significance tests, or medical-certainty scores.</p>
 <h3 id="diet-and-intervention">Diet and intervention</h3>
 <p>The intervention area can record:</p>
 <ul>
@@ -268,13 +269,18 @@
 </ol>
 <p>MitoTrace shows the time between examinations and identifies same-examination or reverse-order comparisons.</p>
 <h3 id="comparison-quality">Comparison quality</h3>
-<p>The comparison-quality panel checks recorded context such as laboratory, specimen type, method, collection conditions, and normalisation. Review its reasons before interpreting changes.</p>
+<p>The comparison-quality panel displays two separate percentages:</p>
+<ul>
+<li><strong>Context recorded:</strong> How much applicable comparison context is present across the two examinations.</li>
+<li><strong>Matching:</strong> How much of the context recorded at both examinations matches.</li>
+</ul>
+<p>The review checks laboratory, specimen type, laboratory method, collection type and time, fasting duration, urine normalisation when applicable, exercise, recent illness, stress or poor sleep, medication context, and menstrual-cycle context when recorded. Its headline label is deliberately conservative and its reasons identify missing or changed details. Review those reasons before interpreting changes.</p>
 <h3 id="summary-metrics">Summary metrics</h3>
 <ul>
 <li><strong>Moved into range:</strong> Outside the selected range at the starting examination and inside it later.</li>
 <li><strong>Newly outside range:</strong> Inside initially and outside later.</li>
 <li><strong>Persistent patterns:</strong> Outside the selected range at both examinations.</li>
-<li><strong>Outcome score change:</strong> Change in the combined recorded outcome score.</li>
+<li><strong>Comparable outcome change:</strong> Change in the average patient-reported score using only domains recorded at both selected examinations. The card states how many shared domains were compared. Lower pain or headache scores count as improvement. If no scored domain is shared, MitoTrace displays a dash instead of comparing unrelated outcomes.</li>
 </ul>
 <h3 id="filtering-measured-changes">Filtering measured changes</h3>
 <p>Use <strong>Category</strong> and <strong>Status</strong> to narrow the change list. Select <strong>Show all changes</strong> when more than nine changes match.</p>
@@ -286,7 +292,7 @@
 <li>Select <strong>Export comparison CSV</strong>.</li>
 <li>Store or share the downloaded file using an appropriately protected location or channel.</li>
 </ol>
-<p>The comparison export includes every metabolite with a numerical result in both selected examinations and matching units. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, comparison-quality score, and comparison-quality reasons. It is created entirely in the browser and is not uploaded elsewhere.</p>
+<p>The comparison export includes every metabolite with a numerical result in both selected examinations and matching units. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.</p>
 <p>The button is unavailable while MitoTrace is showing demonstration data or when the selected examinations have no same-unit numerical metabolite results in common. The CSV describes measurements and comparison context; it does not provide a diagnosis or establish causation.</p>
 <h2 id="individual-outcome-trajectories">11. Individual outcome trajectories</h2>
 <p>The outcomes panel charts each recorded outcome separately across examinations:</p>
@@ -544,7 +550,7 @@
 <ul>
 <li><strong>Baseline:</strong> The earliest examination in the current timeline.</li>
 <li><strong>Clinician target:</strong> A range recorded separately from the laboratory interval.</li>
-<li><strong>Comparison quality:</strong> A score based on recorded examination context and comparability.</li>
+<li><strong>Comparison quality:</strong> A conservative review that keeps context completeness separate from how closely the details recorded at both examinations match.</li>
 <li><strong>Detection state:</strong> A non-numeric laboratory result such as not detected or below quantification limit.</li>
 <li><strong>Food discussion guide:</strong> A bounded educational review of food options, uncertainty, verification steps, and safety prompts; it is not a prescription.</li>
 <li><strong>Food fit settings:</strong> Device-only filters that hide curated examples by dietary pattern or selected food category; they are not an allergy or interaction checker.</li>

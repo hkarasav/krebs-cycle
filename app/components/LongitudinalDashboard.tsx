@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import MetaboliteTooltip from "./MetaboliteTooltip";
 import {
+  comparableOutcomeChange,
   comparisonQuality,
   displayNumber,
   metaboliteChanges,
   normalizeLongitudinalDataset,
-  outcomeAverage,
   sortedDatasets,
 } from "../../lib/longitudinal";
 import {
@@ -426,8 +426,10 @@ export default function LongitudinalDashboard({
   const improved = changes.filter((item) => item.classification === "improved");
   const newlyOutside = changes.filter((item) => item.classification === "new");
   const persistent = changes.filter((item) => item.classification === "persistent");
-  const earlierOutcome = outcomeAverage(earlier?.outcomes);
-  const laterOutcome = outcomeAverage(later?.outcomes);
+  const outcomeChange = comparableOutcomeChange(
+    earlier?.outcomes,
+    later?.outcomes,
+  );
   const maxChange = Math.max(...changes.map((item) => Math.abs(item.percent ?? 0)), 1);
   const qualityAudit = useMemo(() => {
     const missingDates = timeline.filter((item) => !item.sampleDate).length;
@@ -462,9 +464,11 @@ export default function LongitudinalDashboard({
     const headers = [
       "Compare from", "From date", "From laboratory", "Compare to", "To date",
       "To laboratory", "Comparison span", "Range basis", "Comparison quality",
-      "Quality score percent", "Quality reasons", "Metabolite ID", "Metabolite",
-      "Category", "Earlier value", "Later value", "Unit", "Earlier status",
-      "Later status", "Classification", "Absolute change", "Percent change",
+      "Quality score percent", "Context recorded percent", "Recorded context match percent",
+      "Quality reasons", "Shared outcome domains", "Comparable outcome change",
+      "Metabolite ID", "Metabolite", "Category", "Earlier value", "Later value",
+      "Unit", "Earlier status", "Later status", "Classification", "Absolute change",
+      "Percent change",
     ];
     const rows = changes.map((item) => {
       const definition = METABOLITES.find((candidate) => candidate.id === item.id);
@@ -472,7 +476,9 @@ export default function LongitudinalDashboard({
         earlier.name, earlier.sampleDate, earlier.labName, later.name, later.sampleDate,
         later.labName, comparisonSpanLabel(earlier, later),
         rangeBasis === "lab" ? "Laboratory range" : "Doctor target",
-        quality.label, quality.score, quality.reasons.join(" | "), item.id, item.name,
+        quality.label, quality.score, quality.completenessScore, quality.matchScore ?? "",
+        quality.reasons.join(" | "), outcomeChange?.domains.join(" | ") ?? "",
+        outcomeChange ? displayNumber(outcomeChange.delta) : "", item.id, item.name,
         definition?.category ?? "", earlier.measurements[item.id]?.value ?? item.earlierValue,
         later.measurements[item.id]?.value ?? item.laterValue, item.unit,
         item.earlierStatus, item.laterStatus,
@@ -518,7 +524,8 @@ export default function LongitudinalDashboard({
       `Created: ${new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short" }).format(new Date())}`,
       "",
       `Comparison: ${earlier?.name ?? "Not recorded"} (${dateLabel(earlier?.sampleDate ?? "")}) → ${later?.name ?? "Not recorded"} (${dateLabel(later?.sampleDate ?? "")})`,
-      `Comparison quality: ${quality.label} (${quality.score}%) · ${comparisonSpanLabel(earlier, later)}`,
+      `Comparison quality: ${quality.label} · context recorded ${quality.completenessScore}% · recorded context matching ${quality.matchScore === null ? "not available" : `${quality.matchScore}%`} · ${comparisonSpanLabel(earlier, later)}`,
+      `Comparable outcome change: ${outcomeChange ? `${outcomeChange.delta >= 0 ? "+" : ""}${displayNumber(outcomeChange.delta)} across ${outcomeChange.domains.join(", ")}` : "Not available; no scored outcome domain was recorded at both examinations"}`,
       "",
     ];
     if (reportSections.comparison) {
@@ -665,7 +672,10 @@ export default function LongitudinalDashboard({
           </select>
         </label>
         <div className={`quality-badge quality-${quality.level}`}>
-          <span>Comparison quality · {quality.score}%</span>
+          <span>
+            Context recorded {quality.completenessScore}% · matching{" "}
+            {quality.matchScore === null ? "—" : `${quality.matchScore}%`}
+          </span>
           <strong>{quality.label}</strong>
           <small>{comparisonSpanLabel(earlier, later)}</small>
         </div>
@@ -686,11 +696,18 @@ export default function LongitudinalDashboard({
         </article>
         <article className="metric-outcome">
           <span>
-            {earlierOutcome !== null && laterOutcome !== null
-              ? `${laterOutcome >= earlierOutcome ? "+" : ""}${displayNumber(laterOutcome - earlierOutcome)}`
+            {outcomeChange
+              ? `${outcomeChange.delta >= 0 ? "+" : ""}${displayNumber(outcomeChange.delta)}`
               : "—"}
           </span>
-          <div><strong>Outcome score change</strong><small>Patient-reported, 1–10 scale</small></div>
+          <div>
+            <strong>Comparable outcome change</strong>
+            <small title={outcomeChange?.domains.join(", ")}>
+              {outcomeChange
+                ? `${outcomeChange.domains.length} shared ${outcomeChange.domains.length === 1 ? "domain" : "domains"} · 1–10`
+                : "No shared scored domains"}
+            </small>
+          </div>
         </article>
       </div>
 

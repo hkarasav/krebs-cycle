@@ -23,9 +23,9 @@ manual to be reviewed whenever user-facing behavior changes.
 - Amber means the measured pair has another mixed pattern.
 
 The comparison view labels same-unit changes as improved, newly outside range,
-persistent, or changed. Its comparability score is based only on recorded
-laboratory, specimen, method, collection and normalisation metadata; it is not
-a statistical significance test.
+persistent, or changed. Its comparison-quality review keeps recorded-context
+completeness separate from matching context and uses the more conservative
+measure for its headline label; it is not a statistical significance test.
 
 These rules are educational heuristics. The app does not infer enzyme activity,
 diagnose deficiency, calculate metabolic flux, or prescribe treatment.

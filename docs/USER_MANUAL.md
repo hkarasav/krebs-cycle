@@ -1,8 +1,8 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.19
+**Manual version:** 1.20
 
-**Last reviewed:** 1 September 2026
+**Last reviewed:** 2 September 2026
 
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
@@ -108,7 +108,9 @@ Record as much of the following as is available:
 - medication context; and
 - menstrual context, when relevant.
 
-These details contribute to the comparison-quality score. The score describes recorded comparability; it is not a confidence interval or statistical significance test.
+These details contribute to the comparison-quality review. MitoTrace reports **Context recorded**, which describes how much applicable context is present across both examinations, separately from **Matching**, which describes the proportion of details recorded at both examinations that match. Urine normalisation is assessed when a urine specimen or a normalisation method is recorded. Menstrual-cycle context is assessed when it is recorded at either examination. A blank recent-illness field is treated as no illness, stress, or poor sleep recorded.
+
+The headline label uses the more conservative of context completeness and recorded-context matching, so a few matching fields cannot hide substantial missing context. These measures describe documentation and recorded comparability; they are not confidence intervals, statistical-significance tests, or medical-certainty scores.
 
 ### Diet and intervention
 
@@ -249,14 +251,19 @@ MitoTrace shows the time between examinations and identifies same-examination or
 
 ### Comparison quality
 
-The comparison-quality panel checks recorded context such as laboratory, specimen type, method, collection conditions, and normalisation. Review its reasons before interpreting changes.
+The comparison-quality panel displays two separate percentages:
+
+- **Context recorded:** How much applicable comparison context is present across the two examinations.
+- **Matching:** How much of the context recorded at both examinations matches.
+
+The review checks laboratory, specimen type, laboratory method, collection type and time, fasting duration, urine normalisation when applicable, exercise, recent illness, stress or poor sleep, medication context, and menstrual-cycle context when recorded. Its headline label is deliberately conservative and its reasons identify missing or changed details. Review those reasons before interpreting changes.
 
 ### Summary metrics
 
 - **Moved into range:** Outside the selected range at the starting examination and inside it later.
 - **Newly outside range:** Inside initially and outside later.
 - **Persistent patterns:** Outside the selected range at both examinations.
-- **Outcome score change:** Change in the combined recorded outcome score.
+- **Comparable outcome change:** Change in the average patient-reported score using only domains recorded at both selected examinations. The card states how many shared domains were compared. Lower pain or headache scores count as improvement. If no scored domain is shared, MitoTrace displays a dash instead of comparing unrelated outcomes.
 
 ### Filtering measured changes
 
@@ -272,7 +279,7 @@ Percentage changes are shown only when directly comparable values use the same u
 2. Select **Export comparison CSV**.
 3. Store or share the downloaded file using an appropriately protected location or channel.
 
-The comparison export includes every metabolite with a numerical result in both selected examinations and matching units. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, comparison-quality score, and comparison-quality reasons. It is created entirely in the browser and is not uploaded elsewhere.
+The comparison export includes every metabolite with a numerical result in both selected examinations and matching units. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.
 
 The button is unavailable while MitoTrace is showing demonstration data or when the selected examinations have no same-unit numerical metabolite results in common. The CSV describes measurements and comparison context; it does not provide a diagnosis or establish causation.
 
@@ -588,7 +595,7 @@ The button remains unavailable until the current examination has at least one ab
 
 - **Baseline:** The earliest examination in the current timeline.
 - **Clinician target:** A range recorded separately from the laboratory interval.
-- **Comparison quality:** A score based on recorded examination context and comparability.
+- **Comparison quality:** A conservative review that keeps context completeness separate from how closely the details recorded at both examinations match.
 - **Detection state:** A non-numeric laboratory result such as not detected or below quantification limit.
 - **Food discussion guide:** A bounded educational review of food options, uncertainty, verification steps, and safety prompts; it is not a prescription.
 - **Food fit settings:** Device-only filters that hide curated examples by dietary pattern or selected food category; they are not an allergy or interaction checker.

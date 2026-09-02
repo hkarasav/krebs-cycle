@@ -80,69 +80,100 @@ export function comparisonQuality(
       label: "Choose two examinations",
       reasons: ["Two saved timepoints are required."],
       score: 0,
+      completenessScore: 0,
+      matchScore: null,
+      recordedValueCount: 0,
+      comparedFieldCount: 0,
+      totalFieldCount: 0,
     };
   }
 
   const a = normalizeLongitudinalDataset(earlier);
   const b = normalizeLongitudinalDataset(later);
   const reasons: string[] = [];
-  let score = 100;
-  const compare = (
-    left: string | undefined,
-    right: string | undefined,
-    message: string,
-    penalty: number,
-  ) => {
-    if (!left || !right) {
-      score -= Math.round(penalty / 2);
-      reasons.push(`${message} was not fully recorded.`);
-    } else if (left.trim().toLowerCase() !== right.trim().toLowerCase()) {
-      score -= penalty;
-      reasons.push(`${message} changed between examinations.`);
-    }
-  };
+  const normalizeText = (value?: string) => value?.trim().toLocaleLowerCase() ?? "";
+  const specimenText = `${a.sampleContext?.specimenType ?? ""} ${b.sampleContext?.specimenType ?? ""}`.toLocaleLowerCase();
+  const includeUrineNormalization =
+    specimenText.includes("urine") ||
+    Boolean(a.sampleContext?.urineNormalization || b.sampleContext?.urineNormalization);
+  const includeMenstrualContext = Boolean(
+    a.sampleContext?.menstrualContext || b.sampleContext?.menstrualContext,
+  );
+  const fields = [
+    { label: "Laboratory", left: a.labName, right: b.labName },
+    { label: "Specimen type", left: a.sampleContext?.specimenType, right: b.sampleContext?.specimenType },
+    { label: "Laboratory method", left: a.sampleContext?.laboratoryMethod, right: b.sampleContext?.laboratoryMethod },
+    { label: "Collection type", left: a.sampleContext?.collectionKind, right: b.sampleContext?.collectionKind },
+    { label: "Collection time", left: a.sampleContext?.collectionTime, right: b.sampleContext?.collectionTime },
+    { label: "Fasting duration", left: a.sampleContext?.fastingHours, right: b.sampleContext?.fastingHours },
+    ...(includeUrineNormalization
+      ? [{ label: "Urine normalisation", left: a.sampleContext?.urineNormalization, right: b.sampleContext?.urineNormalization }]
+      : []),
+    { label: "Exercise before collection", left: a.sampleContext?.exercise, right: b.sampleContext?.exercise },
+    { label: "Recent illness, stress or poor sleep", left: a.sampleContext?.recentIllness || "None recorded", right: b.sampleContext?.recentIllness || "None recorded" },
+    { label: "Medication context", left: a.sampleContext?.medicationContext, right: b.sampleContext?.medicationContext },
+    ...(includeMenstrualContext
+      ? [{ label: "Menstrual-cycle context", left: a.sampleContext?.menstrualContext, right: b.sampleContext?.menstrualContext }]
+      : []),
+  ];
+  let recordedSides = 0;
+  let comparedFieldCount = 0;
+  let matchedFieldCount = 0;
 
-  compare(a.labName, b.labName, "Laboratory", 18);
-  compare(
-    a.sampleContext?.specimenType,
-    b.sampleContext?.specimenType,
-    "Specimen type",
-    22,
-  );
-  compare(
-    a.sampleContext?.laboratoryMethod,
-    b.sampleContext?.laboratoryMethod,
-    "Laboratory method",
-    22,
-  );
-  compare(
-    a.sampleContext?.collectionKind,
-    b.sampleContext?.collectionKind,
-    "Collection type",
-    12,
-  );
-  compare(
-    a.sampleContext?.urineNormalization,
-    b.sampleContext?.urineNormalization,
-    "Urine normalisation",
-    14,
-  );
-  if (a.sampleContext?.recentIllness || b.sampleContext?.recentIllness) {
-    score -= 8;
-    reasons.push("A recent illness was recorded at one or both timepoints.");
+  for (const field of fields) {
+    const left = normalizeText(field.left);
+    const right = normalizeText(field.right);
+    if (left) recordedSides += 1;
+    if (right) recordedSides += 1;
+    if (!left || !right) {
+      reasons.push(`${field.label} was not fully recorded.`);
+      continue;
+    }
+    comparedFieldCount += 1;
+    if (left === right) {
+      matchedFieldCount += 1;
+    } else {
+      reasons.push(`${field.label} changed between examinations.`);
+    }
   }
 
-  const level = score >= 80 ? "high" : score >= 55 ? "caution" : "limited";
+  const totalFieldCount = fields.length;
+  const completenessScore = Math.round(
+    (recordedSides / (totalFieldCount * 2)) * 100,
+  );
+  const matchScore = comparedFieldCount
+    ? Math.round((matchedFieldCount / comparedFieldCount) * 100)
+    : null;
+  // The headline score is deliberately conservative: missing context cannot be
+  // offset by a small number of matching fields.
+  const score = matchScore === null ? 0 : Math.min(completenessScore, matchScore);
+  const level =
+    completenessScore < 30 || matchScore === null
+      ? "insufficient"
+      : score >= 80
+      ? "high"
+      : score >= 55
+        ? "caution"
+        : "limited";
   return {
     level,
     score: Math.max(score, 0),
+    completenessScore,
+    matchScore,
+    recordedValueCount: recordedSides,
+    comparedFieldCount,
+    totalFieldCount,
     label:
       level === "high"
-        ? "Highly comparable"
+        ? "Recorded context closely matches"
         : level === "caution"
-          ? "Comparable with cautions"
-          : "Not directly comparable",
-    reasons: reasons.length ? reasons : ["The recorded collection conditions match."],
+          ? "Review context differences"
+          : level === "limited"
+            ? "Limited recorded comparability"
+            : "Too little context recorded",
+    reasons: reasons.length
+      ? reasons
+      : ["All applicable recorded collection details match."],
   };
 }
 
@@ -204,19 +235,56 @@ export function metaboliteChanges(
 }
 
 export function outcomeAverage(outcomes?: Partial<PatientOutcomes>) {
-  const values = [
-    outcomes?.energy,
-    outcomes?.sleep,
-    outcomes?.digestion,
-    outcomes?.mood,
-    outcomes?.exerciseTolerance,
-    outcomes?.pain ? String(11 - Number(outcomes.pain)) : "",
-  ]
-    .map((value) => parseLocalizedNumber(value))
-    .filter((value): value is number => value !== null);
+  const values = outcomeScoreValues(outcomes).map((item) => item.score);
   return values.length
     ? values.reduce((total, value) => total + value, 0) / values.length
     : null;
+}
+
+const OUTCOME_SCORE_FIELDS = [
+  { key: "energy", label: "Energy" },
+  { key: "sleep", label: "Sleep" },
+  { key: "digestion", label: "Digestion" },
+  { key: "mood", label: "Mood" },
+  { key: "exerciseTolerance", label: "Exercise tolerance" },
+  { key: "pain", label: "Pain or headaches", invert: true },
+] as const;
+
+function outcomeScoreValues(outcomes?: Partial<PatientOutcomes>) {
+  return OUTCOME_SCORE_FIELDS.flatMap((definition) => {
+    const value = parseLocalizedNumber(outcomes?.[definition.key]);
+    if (value === null || value < 1 || value > 10) return [];
+    return [{
+      key: definition.key,
+      label: definition.label,
+      score: definition.invert ? 11 - value : value,
+    }];
+  });
+}
+
+export function comparableOutcomeChange(
+  earlier?: Partial<PatientOutcomes>,
+  later?: Partial<PatientOutcomes>,
+) {
+  const earlierValues = new Map(
+    outcomeScoreValues(earlier).map((item) => [item.key, item]),
+  );
+  const shared = outcomeScoreValues(later).flatMap((laterItem) => {
+    const earlierItem = earlierValues.get(laterItem.key);
+    return earlierItem ? [{ earlier: earlierItem, later: laterItem }] : [];
+  });
+  if (!shared.length) return null;
+
+  const earlierAverage =
+    shared.reduce((total, item) => total + item.earlier.score, 0) / shared.length;
+  const laterAverage =
+    shared.reduce((total, item) => total + item.later.score, 0) / shared.length;
+  return {
+    earlierAverage,
+    laterAverage,
+    delta: laterAverage - earlierAverage,
+    domains: shared.map((item) => item.later.label),
+  };
 }
 
 export function displayNumber(value: number, digits = 1) {

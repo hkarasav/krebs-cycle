@@ -235,6 +235,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(metaboliteTooltip, /When low/);
   assert.match(metaboliteTooltip, /Works with/);
   assert.match(longitudinal, /comparisonQuality/);
+  assert.match(longitudinal, /comparableOutcomeChange/);
+  assert.match(longitudinal, /completenessScore/);
+  assert.match(longitudinal, /matchScore/);
   assert.match(longitudinal, /metaboliteChanges/);
   assert.match(css, /@media print/);
   assert.match(schema, /labImportProfiles/);
@@ -247,8 +250,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.19/);
-  assert.match(userManual, /\*\*Last reviewed:\*\* 1 September 2026/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.20/);
+  assert.match(userManual, /\*\*Last reviewed:\*\* 2 September 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
   assert.match(userManual, /Exporting the complete timeline/);
@@ -274,7 +277,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.19/);
+  assert.match(userManual, /Manual version:\*\* 1\.20/);
+  assert.match(userManual, /Context recorded/);
+  assert.match(userManual, /Matching/);
+  assert.match(userManual, /only domains recorded at both selected examinations/);
   assert.match(userManual, /Using context readiness/);
   assert.match(userManual, /A context-readiness item says Clarify/);
   assert.match(userManual, /Finding a food-guide card/);
