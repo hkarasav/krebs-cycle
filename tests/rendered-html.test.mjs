@@ -259,7 +259,10 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.23/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.24/);
+  assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
+  assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
+  assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
   assert.match(userManual, /Energy-source keyboard controls/);
   assert.match(userManual, /navigation wraps at either end/);
   assert.match(publishedManual, /Energy-source keyboard controls/);
@@ -285,7 +288,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(modal, /onCancel=/);
   assert.match(css, /select:focus-visible/);
   assert.match(css, /summary:focus-visible/);
-  assert.match(userManual, /\*\*Last reviewed:\*\* 2 September 2026/);
+  assert.match(userManual, /\*\*Last reviewed:\*\* 3 September 2026/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
   assert.match(userManual, /Exporting the complete timeline/);
@@ -311,7 +314,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.23/);
+  assert.match(userManual, /Manual version:\*\* 1\.24/);
   assert.match(userManual, /Context recorded/);
   assert.match(userManual, /Matching/);
   assert.match(userManual, /only domains recorded at both selected examinations/);

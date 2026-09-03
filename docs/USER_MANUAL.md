@@ -1,8 +1,8 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.23
+**Manual version:** 1.24
 
-**Last reviewed:** 2 September 2026
+**Last reviewed:** 3 September 2026
 
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
@@ -122,7 +122,7 @@ Record as much of the following as is available:
 - medication context; and
 - menstrual context, when relevant.
 
-These details contribute to the comparison-quality review. MitoTrace reports **Context recorded**, which describes how much applicable context is present across both examinations, separately from **Matching**, which describes the proportion of details recorded at both examinations that match. Urine normalisation is assessed when a urine specimen or a normalisation method is recorded. Menstrual-cycle context is assessed when it is recorded at either examination. A blank recent-illness field is treated as no illness, stress, or poor sleep recorded.
+These details contribute to the comparison-quality review. MitoTrace reports **Context recorded**, which describes how much applicable context is present across both examinations, separately from **Matching**, which describes the proportion of details recorded at both examinations that match. Urine normalisation is assessed when a urine specimen or a normalisation method is recorded. Menstrual-cycle context is assessed when it is recorded at either examination. A blank or whitespace-only recent-illness field counts as missing context, not as a confirmed absence of illness, stress, or poor sleep. It does not contribute to the matching calculation unless both examinations contain an explicit entry. Enter **None** only if you can confirm that none of these applied; leave unknown information blank.
 
 The headline label uses the more conservative of context completeness and recorded-context matching, so a few matching fields cannot hide substantial missing context. These measures describe documentation and recorded comparability; they are not confidence intervals, statistical-significance tests, or medical-certainty scores.
 
@@ -526,6 +526,10 @@ Important limitations:
 - Clearing browser storage can remove local preferences and unfinished drafts but does not remove saved private examinations.
 
 ## 18. Troubleshooting
+
+### My context percentage changed after the correction
+
+Earlier versions counted blank recent-illness fields as matching “None recorded” entries. Blank fields now count as missing. Existing saved records are not rewritten; comparison badges, newly generated reports, and exports use the corrected calculation. Previously downloaded files are unchanged and can be regenerated if needed. **Matching** can still show 100% when the few details actually recorded at both examinations match, even if **Context recorded** is low. If no fields can be compared, Matching shows a dash rather than a percentage. This is a documentation measure, not a health assessment.
 
 ### My date field uses a different order
 

@@ -32,7 +32,7 @@ function examination(overrides = {}) {
       fastingHours: "10",
       urineNormalization: "",
       exercise: "No strenuous exercise for 24 hours",
-      recentIllness: "",
+      recentIllness: "None",
       medicationContext: "No change",
       menstrualContext: "",
     },
@@ -51,7 +51,7 @@ test("comparison quality separates recorded context from matching context", () =
   assert.equal(quality.level, "high");
 });
 
-test("missing context cannot be hidden by one matching field", () => {
+test("entirely missing context produces no artificial match", () => {
   const emptyContext = {
     specimenType: "",
     laboratoryMethod: "",
@@ -69,10 +69,63 @@ test("missing context cannot be hidden by one matching field", () => {
     examination({ labName: "", sampleContext: emptyContext }),
   );
 
-  assert.ok(quality.completenessScore < 20);
-  assert.ok(quality.score < 20);
+  assert.equal(quality.completenessScore, 0);
+  assert.equal(quality.score, 0);
+  assert.equal(quality.matchScore, null);
+  assert.equal(quality.comparedFieldCount, 0);
+  assert.equal(quality.recordedValueCount, 0);
   assert.equal(quality.level, "insufficient");
   assert.ok(quality.reasons.some((reason) => reason.includes("Fasting duration")));
+});
+
+test("blank, absent and whitespace illness context is missing, not a match", () => {
+  for (const missing of ["", undefined, "   "]) {
+    const context = { ...examination().sampleContext, recentIllness: missing };
+    const quality = comparisonQuality(
+      examination({ sampleContext: context }),
+      examination({ sampleContext: context }),
+    );
+    assert.equal(quality.completenessScore, 89);
+    assert.equal(quality.recordedValueCount, 16);
+    assert.equal(quality.comparedFieldCount, 8);
+    assert.equal(quality.matchScore, 100);
+    assert.ok(quality.reasons.includes("Recent illness, stress or poor sleep was not fully recorded."));
+  }
+});
+
+test("illness context on one side counts as recorded but is not compared", () => {
+  const quality = comparisonQuality(
+    examination(),
+    examination({ sampleContext: { ...examination().sampleContext, recentIllness: "" } }),
+  );
+  assert.equal(quality.completenessScore, 94);
+  assert.equal(quality.recordedValueCount, 17);
+  assert.equal(quality.comparedFieldCount, 8);
+  assert.ok(quality.reasons.includes("Recent illness, stress or poor sleep was not fully recorded."));
+});
+
+test("explicit illness context is compared without changing saved values", () => {
+  const earlier = examination();
+  const later = examination({ sampleContext: { ...examination().sampleContext, recentIllness: " none " } });
+  const before = JSON.stringify([earlier, later]);
+  assert.equal(comparisonQuality(earlier, later).comparedFieldCount, 9);
+  assert.equal(comparisonQuality(earlier, later).matchScore, 100);
+  assert.equal(JSON.stringify([earlier, later]), before);
+  later.sampleContext.recentIllness = "Recent cold";
+  const changed = comparisonQuality(earlier, later);
+  assert.equal(changed.matchScore, 89);
+  assert.ok(changed.reasons.includes("Recent illness, stress or poor sleep changed between examinations."));
+});
+
+test("matching laboratory alone cannot hide missing context", () => {
+  const quality = comparisonQuality(
+    examination({ sampleContext: undefined }),
+    examination({ sampleContext: undefined }),
+  );
+  assert.equal(quality.completenessScore, 11);
+  assert.equal(quality.comparedFieldCount, 1);
+  assert.equal(quality.matchScore, 100);
+  assert.equal(quality.level, "insufficient");
 });
 
 test("collection and medication differences affect recorded-context matching", () => {

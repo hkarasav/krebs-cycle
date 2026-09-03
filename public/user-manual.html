@@ -68,8 +68,8 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.23</p>
-<p><strong>Last reviewed:</strong> 2 September 2026</p>
+<p><strong>Manual version:</strong> 1.24</p>
+<p><strong>Last reviewed:</strong> 3 September 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
 <p>MitoTrace is a private educational tool for recording metabolomics laboratory results and following them across repeated examinations. It brings together:</p>
@@ -167,7 +167,7 @@
 <li>medication context; and</li>
 <li>menstrual context, when relevant.</li>
 </ul>
-<p>These details contribute to the comparison-quality review. MitoTrace reports <strong>Context recorded</strong>, which describes how much applicable context is present across both examinations, separately from <strong>Matching</strong>, which describes the proportion of details recorded at both examinations that match. Urine normalisation is assessed when a urine specimen or a normalisation method is recorded. Menstrual-cycle context is assessed when it is recorded at either examination. A blank recent-illness field is treated as no illness, stress, or poor sleep recorded.</p>
+<p>These details contribute to the comparison-quality review. MitoTrace reports <strong>Context recorded</strong>, which describes how much applicable context is present across both examinations, separately from <strong>Matching</strong>, which describes the proportion of details recorded at both examinations that match. Urine normalisation is assessed when a urine specimen or a normalisation method is recorded. Menstrual-cycle context is assessed when it is recorded at either examination. A blank or whitespace-only recent-illness field counts as missing context, not as a confirmed absence of illness, stress, or poor sleep. It does not contribute to the matching calculation unless both examinations contain an explicit entry. Enter <strong>None</strong> only if you can confirm that none of these applied; leave unknown information blank.</p>
 <p>The headline label uses the more conservative of context completeness and recorded-context matching, so a few matching fields cannot hide substantial missing context. These measures describe documentation and recorded comparability; they are not confidence intervals, statistical-significance tests, or medical-certainty scores.</p>
 <h3 id="diet-and-intervention">Diet and intervention</h3>
 <p>The intervention area can record:</p>
@@ -491,6 +491,8 @@
 <li>Clearing browser storage can remove local preferences and unfinished drafts but does not remove saved private examinations.</li>
 </ul>
 <h2 id="troubleshooting">18. Troubleshooting</h2>
+<h3 id="my-context-percentage-changed-after-the-correction">My context percentage changed after the correction</h3>
+<p>Earlier versions counted blank recent-illness fields as matching “None recorded” entries. Blank fields now count as missing. Existing saved records are not rewritten; comparison badges, newly generated reports, and exports use the corrected calculation. Previously downloaded files are unchanged and can be regenerated if needed. <strong>Matching</strong> can still show 100% when the few details actually recorded at both examinations match, even if <strong>Context recorded</strong> is low. If no fields can be compared, Matching shows a dash rather than a percentage. This is a documentation measure, not a health assessment.</p>
 <h3 id="my-date-field-uses-a-different-order">My date field uses a different order</h3>
 <p>The native date picker follows browser and device locale settings. Use the picker or the displayed field order, and verify the full calendar date before saving; do not assume the day always appears first.</p>
 <h3 id="i-cannot-reach-the-page-behind-an-open-dialog">I cannot reach the page behind an open dialog</h3>

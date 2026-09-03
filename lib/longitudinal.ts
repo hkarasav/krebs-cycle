@@ -110,7 +110,7 @@ export function comparisonQuality(
       ? [{ label: "Urine normalisation", left: a.sampleContext?.urineNormalization, right: b.sampleContext?.urineNormalization }]
       : []),
     { label: "Exercise before collection", left: a.sampleContext?.exercise, right: b.sampleContext?.exercise },
-    { label: "Recent illness, stress or poor sleep", left: a.sampleContext?.recentIllness || "None recorded", right: b.sampleContext?.recentIllness || "None recorded" },
+    { label: "Recent illness, stress or poor sleep", left: a.sampleContext?.recentIllness, right: b.sampleContext?.recentIllness },
     { label: "Medication context", left: a.sampleContext?.medicationContext, right: b.sampleContext?.medicationContext },
     ...(includeMenstrualContext
       ? [{ label: "Menstrual-cycle context", left: a.sampleContext?.menstrualContext, right: b.sampleContext?.menstrualContext }]
