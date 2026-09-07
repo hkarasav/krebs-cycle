@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.25
+**Manual version:** 1.26
 
 **Last reviewed:** 7 September 2026
 
@@ -76,9 +76,13 @@ The food guide uses larger labels and explanation text, and long result summarie
 
 The **Sample date** field follows your browser's date format, which may be day/month/year or month/day/year. Check the day, month and year before saving. The stored calendar date and CSV date format are unchanged.
 
+Sample and intervention start dates must be real calendar dates. Blank dates remain allowed but do not establish timing. CSV imports accept YYYY-MM-DD or day/month/year (also with dots or hyphens); convert month-first dates to YYYY-MM-DD before importing to avoid ambiguity. Invalid supplied dates stop the import rather than being silently repaired or removed. Existing invalid saved dates are flagged for correction, sorted after dated examinations, and excluded from elapsed-time and food-history calculations.
+
 ### Start from the latest examination
 
 Use **From latest** when the next examination comes from the same laboratory and uses the same reporting format.
+
+“Latest” uses only examinations with a valid sample date. If none has a valid date, it starts a blank examination; use **Saved → Use as template** to explicitly choose an undated record instead.
 
 MitoTrace carries forward:
 
@@ -148,6 +152,8 @@ These fields place context beside laboratory changes. They do not establish caus
 Scores can be recorded for energy, sleep, digestion, mood, exercise tolerance, and pain. Weight, waist circumference, and the patient’s primary goals can also be recorded.
 
 Use the same scoring approach at each examination. Pain is displayed as reported; a lower value may be preferable.
+
+The six outcome scores must be numbers from 1 to 10; weight and waist must be positive numbers. These checks apply during CSV import and saving, including private storage. Existing invalid values are not rewritten: they are excluded from numerical charts and summaries, identified in the data-quality review, and labelled as invalid in encrypted reports. Correct them against the original examination before saving again.
 
 ## 6. Entering metabolite results
 
@@ -271,6 +277,8 @@ The timeline is arranged by sample date. Labels such as **Baseline**, **Day 30**
 
 MitoTrace shows the time between examinations and identifies same-examination or reverse-order comparisons.
 
+Choose two different examinations. Selecting a record on both sides produces no measured-change or repeated-pattern classification, no outcome change, and disables comparison CSV and clinician report creation. Two distinct records collected on the same day are labelled **Same date · different examinations**, not “Same examination”; identical dates alone do not establish a follow-up sequence.
+
 ### Comparison quality
 
 The comparison-quality panel displays two separate percentages:
@@ -377,9 +385,10 @@ In demonstration mode, saved personal examinations are excluded from the food gu
 - **Newly outside:** The previous scored examination was within range and the current examination is outside range.
 - **Mixed:** The recorded history does not form a simple recurring or newly outside pattern.
 - **Units differ:** Historical values are displayed, but the card is not trend-prioritised because the units are not directly comparable.
+- **Context needs review:** Specimen type or laboratory method is missing or differs across scored visits, or applicable urine normalisation is missing or differs. Historical values remain visible without a recurring or newly outside classification. Equal units alone do not establish comparable specimens or methods.
 - **Single examination:** Only one scored value is available.
 
-Recurring patterns appear before newly outside, mixed, mixed-unit, and single-examination cards. Within each card, the value strip shows the date, value, unit, and status for every scored examination. Each examination is classified against its own recorded selected range; MitoTrace does not reuse the current range for older results.
+Recurring patterns appear before newly outside, mixed, mixed-unit/context-review, and single-examination cards. The **Longitudinal pattern** filter includes **Context needs review**. Within each card, the value strip shows the date, value, unit, and status for every scored examination. Each examination is classified against its own recorded selected range; MitoTrace does not reuse the current range for older results. Matching recorded specimen, method and applicable urine normalisation is a conservative prerequisite, not proof of clinical comparability.
 
 This ordering prioritises review, not medical severity. A newly abnormal or single extreme result can still require urgent clinical attention, while a recurring mild flag may reflect stable collection, method, diet, medicine, or physiology rather than disease.
 
@@ -478,11 +487,12 @@ It does not perform a live literature search, include every publication, calcula
 
 The readiness score checks for:
 
-- missing examination dates;
+- missing or invalid examination dates;
 - duplicate dates;
 - different laboratory methods;
 - measured results without the selected range; and
-- incompatible units across visits.
+- missing units and incompatible units across measured visits; and
+- invalid outcome scores, weight, waist, or intervention dates.
 
 Select **Review current examination** to correct the loaded examination. A high readiness score improves organisation and comparability but does not validate the medical meaning of the data.
 
@@ -506,6 +516,8 @@ The interpretation boundary is retained in the report.
 ## 16. Creating an encrypted clinician package
 
 An encrypted package keeps the site owner-only while allowing a report file to be shared separately.
+
+The handoff always names the selected **Laboratory range** or **Doctor target** basis and includes comparison-quality cautions. When measured changes are included, each comparable metabolite lists both reported values, units, selected range endpoints (including one-sided limits or “Not recorded”), and statuses. The range basis is preserved even when comparison details are deselected. This context enables review; it does not validate the ranges or establish a diagnosis.
 
 1. Open **Clinician report** and select the desired report sections.
 2. Enter a strong passphrase of at least 12 characters.
@@ -586,6 +598,7 @@ This file combines all saved examinations for external review and portability. T
 - Check the selected range basis.
 - Review units, sample type, laboratory method, and reference intervals.
 - Use the data-quality centre and comparison-quality reasons.
+- Choose two distinct saved examinations; a record compared with itself cannot demonstrate persistence.
 
 If an earlier “improved” result now says **Range needed for classification**, one examination lacks the selected range. Enter only a range supported by the laboratory or clinician; the app no longer treats an unclassified result as within range. If the headline warns about specimen, method or normalisation differences despite a high matching percentage, review that difference before interpreting numerical changes. Previously downloaded reports are unchanged; regenerate them to use these corrections.
 
@@ -612,6 +625,10 @@ This is intentional. MitoTrace could not support a metabolite-specific food chan
 ### The food guide says units differ
 
 The historical values use different units or at least one scored examination has no unit. MitoTrace displays the recorded values but does not use them to prioritise a longitudinal pattern. Check each laboratory report and correct units only when the source report confirms the change; do not convert or guess units inside MitoTrace without an approved clinical method.
+
+### The food guide says Context needs review
+
+Check specimen type, laboratory method and applicable urine normalisation in each scored examination. A serum result and a urine result are not grouped as recurring merely because their units match. Enter missing details only from reliable records; genuine differences should remain visible for clinician review.
 
 ### The food guide says no curated food example remains
 

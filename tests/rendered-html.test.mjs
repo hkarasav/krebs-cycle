@@ -259,7 +259,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.25/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.26/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -290,6 +290,15 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(css, /summary:focus-visible/);
   assert.match(userManual, /\*\*Last reviewed:\*\* 7 September 2026/);
   assert.match(userManual, /Two blank units do not establish comparability/);
+  assert.match(userManual, /\*\*Context needs review:\*\*/);
+  assert.match(userManual, /Selecting a record on both sides produces no measured-change/);
+  assert.match(userManual, /Invalid supplied dates stop the import/);
+  assert.match(userManual, /six outcome scores must be numbers from 1 to 10/);
+  assert.match(userManual, /both reported values, units, selected range endpoints/);
+  assert.match(foodPlanner, /option value="context-review"/);
+  assert.match(longitudinalComponent, /handoffMeasurementLines\(earlier, later, rangeBasis\)/);
+  assert.match(longitudinalComponent, /disabled=\{usingDemo \|\| selfComparison\}/);
+  assert.match(datasetRoute, /examinationValidationIssues\(payload\)/);
   assert.match(userManual, /\*\*Not tested\*\* does not count as an entered result/);
   assert.match(userManual, /Future, same-day, and undated saved examinations are excluded/);
   assert.match(userManual, /\*\*Clinician report\*\* is disabled for the fictional timeline/);
@@ -323,7 +332,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.25/);
+  assert.match(userManual, /Manual version:\*\* 1\.26/);
   assert.match(userManual, /Context recorded/);
   assert.match(userManual, /Matching/);
   assert.match(userManual, /only domains recorded at both selected examinations/);

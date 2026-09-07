@@ -10,6 +10,21 @@ import {
   type RangeBasis,
   type SampleContext,
 } from "./metabolism";
+import { outcomeValue, validSampleDate } from "./examination-validation";
+
+export function sameExamination(a?: DatasetPayload, b?: DatasetPayload) {
+  return Boolean(a && b && (a === b || (a.id && b.id && a.id === b.id)));
+}
+
+export function historyContextIssues(a: DatasetPayload, b: DatasetPayload): string[] {
+  const urine = `${a.sampleContext?.specimenType} ${b.sampleContext?.specimenType}`.toLowerCase().includes("urine") || Boolean(a.sampleContext?.urineNormalization || b.sampleContext?.urineNormalization);
+  const keys = ["specimenType", "laboratoryMethod", ...(urine ? ["urineNormalization" as const] : [])] as const;
+  return keys.flatMap((key) => {
+    const left = a.sampleContext?.[key]?.trim().toLowerCase();
+    const right = b.sampleContext?.[key]?.trim().toLowerCase();
+    return !left || !right || left !== right ? [key] : [];
+  });
+}
 
 export const EMPTY_SAMPLE_CONTEXT: SampleContext = {
   specimenType: "",
@@ -65,8 +80,8 @@ export function normalizeLongitudinalDataset(dataset: DatasetPayload): DatasetPa
 
 export function sortedDatasets(datasets: DatasetPayload[]) {
   return [...datasets].sort((a, b) =>
-    (a.sampleDate || a.createdAt || "").localeCompare(
-      b.sampleDate || b.createdAt || "",
+    (validSampleDate(a.sampleDate) ? a.sampleDate : "9999-99-99").localeCompare(
+      validSampleDate(b.sampleDate) ? b.sampleDate : "9999-99-99",
     ),
   );
 }
@@ -75,11 +90,11 @@ export function comparisonQuality(
   earlier?: DatasetPayload,
   later?: DatasetPayload,
 ) {
-  if (!earlier || !later) {
+  if (!earlier || !later || sameExamination(earlier, later)) {
     return {
       level: "insufficient" as const,
-      label: "Choose two examinations",
-      reasons: ["Two saved timepoints are required."],
+      label: "Choose two different examinations",
+      reasons: ["Two distinct saved examinations are required; a record cannot demonstrate repetition by comparison with itself."],
       score: 0,
       completenessScore: 0,
       matchScore: null,
@@ -202,7 +217,7 @@ export function metaboliteChanges(
   later?: DatasetPayload,
   rangeBasis: RangeBasis = "lab",
 ) {
-  if (!earlier || !later) return [] as MetaboliteChange[];
+  if (!earlier || !later || sameExamination(earlier, later)) return [] as MetaboliteChange[];
   return METABOLITES.flatMap((definition) => {
     const a = earlier.measurements[definition.id];
     const b = later.measurements[definition.id];
@@ -261,8 +276,8 @@ const OUTCOME_SCORE_FIELDS = [
 
 function outcomeScoreValues(outcomes?: Partial<PatientOutcomes>) {
   return OUTCOME_SCORE_FIELDS.flatMap((definition) => {
-    const value = parseLocalizedNumber(outcomes?.[definition.key]);
-    if (value === null || value < 1 || value > 10) return [];
+    const value = outcomeValue(definition.key, outcomes?.[definition.key]);
+    if (value === null) return [];
     return [{
       key: definition.key,
       label: definition.label,

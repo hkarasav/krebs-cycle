@@ -11,10 +11,12 @@ const { buildFoodDiscussionGuide, buildFoodDiscussionBrief } = await vite.ssrLoa
 const { CYCLE_NODES, CYCLE_STEPS, stepStatus } = await vite.ssrLoadModule("/lib/cycle.ts");
 const { default: Dashboard } = await vite.ssrLoadModule("/app/components/LongitudinalDashboard.tsx");
 const { importDatasetCsv } = await vite.ssrLoadModule("/lib/csv.ts");
+const { validSampleDate, examinationValidationIssues, outcomeValue } = await vite.ssrLoadModule("/lib/examination-validation.ts");
+const { handoffMeasurementLines } = await vite.ssrLoadModule("/lib/clinician-handoff.ts");
 after(() => vite.close());
 
 const result = (overrides = {}) => ({ value: "12", unit: "mmol/L", low: "0", high: "10", ...overrides });
-const visit = (id, date, measurement = result()) => ({ id, name: id, sampleDate: date, labName: "Lab", notes: "", measurements: { citrate: measurement } });
+const visit = (id, date, measurement = result()) => ({ id, name: id, sampleDate: date, labName: "Lab", notes: "", sampleContext: { specimenType: "Serum", laboratoryMethod: "LC-MS" }, measurements: { citrate: measurement } });
 
 test("missing ranges never imply movement into or out of range", () => {
   const high = visit("high", "2026-01-01");
@@ -27,8 +29,8 @@ test("missing ranges never imply movement into or out of range", () => {
   const normal = visit("normal", "2026-03-01", result({ value: "5" }));
   assert.equal(metaboliteChanges(high, normal)[0].classification, "improved");
   assert.equal(metaboliteChanges(normal, high)[0].classification, "new");
-  assert.equal(metaboliteChanges(high, high)[0].classification, "persistent");
-  assert.equal(metaboliteChanges(normal, normal)[0].classification, "changed");
+  assert.equal(metaboliteChanges(high, { ...high, id: "repeat-high" })[0].classification, "persistent");
+  assert.equal(metaboliteChanges(normal, { ...normal, id: "repeat-normal" })[0].classification, "changed");
   assert.equal(metaboliteChanges(high, normal, "doctor")[0].classification, "range-needed");
 });
 
@@ -69,13 +71,13 @@ test("explicit measured state takes precedence over a stale legacy flag", () => 
 test("critical context differences cannot receive a high quality headline", () => {
   const a = { ...visit("a", "2026-01-01"), sampleContext: { specimenType: "Serum", laboratoryMethod: "LC-MS", collectionKind: "Spot", collectionTime: "08:00", fastingHours: "10", exercise: "None", recentIllness: "None", medicationContext: "None" } };
   for (const [field, value] of [["specimenType", "Whole blood"], ["laboratoryMethod", "GC-MS"]]) {
-    const quality = comparisonQuality(a, { ...a, sampleContext: { ...a.sampleContext, [field]: value } });
+    const quality = comparisonQuality(a, { ...a, id: "b", sampleContext: { ...a.sampleContext, [field]: value } });
     assert.equal(quality.matchScore, 89);
     assert.equal(quality.level, "limited");
     assert.equal(quality.score, 54);
   }
   const urine = { ...a, sampleContext: { ...a.sampleContext, specimenType: "Urine", urineNormalization: "Creatinine" } };
-  assert.equal(comparisonQuality(urine, { ...urine, sampleContext: { ...urine.sampleContext, urineNormalization: "Uncorrected" } }).level, "limited");
+  assert.equal(comparisonQuality(urine, { ...urine, id: "b", sampleContext: { ...urine.sampleContext, urineNormalization: "Uncorrected" } }).level, "limited");
 });
 
 test("food history ends at the loaded examination, with no future predecessor", () => {
@@ -110,4 +112,74 @@ test("rendered clinician report is disabled for demo and single-visit timelines"
     assert.match(html, /Clinician reports are unavailable for fictional data/);
   }
   assert.match(render(false, datasets), /<button class="button primary">Clinician report<\/button>/);
+});
+
+test("self comparison never establishes a repeated pattern", () => {
+  const a = visit("same", "2026-01-01");
+  assert.deepEqual(metaboliteChanges(a, a), []);
+  assert.deepEqual(metaboliteChanges(a, { ...a }), []);
+  assert.equal(comparisonQuality(a, { ...a }).level, "insufficient");
+  assert.equal(metaboliteChanges(a, { ...a, id: "different" })[0].classification, "persistent");
+  const html = renderToStaticMarkup(createElement(Dashboard, { datasets: [a, { ...a, id: "different" }], current: a, isDemo: false, rangeBasis: "lab", onLoad() {}, onEdit() {} }));
+  assert.match(html, /Same date · different examinations/);
+});
+
+test("food history requires compatible recorded specimen, method and urine context", () => {
+  const a = visit("a", "2026-01-01");
+  const b = visit("b", "2026-02-01");
+  for (const context of [{ specimenType: "Urine", laboratoryMethod: "LC-MS" }, { specimenType: "Serum", laboratoryMethod: "Other" }, {}]) {
+    assert.equal(buildFoodDiscussionGuide({ ...b, sampleContext: context }, "lab", [a])[0].historyKind, "context-review");
+  }
+  const urine = { specimenType: "Urine", laboratoryMethod: "GC-MS", urineNormalization: "Creatinine" };
+  assert.equal(buildFoodDiscussionGuide({ ...b, sampleContext: { ...urine, urineNormalization: "Uncorrected" } }, "lab", [{ ...a, sampleContext: urine }])[0].historyKind, "context-review");
+  assert.equal(buildFoodDiscussionGuide(b, "lab", [a])[0].historyKind, "recurring");
+});
+
+test("date validation rejects impossible dates and preserves valid leap days", () => {
+  for (const date of ["2026-02-31", "2025-02-29", "2026-31-12", "nonsense"]) {
+    assert.equal(validSampleDate(date), false);
+    assert.ok(examinationValidationIssues({ sampleDate: date }).length);
+  }
+  assert.equal(validSampleDate("2024-02-29"), true);
+  assert.deepEqual(examinationValidationIssues({ sampleDate: "" }), []);
+  for (const date of ["31/02/2026", "12/31/2026", "2026-02-31"]) {
+    assert.throws(() => importDatasetCsv(`Metabolite,Result,Sample date\nCitrate,12,${date}`, "date.csv"), /Invalid date/);
+  }
+  assert.equal(importDatasetCsv("Metabolite,Result,Sample date\nCitrate,12,29/02/2024", "date.csv").dataset.sampleDate, "2024-02-29");
+});
+
+test("invalid outcomes are rejected on import and excluded from numerical charts", () => {
+  for (const score of ["0", "99", "-2", "bad"]) {
+    assert.equal(outcomeValue("energy", score), null);
+    assert.ok(examinationValidationIssues({ outcomes: { energy: score } }).length);
+    assert.throws(() => importDatasetCsv(`Metabolite,Result,Energy score\nCitrate,12,${score}`, "score.csv"), /score from 1 to 10/);
+  }
+  assert.equal(outcomeValue("energy", "10"), 10);
+  assert.equal(outcomeValue("weightKg", "-1"), null);
+  assert.equal(outcomeValue("weightKg", "75,5"), 75.5);
+  const a = { ...visit("a", "2026-01-01"), outcomes: { energy: "99" } };
+  const html = renderToStaticMarkup(createElement(Dashboard, { datasets: [a, visit("b", "2026-02-01")], current: a, isDemo: false, rangeBasis: "lab", onLoad() {}, onEdit() {} }));
+  assert.doesNotMatch(html, /height:990%/);
+  assert.match(html, /energy: enter a score from 1 to 10/);
+});
+
+test("readiness identifies missing units rather than reporting complete readiness", () => {
+  const a = visit("a", "2026-01-01", result({ unit: "" }));
+  const b = visit("b", "2026-02-01", result({ unit: "" }));
+  const html = renderToStaticMarkup(createElement(Dashboard, { datasets: [a, b], current: a, isDemo: false, rangeBasis: "lab", onLoad() {}, onEdit() {} }));
+  assert.doesNotMatch(html, /Data readiness score 100 percent/);
+  assert.match(html, /2 measured results have no recorded unit/);
+});
+
+test("handoffs retain the actual range basis, endpoints, values and units", () => {
+  const a = visit("a", "2026-01-01", result({ doctorLow: "20", doctorHigh: "30" }));
+  const b = visit("b", "2026-02-01", result({ value: "22", doctorLow: "20", doctorHigh: "30" }));
+  const lab = handoffMeasurementLines(a, b, "lab").join("\n");
+  const doctor = handoffMeasurementLines(a, b, "doctor").join("\n");
+  assert.match(lab, /Range basis: Laboratory range/);
+  assert.match(lab, /range 0 to 10 mmol\/L/);
+  assert.match(doctor, /Range basis: Doctor target/);
+  assert.match(doctor, /12 mmol\/L \(range 20 to 30 mmol\/L; low\)/);
+  assert.match(doctor, /22 mmol\/L \(range 20 to 30 mmol\/L; normal\)/);
+  assert.match(doctor, /Moved into range/);
 });

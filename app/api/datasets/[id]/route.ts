@@ -1,4 +1,5 @@
 import { ensureDatasetSchema, ensureRevisionSchema, getD1 } from "../../../../db";
+import { examinationValidationIssues } from "../../../../lib/examination-validation";
 import {
   measurementValidationIssues,
   normalizeMeasurementsForStorage,
@@ -35,6 +36,8 @@ export async function PUT(
   const { id } = await context.params;
   try {
     const payload = (await request.json()) as Partial<DatasetPayload>;
+    const issues = examinationValidationIssues(payload);
+    if (issues.length) return Response.json({ error: issues.join(" ") }, { status: 400 });
     const name = cleanText(payload.name, 120);
     if (!name) {
       return Response.json(

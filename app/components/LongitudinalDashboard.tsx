@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import MetaboliteTooltip from "./MetaboliteTooltip";
 import ModalDrawer from "./ModalDrawer";
+import { examinationValidationIssues, outcomeValue, outcomeResultLabel, validSampleDate } from "../../lib/examination-validation";
+import { handoffMeasurementLines } from "../../lib/clinician-handoff";
 import {
   comparableOutcomeChange,
   comparisonQuality,
@@ -10,6 +12,7 @@ import {
   metaboliteChanges,
   normalizeLongitudinalDataset,
   sortedDatasets,
+  sameExamination,
 } from "../../lib/longitudinal";
 import {
   CATEGORY_ORDER,
@@ -228,6 +231,7 @@ const DEMO_SERIES: DatasetPayload[] = [
 
 function dateLabel(value: string) {
   if (!value) return "Date not recorded";
+  if (!validSampleDate(value)) return "Invalid date — review examination";
   const date = new Date(`${value}T00:00:00`);
   return Number.isNaN(date.getTime())
     ? value
@@ -244,7 +248,7 @@ function idFor(dataset: DatasetPayload, index: number) {
 
 function elapsedLabel(baseline: DatasetPayload | undefined, item: DatasetPayload, index: number) {
   if (index === 0) return "Baseline";
-  if (!baseline?.sampleDate || !item.sampleDate) return `Follow-up ${index}`;
+  if (!baseline || !validSampleDate(baseline.sampleDate) || !validSampleDate(item.sampleDate)) return `Follow-up ${index}`;
   const start = new Date(`${baseline.sampleDate}T00:00:00Z`).getTime();
   const end = new Date(`${item.sampleDate}T00:00:00Z`).getTime();
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
@@ -255,12 +259,13 @@ function elapsedLabel(baseline: DatasetPayload | undefined, item: DatasetPayload
 }
 
 function comparisonSpanLabel(from: DatasetPayload | undefined, to: DatasetPayload | undefined) {
-  if (!from?.sampleDate || !to?.sampleDate) return "Dates incomplete";
+  if (sameExamination(from, to)) return "Same examination — choose another";
+  if (!from || !to || !validSampleDate(from.sampleDate) || !validSampleDate(to.sampleDate)) return "Dates incomplete or invalid";
   const start = new Date(`${from.sampleDate}T00:00:00Z`).getTime();
   const end = new Date(`${to.sampleDate}T00:00:00Z`).getTime();
   if (!Number.isFinite(start) || !Number.isFinite(end)) return "Dates incomplete";
   const days = Math.round(Math.abs(end - start) / 86_400_000);
-  if (days === 0) return "Same examination";
+  if (days === 0) return "Same date · different examinations";
   const span = days < 45 ? `${days} day${days === 1 ? "" : "s"}` : `${Math.max(1, Math.round(days / 30.4375))} months`;
   return end < start ? `${span} · reverse order` : `${span} apart`;
 }
@@ -422,13 +427,16 @@ export default function LongitudinalDashboard({
   const improved = changes.filter((item) => item.classification === "improved");
   const newlyOutside = changes.filter((item) => item.classification === "new");
   const persistent = changes.filter((item) => item.classification === "persistent");
-  const outcomeChange = comparableOutcomeChange(
+  const selfComparison = sameExamination(earlier, later);
+  const outcomeChange = selfComparison ? null : comparableOutcomeChange(
     earlier?.outcomes,
     later?.outcomes,
   );
   const maxChange = Math.max(...changes.map((item) => Math.abs(item.percent ?? 0)), 1);
   const qualityAudit = useMemo(() => {
-    const missingDates = timeline.filter((item) => !item.sampleDate).length;
+    const missingDates = timeline.filter((item) => !validSampleDate(item.sampleDate)).length;
+    const invalidFields = [...new Set(timeline.flatMap(examinationValidationIssues))];
+    const missingUnits = timeline.reduce((total, item) => total + Object.values(item.measurements).filter((measurement) => measuredNumericValue(measurement) !== null && !measurement.unit?.trim()).length, 0);
     const dateCounts = new Map<string, number>();
     timeline.forEach((item) => { if (item.sampleDate) dateCounts.set(item.sampleDate, (dateCounts.get(item.sampleDate) ?? 0) + 1); });
     const duplicateDates = [...dateCounts.values()].filter((count) => count > 1).length;
@@ -438,15 +446,17 @@ export default function LongitudinalDashboard({
       const hasRange = rangeBasis === "lab" ? measurement.low || measurement.high : measurement.doctorLow || measurement.doctorHigh;
       return value !== null && !hasRange;
     }).length, 0);
-    const mixedUnits = METABOLITES.filter((definition) => new Set(timeline.map((item) => item.measurements[definition.id]?.unit?.trim()).filter(Boolean)).size > 1).length;
+    const mixedUnits = METABOLITES.filter((definition) => new Set(timeline.filter((item) => measuredNumericValue(item.measurements[definition.id]) !== null).map((item) => item.measurements[definition.id]?.unit?.trim().toLowerCase()).filter(Boolean)).size > 1).length;
     const issues = [
-      missingDates ? `${missingDates} examination${missingDates === 1 ? " is" : "s are"} missing a date` : "",
+      missingDates ? `${missingDates} examination dates are missing or invalid` : "",
+      missingUnits ? `${missingUnits} measured results have no recorded unit` : "",
+      ...invalidFields,
       duplicateDates ? `${duplicateDates} duplicate examination date${duplicateDates === 1 ? "" : "s"}` : "",
       methods.size > 1 ? `${methods.size} different laboratory methods recorded` : "",
       missingRanges ? `${missingRanges} measured result${missingRanges === 1 ? " has" : "s have"} no selected range` : "",
       mixedUnits ? `${mixedUnits} metabolite${mixedUnits === 1 ? " has" : "s have"} incompatible units across visits` : "",
     ].filter(Boolean);
-    return { issues, score: Math.max(0, 100 - missingDates * 12 - duplicateDates * 10 - Math.max(0, methods.size - 1) * 8 - Math.min(35, missingRanges * 2) - Math.min(25, mixedUnits * 5)) };
+    return { issues, score: Math.max(0, 100 - missingDates * 12 - duplicateDates * 10 - Math.max(0, methods.size - 1) * 8 - Math.min(35, missingRanges * 2) - Math.min(25, mixedUnits * 5) - Math.min(25, missingUnits * 5) - Math.min(25, invalidFields.length * 5)) };
   }, [rangeBasis, timeline]);
   const filteredChanges = changes.filter((item) => {
     const definition = METABOLITES.find((candidate) => candidate.id === item.id);
@@ -514,6 +524,7 @@ export default function LongitudinalDashboard({
 
   async function downloadEncryptedClinicianPackage() {
     if (usingDemo) return;
+    if (selfComparison) return;
     if (sharePassphrase.length < 12) { setShareMessage("Use a passphrase of at least 12 characters."); return; }
     if (sharePassphrase !== sharePassphraseAgain) { setShareMessage("The two passphrases do not match."); return; }
     const lines = [
@@ -521,18 +532,21 @@ export default function LongitudinalDashboard({
       `Created: ${new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short" }).format(new Date())}`,
       "",
       `Comparison: ${earlier?.name ?? "Not recorded"} (${dateLabel(earlier?.sampleDate ?? "")}) → ${later?.name ?? "Not recorded"} (${dateLabel(later?.sampleDate ?? "")})`,
+      `Range basis: ${rangeBasis === "lab" ? "Laboratory range" : "Doctor target"}`,
+      `Comparison cautions: ${quality.reasons.join(" ")}`,
       `Comparison quality: ${quality.label} · context recorded ${quality.completenessScore}% · recorded context matching ${quality.matchScore === null ? "not available" : `${quality.matchScore}%`} · ${comparisonSpanLabel(earlier, later)}`,
       `Comparable outcome change: ${outcomeChange ? `${outcomeChange.delta >= 0 ? "+" : ""}${displayNumber(outcomeChange.delta)} across ${outcomeChange.domains.join(", ")}` : "Not available; no scored outcome domain was recorded at both examinations"}`,
       "",
     ];
     if (reportSections.comparison) {
+      lines.push(...handoffMeasurementLines(earlier, later, rangeBasis));
       lines.push("MEASURED CHANGES", ...changes.map((item) => `${item.name}: ${item.percent === null ? displayNumber(item.delta) : `${item.percent >= 0 ? "+" : ""}${displayNumber(item.percent)}%`} · ${item.classification.replace("new", "newly outside").replace("range-needed", "range needed for classification")}`), "");
     }
     if (reportSections.context) {
       lines.push("COLLECTION AND INTERVENTION CONTEXT", `Earlier laboratory: ${earlier?.labName || "Not recorded"}`, `Later laboratory: ${later?.labName || "Not recorded"}`, `Later method: ${later?.sampleContext?.laboratoryMethod || "Not recorded"}`, `Intervention: ${later?.intervention?.planName || "Not recorded"}`, `Foods increased: ${later?.intervention?.foodsIncreased || "Not recorded"}`, `Foods reduced: ${later?.intervention?.foodsReduced || "Not recorded"}`, `Medication changes: ${later?.intervention?.medicationChanges || "Not recorded"}`, "");
     }
     if (reportSections.outcomes) {
-      lines.push("PATIENT OUTCOMES", ...OUTCOME_SERIES.map((definition) => `${definition.label}: ${timeline.map((item) => `${item.name} ${item.outcomes?.[definition.key] || "—"}${definition.unit}`).join(" · ")}`), "");
+      lines.push("PATIENT OUTCOMES", ...OUTCOME_SERIES.map((definition) => `${definition.label}: ${timeline.map((item) => `${item.name} ${outcomeResultLabel(definition.key, item.outcomes?.[definition.key], definition.unit)}`).join(" · ")}`), "");
     }
     if (reportSections.trajectory) {
       lines.push(`${favouritesOnly ? "FAVOURITE" : trendCategory.toUpperCase()} METABOLITE TRAJECTORY`, ...trendMetabolites.map((definition) => `${definition.name}: ${timeline.map((item) => `${item.name} ${measurementResultLabel(item.measurements[definition.id])}`).join(" · ")}`), "");
@@ -596,7 +610,7 @@ export default function LongitudinalDashboard({
           >
             Export comparison CSV
           </button>
-          <button className="button primary" disabled={usingDemo} title={usingDemo ? "Save and select at least two real examinations to create a clinician report" : undefined} onClick={() => { if (!usingDemo) setReportOpen(true); }}>
+          <button className="button primary" disabled={usingDemo || selfComparison} title={usingDemo || selfComparison ? "Save and select two different real examinations to create a clinician report" : undefined} onClick={() => { if (!usingDemo && !selfComparison) setReportOpen(true); }}>
             Clinician report
           </button>
         </div>
@@ -808,7 +822,7 @@ export default function LongitudinalDashboard({
         </div>
         <div className="outcome-trend-grid">
           {OUTCOME_SERIES.map((definition) => {
-            const values = timeline.map((item) => parseLocalizedNumber(item.outcomes?.[definition.key]));
+            const values = timeline.map((item) => outcomeValue(definition.key, item.outcomes?.[definition.key]));
             const validValues = values.filter((value): value is number => value !== null);
             const maximum = "maximum" in definition ? definition.maximum : Math.max(...validValues, 1);
             const minimum = "maximum" in definition ? 0 : Math.min(...validValues, 0);
@@ -820,7 +834,7 @@ export default function LongitudinalDashboard({
                   {timeline.map((item, index) => {
                     const value = values[index];
                     const height = value === null ? 4 : Math.max(8, ((value - minimum) / span) * 100);
-                    return <span key={idFor(item, index)} title={`${item.name}: ${value ?? "not recorded"}${definition.unit}`}><i style={{ height: `${height}%` }} /></span>;
+                    return <span key={idFor(item, index)} title={`${item.name}: ${outcomeResultLabel(definition.key, item.outcomes?.[definition.key], definition.unit)}`}><i style={{ height: `${height}%` }} /></span>;
                   })}
                 </div>
                 <div className="outcome-mini-values">
@@ -1009,7 +1023,7 @@ export default function LongitudinalDashboard({
         <button className="button secondary" onClick={onEdit}>Review current examination</button>
       </div>
 
-      {reportOpen && !usingDemo && (
+      {reportOpen && !usingDemo && !selfComparison && (
         <ModalDrawer labelledBy="report-title" onClose={() => setReportOpen(false)}>
           <section className="report-drawer">
             <header className="drawer-header">

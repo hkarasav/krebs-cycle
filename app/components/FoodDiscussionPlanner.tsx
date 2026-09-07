@@ -198,6 +198,7 @@ export default function FoodDiscussionPlanner({
             <option value="newly-outside">Newly outside</option>
             <option value="mixed">Mixed</option>
             <option value="units-mixed">Units differ</option>
+            <option value="context-review">Context needs review</option>
             <option value="single">Single examination</option>
           </select>
         </label>

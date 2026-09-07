@@ -1,3 +1,4 @@
+import { examinationValidationIssues, validSampleDate } from "./examination-validation";
 import {
   METABOLITES,
   normalizeMeasurement,
@@ -207,12 +208,15 @@ function csvDetectionState(value: string, notDetected: boolean): DetectionState 
 
 function isoDate(value: string) {
   const trimmed = value.trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
-
+  if (!trimmed) return "";
+  if (validSampleDate(trimmed)) return trimmed;
   const match = trimmed.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
-  if (!match) return "";
-  const [, day, month, year] = match;
-  return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+  if (match) {
+    const [, day, month, year] = match;
+    const iso = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+    if (validSampleDate(iso)) return iso;
+  }
+  throw new Error(`Invalid date "${trimmed}". Use a real YYYY-MM-DD or day/month/year date; month-first dates must be converted to YYYY-MM-DD.`);
 }
 
 function metadataBeforeHeader(rows: string[][], headerIndex: number) {
@@ -448,7 +452,7 @@ export function importDatasetCsv(
     ...metadataBeforeHeader(detected.rows, headerIndex),
   ]);
   const fallbackName = fileName.replace(/\.csv$/i, "").trim();
-  return {
+  const result = {
     dataset: {
       name: metadata.get("dataset") || fallbackName || "Imported dataset",
       sampleDate: isoDate(metadata.get("sample date") ?? ""),
@@ -496,4 +500,7 @@ export function importDatasetCsv(
     skippedAnalytes,
     restoredContext: metadata.size > 0,
   };
+  const issues = examinationValidationIssues(result.dataset);
+  if (issues.length) throw new Error(`Correct the CSV examination fields. ${issues.join(" ")}`);
+  return result;
 }

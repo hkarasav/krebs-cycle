@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { nextTabIndex } from "../../lib/tab-navigation";
 import LongitudinalDashboard from "./LongitudinalDashboard";
+import { examinationValidationIssues, validSampleDate } from "../../lib/examination-validation";
 import ModalDrawer from "./ModalDrawer";
 import FoodDiscussionPlanner from "./FoodDiscussionPlanner";
 import MetaboliteTooltip from "./MetaboliteTooltip";
@@ -157,6 +158,7 @@ function datasetCopy(dataset: DatasetPayload): DatasetPayload {
 
 function formattedDate(value?: string) {
   if (!value) return "No sample date";
+  if (!value.includes("T") && !value.includes(" ") && !validSampleDate(value)) return "Invalid date — review examination";
   const parsed = new Date(value.includes("T") || value.includes(" ") ? value.replace(" ", "T") : `${value}T00:00:00`);
   return Number.isNaN(parsed.getTime())
     ? value
@@ -1432,9 +1434,9 @@ function DatasetDrawer({
       )
       .sort((left, right) => {
         if (datasetSort === "name") return left.name.localeCompare(right.name);
-        if (!left.sampleDate && !right.sampleDate) return left.name.localeCompare(right.name);
-        if (!left.sampleDate) return 1;
-        if (!right.sampleDate) return -1;
+        if (!validSampleDate(left.sampleDate) && !validSampleDate(right.sampleDate)) return left.name.localeCompare(right.name);
+        if (!validSampleDate(left.sampleDate)) return 1;
+        if (!validSampleDate(right.sampleDate)) return -1;
         return datasetSort === "newest"
           ? right.sampleDate.localeCompare(left.sampleDate)
           : left.sampleDate.localeCompare(right.sampleDate);
@@ -1952,7 +1954,7 @@ export default function KrebsExplorer() {
       setEntryOpen(true);
       return;
     }
-    const measurementIssues = measurementValidationIssues(dataset.measurements);
+    const measurementIssues = [...measurementValidationIssues(dataset.measurements), ...examinationValidationIssues(dataset)];
     if (measurementIssues.length) {
       const shown = measurementIssues.slice(0, 4).join(" ");
       const remaining = measurementIssues.length - 4;
@@ -2028,7 +2030,7 @@ export default function KrebsExplorer() {
   }
 
   function startFromLatest() {
-    const latest = [...datasets].sort((left, right) => (right.sampleDate || "").localeCompare(left.sampleDate || ""))[0];
+    const latest = datasets.filter((item) => validSampleDate(item.sampleDate)).sort((left, right) => right.sampleDate.localeCompare(left.sampleDate))[0];
     if (!latest) return newDataset();
     startFromDataset(latest);
   }

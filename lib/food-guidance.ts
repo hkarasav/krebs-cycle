@@ -1,4 +1,6 @@
 import { getMetaboliteInterpretation } from "./interpretations";
+import { historyContextIssues } from "./longitudinal";
+import { validSampleDate } from "./examination-validation";
 import {
   METABOLITES,
   measurementStatus,
@@ -20,6 +22,7 @@ export type FoodHistoryKind =
   | "newly-outside"
   | "mixed"
   | "units-mixed"
+  | "context-review"
   | "single";
 
 export type FoodHistoryPoint = {
@@ -248,7 +251,7 @@ function combinedTimeline(current: DatasetPayload, datasets: DatasetPayload[]) {
   for (const item of datasets) {
     // History ends at the selected examination, never at a future saved visit.
     // Same-day and undated visits cannot establish an earlier/later order.
-    if (!current.sampleDate || !item.sampleDate || item.sampleDate >= current.sampleDate || (current.id && item.id === current.id)) continue;
+    if (!validSampleDate(current.sampleDate) || !validSampleDate(item.sampleDate) || item.sampleDate >= current.sampleDate || (current.id && item.id === current.id)) continue;
     unique.set(item.id ? `id:${item.id}` : `visit:${item.name}|${item.sampleDate}`, item);
   }
   unique.set(
@@ -305,6 +308,17 @@ function metaboliteHistory(
       history: points,
       historyKind: "units-mixed" as const,
       historySummary: "Units are missing or differ across examinations, so the values are shown but not trend-prioritized.",
+    };
+  }
+  const scoredIds = new Set(points.map((point) => point.key));
+  const contextMismatch = combinedTimeline(current, datasets).some((item, index) =>
+    scoredIds.has(item.id ?? `${item.name}-${item.sampleDate}-${index}`) && historyContextIssues(item, current).length > 0,
+  );
+  if (contextMismatch) {
+    return {
+      history: points,
+      historyKind: "context-review" as const,
+      historySummary: "Context needs review: specimen type, laboratory method or urine normalisation is missing or differs. Values are shown without a recurring or newly outside classification.",
     };
   }
   if (abnormalCount >= 2) {
@@ -407,6 +421,7 @@ export function buildFoodDiscussionGuide(
       "newly-outside": 1,
       mixed: 2,
       "units-mixed": 3,
+      "context-review": 3,
       single: 4,
     };
     if (priority[left.historyKind] !== priority[right.historyKind]) {

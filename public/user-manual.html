@@ -68,7 +68,7 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.25</p>
+<p><strong>Manual version:</strong> 1.26</p>
 <p><strong>Last reviewed:</strong> 7 September 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -130,8 +130,10 @@
 <li>Select <strong>Save dataset</strong>.</li>
 </ol>
 <p>The <strong>Sample date</strong> field follows your browser's date format, which may be day/month/year or month/day/year. Check the day, month and year before saving. The stored calendar date and CSV date format are unchanged.</p>
+<p>Sample and intervention start dates must be real calendar dates. Blank dates remain allowed but do not establish timing. CSV imports accept YYYY-MM-DD or day/month/year (also with dots or hyphens); convert month-first dates to YYYY-MM-DD before importing to avoid ambiguity. Invalid supplied dates stop the import rather than being silently repaired or removed. Existing invalid saved dates are flagged for correction, sorted after dated examinations, and excluded from elapsed-time and food-history calculations.</p>
 <h3 id="start-from-the-latest-examination">Start from the latest examination</h3>
 <p>Use <strong>From latest</strong> when the next examination comes from the same laboratory and uses the same reporting format.</p>
+<p>“Latest” uses only examinations with a valid sample date. If none has a valid date, it starts a blank examination; use <strong>Saved → Use as template</strong> to explicitly choose an undated record instead.</p>
 <p>MitoTrace carries forward:</p>
 <ul>
 <li>laboratory name;</li>
@@ -186,6 +188,7 @@
 <h3 id="patient-outcomes">Patient outcomes</h3>
 <p>Scores can be recorded for energy, sleep, digestion, mood, exercise tolerance, and pain. Weight, waist circumference, and the patient’s primary goals can also be recorded.</p>
 <p>Use the same scoring approach at each examination. Pain is displayed as reported; a lower value may be preferable.</p>
+<p>The six outcome scores must be numbers from 1 to 10; weight and waist must be positive numbers. These checks apply during CSV import and saving, including private storage. Existing invalid values are not rewritten: they are excluded from numerical charts and summaries, identified in the data-quality review, and labelled as invalid in encrypted reports. Correct them against the original examination before saving again.</p>
 <h2 id="entering-metabolite-results">6. Entering metabolite results</h2>
 <h3 id="measurement-fields">Measurement fields</h3>
 <p>For each metabolite, enter only information present on the report or explicitly supplied by the clinician:</p>
@@ -279,6 +282,7 @@
 <li>Use the swap button to reverse them when required.</li>
 </ol>
 <p>MitoTrace shows the time between examinations and identifies same-examination or reverse-order comparisons.</p>
+<p>Choose two different examinations. Selecting a record on both sides produces no measured-change or repeated-pattern classification, no outcome change, and disables comparison CSV and clinician report creation. Two distinct records collected on the same day are labelled <strong>Same date · different examinations</strong>, not “Same examination”; identical dates alone do not establish a follow-up sequence.</p>
 <h3 id="comparison-quality">Comparison quality</h3>
 <p>The comparison-quality panel displays two separate percentages:</p>
 <ul>
@@ -360,9 +364,10 @@
 <li><strong>Newly outside:</strong> The previous scored examination was within range and the current examination is outside range.</li>
 <li><strong>Mixed:</strong> The recorded history does not form a simple recurring or newly outside pattern.</li>
 <li><strong>Units differ:</strong> Historical values are displayed, but the card is not trend-prioritised because the units are not directly comparable.</li>
+<li><strong>Context needs review:</strong> Specimen type or laboratory method is missing or differs across scored visits, or applicable urine normalisation is missing or differs. Historical values remain visible without a recurring or newly outside classification. Equal units alone do not establish comparable specimens or methods.</li>
 <li><strong>Single examination:</strong> Only one scored value is available.</li>
 </ul>
-<p>Recurring patterns appear before newly outside, mixed, mixed-unit, and single-examination cards. Within each card, the value strip shows the date, value, unit, and status for every scored examination. Each examination is classified against its own recorded selected range; MitoTrace does not reuse the current range for older results.</p>
+<p>Recurring patterns appear before newly outside, mixed, mixed-unit/context-review, and single-examination cards. The <strong>Longitudinal pattern</strong> filter includes <strong>Context needs review</strong>. Within each card, the value strip shows the date, value, unit, and status for every scored examination. Each examination is classified against its own recorded selected range; MitoTrace does not reuse the current range for older results. Matching recorded specimen, method and applicable urine normalisation is a conservative prerequisite, not proof of clinical comparability.</p>
 <p>This ordering prioritises review, not medical severity. A newly abnormal or single extreme result can still require urgent clinical attention, while a recurring mild flag may reflect stable collection, method, diet, medicine, or physiology rather than disease.</p>
 <h3 id="using-context-readiness">Using context readiness</h3>
 <p>Each expanded card checks whether nine interpretation details are recorded for the current examination:</p>
@@ -440,11 +445,12 @@
 <h2 id="data-quality-centre">14. Data-quality centre</h2>
 <p>The readiness score checks for:</p>
 <ul>
-<li>missing examination dates;</li>
+<li>missing or invalid examination dates;</li>
 <li>duplicate dates;</li>
 <li>different laboratory methods;</li>
 <li>measured results without the selected range; and</li>
-<li>incompatible units across visits.</li>
+<li>missing units and incompatible units across measured visits; and</li>
+<li>invalid outcome scores, weight, waist, or intervention dates.</li>
 </ul>
 <p>Select <strong>Review current examination</strong> to correct the loaded examination. A high readiness score improves organisation and comparability but does not validate the medical meaning of the data.</p>
 <h2 id="creating-a-clinician-report">15. Creating a clinician report</h2>
@@ -468,6 +474,7 @@
 <p>The interpretation boundary is retained in the report.</p>
 <h2 id="creating-an-encrypted-clinician-package">16. Creating an encrypted clinician package</h2>
 <p>An encrypted package keeps the site owner-only while allowing a report file to be shared separately.</p>
+<p>The handoff always names the selected <strong>Laboratory range</strong> or <strong>Doctor target</strong> basis and includes comparison-quality cautions. When measured changes are included, each comparable metabolite lists both reported values, units, selected range endpoints (including one-sided limits or “Not recorded”), and statuses. The range basis is preserved even when comparison details are deselected. This context enables review; it does not validate the ranges or establish a diagnosis.</p>
 <ol>
 <li>Open <strong>Clinician report</strong> and select the desired report sections.</li>
 <li>Enter a strong passphrase of at least 12 characters.</li>
@@ -534,6 +541,7 @@
 <li>Check the selected range basis.</li>
 <li>Review units, sample type, laboratory method, and reference intervals.</li>
 <li>Use the data-quality centre and comparison-quality reasons.</li>
+<li>Choose two distinct saved examinations; a record compared with itself cannot demonstrate persistence.</li>
 </ul>
 <p>If an earlier “improved” result now says <strong>Range needed for classification</strong>, one examination lacks the selected range. Enter only a range supported by the laboratory or clinician; the app no longer treats an unclassified result as within range. If the headline warns about specimen, method or normalisation differences despite a high matching percentage, review that difference before interpreting numerical changes. Previously downloaded reports are unchanged; regenerate them to use these corrections.</p>
 <h3 id="clinician-report-is-unavailable">Clinician report is unavailable</h3>
@@ -552,6 +560,8 @@
 <p>This is intentional. MitoTrace could not support a metabolite-specific food change from that isolated result. Expand the card to review why, what context is missing, and the evidence source. Do not treat the absence of a food suggestion as proof that the result is unimportant.</p>
 <h3 id="the-food-guide-says-units-differ">The food guide says units differ</h3>
 <p>The historical values use different units or at least one scored examination has no unit. MitoTrace displays the recorded values but does not use them to prioritise a longitudinal pattern. Check each laboratory report and correct units only when the source report confirms the change; do not convert or guess units inside MitoTrace without an approved clinical method.</p>
+<h3 id="the-food-guide-says-context-needs-review">The food guide says Context needs review</h3>
+<p>Check specimen type, laboratory method and applicable urine normalisation in each scored examination. A serum result and a urine result are not grouped as recurring merely because their units match. Enter missing details only from reliable records; genuine differences should remain visible for clinician review.</p>
 <h3 id="the-food-guide-says-no-curated-food-example-remains">The food guide says no curated food example remains</h3>
 <p>The current dietary-pattern or example-exclusion settings hid every curated example for that card. Expand <strong>Food fit settings</strong> to review or reset the filters. Do not treat the empty list as evidence that the metabolite is unimportant, and do not substitute a different food automatically. A registered dietitian can help identify a suitable option when restriction or allergy safety is complex.</p>
 <h3 id="a-context-readiness-item-says-clarify">A context-readiness item says Clarify</h3>

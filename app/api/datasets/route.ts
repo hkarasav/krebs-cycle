@@ -6,6 +6,7 @@ import {
   type Measurement,
 } from "../../../lib/metabolism";
 import { normalizeLongitudinalDataset } from "../../../lib/longitudinal";
+import { examinationValidationIssues } from "../../../lib/examination-validation";
 
 type DatasetRow = {
   id: string;
@@ -74,6 +75,8 @@ function toDataset(row: DatasetRow): DatasetPayload {
 }
 
 function validatePayload(payload: Partial<DatasetPayload>) {
+  const issues = examinationValidationIssues(payload);
+  if (issues.length) return { error: issues.join(" ") } as const;
   const name = payload.name?.trim() ?? "";
   if (!name) return { error: "Give this dataset a name." } as const;
   if (name.length > 120) {
