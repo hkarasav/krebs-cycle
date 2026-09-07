@@ -1,8 +1,8 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.24
+**Manual version:** 1.25
 
-**Last reviewed:** 3 September 2026
+**Last reviewed:** 7 September 2026
 
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
@@ -126,6 +126,8 @@ These details contribute to the comparison-quality review. MitoTrace reports **C
 
 The headline label uses the more conservative of context completeness and recorded-context matching, so a few matching fields cannot hide substantial missing context. These measures describe documentation and recorded comparability; they are not confidence intervals, statistical-significance tests, or medical-certainty scores.
 
+A recorded difference in specimen type, laboratory method, or urine normalisation also caps the comparison-quality score at 54 and prevents a closely-matching headline. The separate percentages still describe the recorded fields; a high matching percentage does not override a critical difference. This is a conservative documentation rule, not a validated clinical score or proof that equal wording makes measurements comparable.
+
 ### Diet and intervention
 
 The intervention area can record:
@@ -175,6 +177,8 @@ Use the appropriate non-numeric state instead of inventing a numerical value:
 - Present but not quantifiable
 - Above reportable range
 
+These states remain distinct in the editor, cycle map, trajectories, and exports. **Not tested** does not count as an entered result. Other reported non-numeric states count as recorded results, but none is treated as zero or used in numerical changes, bar heights, food flags, or paired cycle patterns. Selecting a non-numeric state clears the numerical result; enter a reported limit separately when supplied. An above-reportable-range result is not the same as a measured value above a reference interval. Old records containing only a legacy “not detected” flag retain that label; verify the original report if its exact state was not saved.
+
 ### Laboratory ranges and clinician targets
 
 Use the range selector to switch between:
@@ -190,7 +194,7 @@ Do not copy population intervals or online “optimal” ranges into the clinici
 - **Green:** Within the selected range.
 - **Amber:** Below the selected range or another mixed paired pattern, depending on context.
 - **Blue:** More context, a range, or a paired value is needed.
-- **Grey:** Not detected or not measured, depending on the chart.
+- **Grey:** A non-numeric result state, or no numerical measurement depending on the chart. Read its label to distinguish not tested, not detected, and reporting limits.
 
 A coloured flag is a question for review, not a diagnosis. Select the information button beside a metabolite to view the same interpretation notes available during data entry.
 
@@ -281,6 +285,7 @@ The review checks laboratory, specimen type, laboratory method, collection type 
 - **Moved into range:** Outside the selected range at the starting examination and inside it later.
 - **Newly outside range:** Inside initially and outside later.
 - **Persistent patterns:** Outside the selected range at both examinations.
+- **Range needed for classification:** Both numerical values and matching units are present, but at least one examination lacks the selected range. The numerical change remains visible without claiming improvement, persistence, or a newly outside result.
 - **Comparable outcome change:** Change in the average patient-reported score using only domains recorded at both selected examinations. The card states how many shared domains were compared. Lower pain or headache scores count as improvement. If no scored domain is shared, MitoTrace displays a dash instead of comparing unrelated outcomes.
 
 ### Filtering measured changes
@@ -289,7 +294,7 @@ Use **Category** and **Status** to narrow the change list. Select **Show all cha
 
 Select a metabolite name in the change list to jump directly to that metabolite in the trajectory section.
 
-Percentage changes are shown only when directly comparable values use the same units. Mixed-unit bar heights are hidden.
+Percentage changes are shown only when both numerical results have explicitly recorded, matching units (ignoring letter case and surrounding spaces). Two blank units do not establish comparability. No unit conversion is performed. Bar heights are hidden when numerical results have missing or different units.
 
 ### Exporting the selected comparison
 
@@ -297,7 +302,7 @@ Percentage changes are shown only when directly comparable values use the same u
 2. Select **Export comparison CSV**.
 3. Store or share the downloaded file using an appropriately protected location or channel.
 
-The comparison export includes every metabolite with a numerical result in both selected examinations and matching units. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.
+The comparison export includes every metabolite with a measured numerical result in both selected examinations and explicitly recorded matching units. Missing selected ranges produce the classification `range-needed`, not an improvement or newly outside claim. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.
 
 The button is unavailable while MitoTrace is showing demonstration data or when the selected examinations have no same-unit numerical metabolite results in common. The CSV describes measurements and comparison context; it does not provide a diagnosis or establish causation.
 
@@ -364,7 +369,9 @@ Each expanded card shows:
 
 ### How the complete timeline is used
 
-For each flagged metabolite in the current examination, MitoTrace also reviews its scored history across the current examination and all saved examinations:
+For each flagged metabolite in the current examination, MitoTrace reviews its scored history through the selected examination date, using the current examination and earlier dated saved examinations. Future, same-day, and undated saved examinations are excluded because they cannot establish an earlier visit. If the current examination has no date, only its own result is used. Loading an older examination therefore cannot use a future result as its predecessor.
+
+In demonstration mode, saved personal examinations are excluded from the food guide. The guide displays a fictional-data notice and downloaded demo briefs are labelled **FICTIONAL DEMONSTRATION**.
 
 - **Recurring:** The metabolite is outside its selected range in at least two scored examinations.
 - **Newly outside:** The previous scored examination was within range and the current examination is outside range.
@@ -481,6 +488,8 @@ Select **Review current examination** to correct the loaded examination. A high 
 
 ## 15. Creating a clinician report
 
+**Clinician report** is disabled for the fictional timeline. Save at least two real examinations and load a real examination to leave demonstration mode before printing a report or creating an encrypted clinician package. Demo food briefs remain separately available with explicit fictional-data labels.
+
 1. Set the desired **Compare from** and **Compare to** examinations.
 2. Choose the metabolite category or favourite view to include.
 3. Select **Clinician report**.
@@ -568,7 +577,7 @@ This file combines all saved examinations for external review and portability. T
 ### Bars are very small or hidden
 
 - A short line can mean no numerical result was recorded.
-- Bar heights are hidden when units differ across examinations.
+- Bar heights are hidden when units are missing or differ across examinations.
 - Check the values and units in the saved examinations.
 
 ### Comparison results look unexpected
@@ -577,6 +586,12 @@ This file combines all saved examinations for external review and portability. T
 - Check the selected range basis.
 - Review units, sample type, laboratory method, and reference intervals.
 - Use the data-quality centre and comparison-quality reasons.
+
+If an earlier “improved” result now says **Range needed for classification**, one examination lacks the selected range. Enter only a range supported by the laboratory or clinician; the app no longer treats an unclassified result as within range. If the headline warns about specimen, method or normalisation differences despite a high matching percentage, review that difference before interpreting numerical changes. Previously downloaded reports are unchanged; regenerate them to use these corrections.
+
+### Clinician report is unavailable
+
+The timeline is showing fictional data, either because demonstration mode is active or fewer than two real examinations are saved. Save and load real examinations before creating a clinical handoff. No saved examination is changed by this safeguard.
 
 ### My examination will not save because of measurement fields
 

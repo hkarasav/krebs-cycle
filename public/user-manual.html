@@ -68,8 +68,8 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.24</p>
-<p><strong>Last reviewed:</strong> 3 September 2026</p>
+<p><strong>Manual version:</strong> 1.25</p>
+<p><strong>Last reviewed:</strong> 7 September 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
 <p>MitoTrace is a private educational tool for recording metabolomics laboratory results and following them across repeated examinations. It brings together:</p>
@@ -169,6 +169,7 @@
 </ul>
 <p>These details contribute to the comparison-quality review. MitoTrace reports <strong>Context recorded</strong>, which describes how much applicable context is present across both examinations, separately from <strong>Matching</strong>, which describes the proportion of details recorded at both examinations that match. Urine normalisation is assessed when a urine specimen or a normalisation method is recorded. Menstrual-cycle context is assessed when it is recorded at either examination. A blank or whitespace-only recent-illness field counts as missing context, not as a confirmed absence of illness, stress, or poor sleep. It does not contribute to the matching calculation unless both examinations contain an explicit entry. Enter <strong>None</strong> only if you can confirm that none of these applied; leave unknown information blank.</p>
 <p>The headline label uses the more conservative of context completeness and recorded-context matching, so a few matching fields cannot hide substantial missing context. These measures describe documentation and recorded comparability; they are not confidence intervals, statistical-significance tests, or medical-certainty scores.</p>
+<p>A recorded difference in specimen type, laboratory method, or urine normalisation also caps the comparison-quality score at 54 and prevents a closely-matching headline. The separate percentages still describe the recorded fields; a high matching percentage does not override a critical difference. This is a conservative documentation rule, not a validated clinical score or proof that equal wording makes measurements comparable.</p>
 <h3 id="diet-and-intervention">Diet and intervention</h3>
 <p>The intervention area can record:</p>
 <ul>
@@ -208,6 +209,7 @@
 <li>Present but not quantifiable</li>
 <li>Above reportable range</li>
 </ul>
+<p>These states remain distinct in the editor, cycle map, trajectories, and exports. <strong>Not tested</strong> does not count as an entered result. Other reported non-numeric states count as recorded results, but none is treated as zero or used in numerical changes, bar heights, food flags, or paired cycle patterns. Selecting a non-numeric state clears the numerical result; enter a reported limit separately when supplied. An above-reportable-range result is not the same as a measured value above a reference interval. Old records containing only a legacy “not detected” flag retain that label; verify the original report if its exact state was not saved.</p>
 <h3 id="laboratory-ranges-and-clinician-targets">Laboratory ranges and clinician targets</h3>
 <p>Use the range selector to switch between:</p>
 <ul>
@@ -221,7 +223,7 @@
 <li><strong>Green:</strong> Within the selected range.</li>
 <li><strong>Amber:</strong> Below the selected range or another mixed paired pattern, depending on context.</li>
 <li><strong>Blue:</strong> More context, a range, or a paired value is needed.</li>
-<li><strong>Grey:</strong> Not detected or not measured, depending on the chart.</li>
+<li><strong>Grey:</strong> A non-numeric result state, or no numerical measurement depending on the chart. Read its label to distinguish not tested, not detected, and reporting limits.</li>
 </ul>
 <p>A coloured flag is a question for review, not a diagnosis. Select the information button beside a metabolite to view the same interpretation notes available during data entry.</p>
 <h2 id="importing-a-csv">8. Importing a CSV</h2>
@@ -289,19 +291,20 @@
 <li><strong>Moved into range:</strong> Outside the selected range at the starting examination and inside it later.</li>
 <li><strong>Newly outside range:</strong> Inside initially and outside later.</li>
 <li><strong>Persistent patterns:</strong> Outside the selected range at both examinations.</li>
+<li><strong>Range needed for classification:</strong> Both numerical values and matching units are present, but at least one examination lacks the selected range. The numerical change remains visible without claiming improvement, persistence, or a newly outside result.</li>
 <li><strong>Comparable outcome change:</strong> Change in the average patient-reported score using only domains recorded at both selected examinations. The card states how many shared domains were compared. Lower pain or headache scores count as improvement. If no scored domain is shared, MitoTrace displays a dash instead of comparing unrelated outcomes.</li>
 </ul>
 <h3 id="filtering-measured-changes">Filtering measured changes</h3>
 <p>Use <strong>Category</strong> and <strong>Status</strong> to narrow the change list. Select <strong>Show all changes</strong> when more than nine changes match.</p>
 <p>Select a metabolite name in the change list to jump directly to that metabolite in the trajectory section.</p>
-<p>Percentage changes are shown only when directly comparable values use the same units. Mixed-unit bar heights are hidden.</p>
+<p>Percentage changes are shown only when both numerical results have explicitly recorded, matching units (ignoring letter case and surrounding spaces). Two blank units do not establish comparability. No unit conversion is performed. Bar heights are hidden when numerical results have missing or different units.</p>
 <h3 id="exporting-the-selected-comparison">Exporting the selected comparison</h3>
 <ol>
 <li>Choose the examinations under <strong>Compare from</strong> and <strong>Compare to</strong>.</li>
 <li>Select <strong>Export comparison CSV</strong>.</li>
 <li>Store or share the downloaded file using an appropriately protected location or channel.</li>
 </ol>
-<p>The comparison export includes every metabolite with a numerical result in both selected examinations and matching units. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.</p>
+<p>The comparison export includes every metabolite with a measured numerical result in both selected examinations and explicitly recorded matching units. Missing selected ranges produce the classification <code>range-needed</code>, not an improvement or newly outside claim. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.</p>
 <p>The button is unavailable while MitoTrace is showing demonstration data or when the selected examinations have no same-unit numerical metabolite results in common. The CSV describes measurements and comparison context; it does not provide a diagnosis or establish causation.</p>
 <h2 id="individual-outcome-trajectories">11. Individual outcome trajectories</h2>
 <p>The outcomes panel charts each recorded outcome separately across examinations:</p>
@@ -350,7 +353,8 @@
 <li>the date the curated evidence registry was reviewed.</li>
 </ul>
 <h3 id="how-the-complete-timeline-is-used">How the complete timeline is used</h3>
-<p>For each flagged metabolite in the current examination, MitoTrace also reviews its scored history across the current examination and all saved examinations:</p>
+<p>For each flagged metabolite in the current examination, MitoTrace reviews its scored history through the selected examination date, using the current examination and earlier dated saved examinations. Future, same-day, and undated saved examinations are excluded because they cannot establish an earlier visit. If the current examination has no date, only its own result is used. Loading an older examination therefore cannot use a future result as its predecessor.</p>
+<p>In demonstration mode, saved personal examinations are excluded from the food guide. The guide displays a fictional-data notice and downloaded demo briefs are labelled <strong>FICTIONAL DEMONSTRATION</strong>.</p>
 <ul>
 <li><strong>Recurring:</strong> The metabolite is outside its selected range in at least two scored examinations.</li>
 <li><strong>Newly outside:</strong> The previous scored examination was within range and the current examination is outside range.</li>
@@ -444,6 +448,7 @@
 </ul>
 <p>Select <strong>Review current examination</strong> to correct the loaded examination. A high readiness score improves organisation and comparability but does not validate the medical meaning of the data.</p>
 <h2 id="creating-a-clinician-report">15. Creating a clinician report</h2>
+<p><strong>Clinician report</strong> is disabled for the fictional timeline. Save at least two real examinations and load a real examination to leave demonstration mode before printing a report or creating an encrypted clinician package. Demo food briefs remain separately available with explicit fictional-data labels.</p>
 <ol>
 <li>Set the desired <strong>Compare from</strong> and <strong>Compare to</strong> examinations.</li>
 <li>Choose the metabolite category or favourite view to include.</li>
@@ -520,7 +525,7 @@
 <h3 id="bars-are-very-small-or-hidden">Bars are very small or hidden</h3>
 <ul>
 <li>A short line can mean no numerical result was recorded.</li>
-<li>Bar heights are hidden when units differ across examinations.</li>
+<li>Bar heights are hidden when units are missing or differ across examinations.</li>
 <li>Check the values and units in the saved examinations.</li>
 </ul>
 <h3 id="comparison-results-look-unexpected">Comparison results look unexpected</h3>
@@ -530,6 +535,9 @@
 <li>Review units, sample type, laboratory method, and reference intervals.</li>
 <li>Use the data-quality centre and comparison-quality reasons.</li>
 </ul>
+<p>If an earlier “improved” result now says <strong>Range needed for classification</strong>, one examination lacks the selected range. Enter only a range supported by the laboratory or clinician; the app no longer treats an unclassified result as within range. If the headline warns about specimen, method or normalisation differences despite a high matching percentage, review that difference before interpreting numerical changes. Previously downloaded reports are unchanged; regenerate them to use these corrections.</p>
+<h3 id="clinician-report-is-unavailable">Clinician report is unavailable</h3>
+<p>The timeline is showing fictional data, either because demonstration mode is active or fewer than two real examinations are saved. Save and load real examinations before creating a clinical handoff. No saved examination is changed by this safeguard.</p>
 <h3 id="my-examination-will-not-save-because-of-measurement-fields">My examination will not save because of measurement fields</h3>
 <p>Read the correction message above the examination form. Replace non-numeric text in result, range, target, or reported-limit fields with the numerical value printed by the laboratory. Both <code>1.5</code> and <code>1,5</code> are accepted. If the report uses a non-numeric state such as below detection limit, select the matching <strong>Result state</strong> and enter only the numerical reported limit, when one is supplied. Confirm that each completed low endpoint is less than or equal to its high endpoint, then save again.</p>
 <h3 id="the-food-guide-shows-no-cards">The food guide shows no cards</h3>

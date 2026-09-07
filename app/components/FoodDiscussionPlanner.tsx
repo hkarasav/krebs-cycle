@@ -29,10 +29,12 @@ export default function FoodDiscussionPlanner({
   dataset,
   datasets,
   rangeBasis,
+  isDemo,
 }: {
   dataset: DatasetPayload;
   datasets: DatasetPayload[];
   rangeBasis: RangeBasis;
+  isDemo: boolean;
 }) {
   const [foodOptionsOnly, setFoodOptionsOnly] = useState(false);
   const [showAll, setShowAll] = useState(false);
@@ -44,8 +46,8 @@ export default function FoodDiscussionPlanner({
   const [historyFilter, setHistoryFilter] = useState<"all" | FoodHistoryKind>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "high" | "low">("all");
   const items = useMemo(
-    () => buildFoodDiscussionGuide(dataset, rangeBasis, datasets),
-    [dataset, datasets, rangeBasis],
+    () => buildFoodDiscussionGuide(dataset, rangeBasis, datasets, isDemo),
+    [dataset, datasets, rangeBasis, isDemo],
   );
   const compatibleOptions = useMemo(
     () => new Map(items.map((item) => [
@@ -115,6 +117,7 @@ export default function FoodDiscussionPlanner({
       dietaryPattern,
       foodExclusions,
       now.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }),
+      isDemo,
     );
     const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a");
@@ -128,6 +131,7 @@ export default function FoodDiscussionPlanner({
 
   return (
     <section className="food-planner-section" id="food-guide" aria-labelledby="food-guide-title">
+      {isDemo && <p className="demo-timeline-note">Fictional demonstration. Your saved examinations are excluded from this food-guide history and any demo brief.</p>}
       <div className="section-heading-row food-planner-heading">
         <div>
           <span className="section-kicker">Evidence-guided food discussion</span>

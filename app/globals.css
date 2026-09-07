@@ -1152,7 +1152,7 @@ summary:focus-visible,
   color: var(--blue);
 }
 
-.cycle-node.status-not-detected {
+.cycle-node:is(.status-not-detected, .status-not-tested, .status-below-detection-limit, .status-below-quantification-limit, .status-present-not-quantifiable, .status-above-reportable-range) {
   border-color: #8b949b;
   background: #f1f3f4;
   color: #626b72;
@@ -1371,7 +1371,7 @@ summary:focus-visible,
   color: var(--blue);
 }
 
-.text-not-detected {
+:is(.text-not-detected, .text-not-tested, .text-below-detection-limit, .text-below-quantification-limit, .text-present-not-quantifiable, .text-above-reportable-range) {
   color: #626b72;
 }
 
@@ -2057,7 +2057,7 @@ summary:focus-visible,
   color: var(--blue);
 }
 
-.table-status.status-not-detected {
+.table-status:is(.status-not-detected, .status-not-tested, .status-below-detection-limit, .status-below-quantification-limit, .status-present-not-quantifiable, .status-above-reportable-range) {
   border-color: #8b949b;
   background: #eef0f1;
   color: #626b72;
@@ -3492,7 +3492,7 @@ summary:focus-visible,
 .trend-bars i.status-normal { background: var(--green); }
 .trend-bars i.status-high { background: var(--red); }
 .trend-bars i.status-low { background: var(--amber); }
-.trend-bars i.status-not-detected { background: #a7a7a7; }
+.trend-bars i:is(.status-not-detected, .status-not-tested, .status-below-detection-limit, .status-below-quantification-limit, .status-present-not-quantifiable, .status-above-reportable-range) { background: #a7a7a7; }
 .trend-values {
   display: flex;
   gap: 5px;
@@ -3872,8 +3872,8 @@ summary:focus-visible,
   background: var(--blue-soft);
 }
 
-:root[data-theme="dark"] .cycle-node.status-not-detected,
-:root[data-theme="dark"] .table-status.status-not-detected,
+:root[data-theme="dark"] .cycle-node:is(.status-not-detected, .status-not-tested, .status-below-detection-limit, .status-below-quantification-limit, .status-present-not-quantifiable, .status-above-reportable-range),
+:root[data-theme="dark"] .table-status:is(.status-not-detected, .status-not-tested, .status-below-detection-limit, .status-below-quantification-limit, .status-present-not-quantifiable, .status-above-reportable-range),
 :root[data-theme="dark"] .non-detect-note {
   background: #27313b;
   color: #c0c8d1;

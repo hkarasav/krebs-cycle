@@ -471,12 +471,8 @@ export function stepStatus(
   }
   if (upstream === "normal" && downstream === "normal") return "balanced";
   if (
-    upstream === "unmeasured" ||
-    downstream === "unmeasured" ||
-    upstream === "not-detected" ||
-    downstream === "not-detected" ||
-    upstream === "unscored" ||
-    downstream === "unscored"
+    !["high", "normal", "low"].includes(upstream) ||
+    !["high", "normal", "low"].includes(downstream)
   ) {
     return "insufficient";
   }

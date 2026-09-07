@@ -90,7 +90,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(foodGuidance, /export function buildFoodDiscussionGuide/);
   assert.match(foodGuidance, /function metaboliteHistory/);
   assert.match(foodGuidance, /Outside the selected range in/);
-  assert.match(foodGuidance, /Units differ across examinations/);
+  assert.match(foodGuidance, /Units are missing or differ across examinations/);
   assert.match(foodGuidance, /No metabolite-specific food change is supported/);
   assert.match(foodGuidance, /export function compatibleFoodOptions/);
   assert.match(foodGuidance, /export function buildFoodDiscussionBrief/);
@@ -218,7 +218,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(longitudinalComponent, /CATEGORY_ORDER\.map/);
   assert.match(longitudinalComponent, /trendMetabolites\.map/);
   assert.match(longitudinalComponent, /className="trend-values"/);
-  assert.match(longitudinalComponent, /different units · bar heights hidden/);
+  assert.match(longitudinalComponent, /units missing or different · bar heights hidden/);
   assert.match(longitudinalComponent, /index === 0 \? "Base" : elapsedLabel/);
   assert.match(longitudinalComponent, /recordedCount/);
   assert.match(longitudinalComponent, /MetaboliteTooltip definition=\{definition\}/);
@@ -259,7 +259,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.24/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.25/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -288,7 +288,16 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(modal, /onCancel=/);
   assert.match(css, /select:focus-visible/);
   assert.match(css, /summary:focus-visible/);
-  assert.match(userManual, /\*\*Last reviewed:\*\* 3 September 2026/);
+  assert.match(userManual, /\*\*Last reviewed:\*\* 7 September 2026/);
+  assert.match(userManual, /Two blank units do not establish comparability/);
+  assert.match(userManual, /\*\*Not tested\*\* does not count as an entered result/);
+  assert.match(userManual, /Future, same-day, and undated saved examinations are excluded/);
+  assert.match(userManual, /\*\*Clinician report\*\* is disabled for the fictional timeline/);
+  assert.match(userManual, /FICTIONAL DEMONSTRATION/);
+  assert.match(longitudinalComponent, /if \(usingDemo\) return;/);
+  assert.match(longitudinalComponent, /reportOpen && !usingDemo/);
+  assert.match(foodPlanner, /buildFoodDiscussionGuide\(dataset, rangeBasis, datasets, isDemo\)/);
+  assert.match(component, /Enter None if confirmed; leave blank if unknown/);
   assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
   assert.match(userManual, /Exporting the complete timeline/);
@@ -314,7 +323,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.24/);
+  assert.match(userManual, /Manual version:\*\* 1\.25/);
   assert.match(userManual, /Context recorded/);
   assert.match(userManual, /Matching/);
   assert.match(userManual, /only domains recorded at both selected examinations/);

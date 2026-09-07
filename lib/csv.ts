@@ -412,7 +412,7 @@ export function importDatasetCsv(
     });
 
     if (
-      !measurement.notDetected &&
+      measurement.detectionState === "measured" &&
       !measurement.value &&
       !measurement.unit &&
       !measurement.low &&

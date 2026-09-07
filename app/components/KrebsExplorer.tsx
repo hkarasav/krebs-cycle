@@ -32,6 +32,8 @@ import {
   enteredMeasurementCount,
   measurementValidationIssues,
   measurementStatus,
+  measurementResultLabel,
+  DETECTION_LABELS,
   normalizeDecimal,
   normalizeMeasurement,
   normalizeMeasurementsForStorage,
@@ -99,6 +101,9 @@ const STATUS_COPY: Record<
   MeasurementStatus | StepStatus,
   { label: string; description: string }
 > = {
+  ...Object.fromEntries(Object.entries(DETECTION_LABELS).map(([state, label]) => [state, {
+    label, description: "Reported result state; not a numeric concentration and not treated as zero.",
+  }])) as Record<keyof typeof DETECTION_LABELS, { label: string; description: string }>,
   high: {
     label: "Above range",
     description: "Value is above the laboratory range entered.",
@@ -197,7 +202,7 @@ function routeObservation(
   const ids = idsByRoute[route];
   const measured = ids.filter(
     (id) =>
-      !["unmeasured", "not-detected"].includes(
+      ["high", "normal", "low", "unscored"].includes(
         measurementStatus(measurements[id], rangeBasis),
       ),
   );
@@ -340,7 +345,7 @@ function StatusLegend({ rangeBasis }: { rangeBasis: RangeBasis }) {
         <i className="legend-dot status-watch" /> amber · mixed
       </span>
       <span>
-        <i className="legend-dot status-not-detected" /> grey · not detected
+        <i className="legend-dot status-not-detected" /> grey · non-numeric state
       </span>
     </div>
   );
@@ -531,13 +536,7 @@ function CycleMap({
               <i aria-hidden="true" />
               <strong>{node.shortLabel}</strong>
               <small>
-                {measurement?.notDetected
-                  ? "Not detected"
-                  : measurement?.value
-                  ? `${measurement.value} ${measurement.unit}`.trim()
-                  : node.measurementId
-                    ? "No value"
-                    : "Not in panel"}
+                {node.measurementId ? measurementResultLabel(measurement) : "Not in panel"}
               </small>
             </button>
           );
@@ -629,11 +628,7 @@ function StepInspector({
             )}
           </div>
           <small>
-            {fromMeasurement?.notDetected
-              ? "Not detected by this examination"
-              : fromMeasurement?.value
-              ? `${fromMeasurement.value} ${fromMeasurement.unit}`.trim()
-              : "Not measured"}
+            {measurementResultLabel(fromMeasurement)}
           </small>
         </div>
         <b aria-hidden="true">→</b>
@@ -646,11 +641,7 @@ function StepInspector({
             )}
           </div>
           <small>
-            {toMeasurement?.notDetected
-              ? "Not detected by this examination"
-              : toMeasurement?.value
-              ? `${toMeasurement.value} ${toMeasurement.unit}`.trim()
-              : "Not measured"}
+            {measurementResultLabel(toMeasurement)}
           </small>
         </div>
       </div>
@@ -750,10 +741,7 @@ function MeasurementDrawer({
           .some((value) => value!.toLowerCase().includes(normalized));
       const matchesEntered =
         !enteredOnly ||
-        Boolean(
-          dataset.measurements[item.id]?.value.trim() ||
-            dataset.measurements[item.id]?.notDetected,
-        );
+        !["not-tested", "unmeasured"].includes(measurementStatus(dataset.measurements[item.id]));
       return matchesCategory && matchesQuery && matchesEntered;
     });
   }, [category, dataset.measurements, enteredOnly, query]);
@@ -785,17 +773,11 @@ function MeasurementDrawer({
     const current = normalizeMeasurement(
       dataset.measurements[id] ?? EMPTY_MEASUREMENT,
     );
-    const notDetected = detectionState !== "measured";
     onChange({
       ...dataset,
       measurements: {
         ...dataset.measurements,
-        [id]: {
-          ...current,
-          detectionState,
-          notDetected,
-          value: notDetected ? "" : current.value,
-        },
+        [id]: normalizeMeasurement({ ...current, detectionState }),
       },
     });
   }
@@ -1002,7 +984,7 @@ function MeasurementDrawer({
                 <input
                   value={dataset.sampleContext?.recentIllness ?? ""}
                   onChange={(event) => updateSampleContext("recentIllness", event.target.value)}
-                  placeholder="Leave blank if none"
+                  placeholder="Enter None if confirmed; leave blank if unknown"
                 />
               </label>
               <label className="wide-field">
@@ -1204,7 +1186,7 @@ function MeasurementDrawer({
                       <input
                         inputMode="decimal"
                         value={measurement.value}
-                        disabled={measurement.notDetected}
+                        disabled={measurement.detectionState !== "measured"}
                         onChange={(event) =>
                           updateMeasurement(
                             definition.id,
@@ -1237,7 +1219,7 @@ function MeasurementDrawer({
                           <option value="above-reportable-range">Above reportable range</option>
                         </select>
                       </label>
-                      {measurement.detectionState && measurement.detectionState !== "measured" && (
+                      {measurement.detectionState && !["measured", "not-tested"].includes(measurement.detectionState) && (
                         <input
                           className="detection-limit-input"
                           inputMode="decimal"
@@ -1708,7 +1690,7 @@ function CsvImportDialog({ open, onClose, onImported }: {
   useEffect(() => {
     if (!open) return;
     void fetch("/api/import-profiles")
-      .then((response) => response.json())
+      .then((response) => response.json() as Promise<{ profiles?: ImportProfile[] }>)
       .then((payload: { profiles?: ImportProfile[] }) => setProfiles(payload.profiles ?? []))
       .catch(() => setProfiles([]));
   }, [open]);
@@ -1877,11 +1859,7 @@ export default function KrebsExplorer() {
   const entered = enteredMeasurementCount(dataset.measurements);
   const missingRanges = Object.values(dataset.measurements).filter(
     (measurement) =>
-      !measurement.notDetected &&
-      measurement.value.trim() &&
-      !(rangeBasis === "lab"
-        ? measurement.low.trim() || measurement.high.trim()
-        : measurement.doctorLow?.trim() || measurement.doctorHigh?.trim()),
+      measurementStatus(measurement, rangeBasis) === "unscored",
   ).length;
 
   useEffect(() => {
@@ -2434,7 +2412,7 @@ export default function KrebsExplorer() {
           </div>
         </section>
 
-        <FoodDiscussionPlanner dataset={dataset} datasets={datasets} rangeBasis={rangeBasis} />
+          <FoodDiscussionPlanner dataset={dataset} datasets={datasets} rangeBasis={rangeBasis} isDemo={isDemo} />
 
         <ResearchSection />
 

@@ -96,7 +96,7 @@ export type MeasurementStatus =
   | "normal"
   | "low"
   | "unscored"
-  | "not-detected"
+  | Exclude<DetectionState, "measured">
   | "unmeasured";
 
 export type RangeBasis = "lab" | "doctor";
@@ -465,9 +465,9 @@ export function normalizeMeasurement(
   const detectionState =
     measurement?.detectionState ??
     (measurement?.notDetected ? "not-detected" : "measured");
-  const notDetected = detectionState !== "measured";
+  const notDetected = detectionState === "not-detected" || detectionState === "below-detection-limit";
   return {
-    value: notDetected ? "" : normalizeDecimal(measurement?.value),
+    value: detectionState !== "measured" ? "" : normalizeDecimal(measurement?.value),
     unit: measurement?.unit?.trim() ?? "",
     low: normalizeDecimal(measurement?.low),
     high: normalizeDecimal(measurement?.high),
@@ -534,12 +534,8 @@ export function measurementStatus(
   measurement?: Measurement,
   basis: RangeBasis = "lab",
 ): MeasurementStatus {
-  if (
-    measurement?.notDetected ||
-    (measurement?.detectionState && measurement.detectionState !== "measured")
-  ) {
-    return "not-detected";
-  }
+  const state = measurement?.detectionState ?? (measurement?.notDetected ? "not-detected" : "measured");
+  if (state !== "measured") return state;
   if (!measurement || measurement.value.trim() === "") return "unmeasured";
 
   const value = parseLocalizedNumber(measurement.value);
@@ -563,9 +559,28 @@ export function enteredMeasurementCount(
   measurements: Record<string, Measurement>,
 ) {
   return Object.values(measurements).filter(
-    (measurement) =>
-      measurement.notDetected || measurement.value.trim() !== "",
+    (measurement) => !["not-tested", "unmeasured"].includes(measurementStatus(measurement)),
   ).length;
+}
+
+export const DETECTION_LABELS: Record<Exclude<DetectionState, "measured">, string> = {
+  "not-tested": "Not tested",
+  "not-detected": "Not detected",
+  "below-detection-limit": "Below detection limit",
+  "below-quantification-limit": "Below quantification limit",
+  "present-not-quantifiable": "Present, not quantifiable",
+  "above-reportable-range": "Above reportable range",
+};
+
+export function measurementResultLabel(measurement?: Measurement): string {
+  const status = measurementStatus(measurement);
+  if (status in DETECTION_LABELS) return DETECTION_LABELS[status as keyof typeof DETECTION_LABELS];
+  return measurement?.value?.trim() ? `${measurement.value} ${measurement.unit}`.trim() : "Not measured";
+}
+
+export function measuredNumericValue(measurement?: Measurement): number | null {
+  return ["high", "low", "normal", "unscored"].includes(measurementStatus(measurement))
+    ? parseLocalizedNumber(measurement?.value) : null;
 }
 
 export const EVIDENCE_LINKS = {

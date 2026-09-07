@@ -15,6 +15,8 @@ import {
   CATEGORY_ORDER,
   METABOLITES,
   measurementStatus,
+  measurementResultLabel,
+  measuredNumericValue,
   parseLocalizedNumber,
   type DatasetPayload,
   type MetaboliteCategory,
@@ -326,7 +328,7 @@ export default function LongitudinalDashboard({
   const [trajectoryQuery, setTrajectoryQuery] = useState("");
   const [measuredOnly, setMeasuredOnly] = useState(false);
   const [changeCategory, setChangeCategory] = useState<"All" | MetaboliteCategory>("All");
-  const [changeStatus, setChangeStatus] = useState<"all" | "improved" | "new" | "persistent" | "changed">("all");
+  const [changeStatus, setChangeStatus] = useState<"all" | "improved" | "new" | "persistent" | "changed" | "range-needed">("all");
   const [showAllChanges, setShowAllChanges] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportPrinting, setReportPrinting] = useState(false);
@@ -382,7 +384,7 @@ export default function LongitudinalDashboard({
   const measuredMetabolites = useMemo(
     () => searchedMetabolites.filter((definition) =>
       timeline.some(
-        (item) => measurementStatus(item.measurements[definition.id], rangeBasis) !== "unmeasured",
+        (item) => !["unmeasured", "not-tested"].includes(measurementStatus(item.measurements[definition.id], rangeBasis)),
       ),
     ),
     [rangeBasis, searchedMetabolites, timeline],
@@ -432,7 +434,7 @@ export default function LongitudinalDashboard({
     const duplicateDates = [...dateCounts.values()].filter((count) => count > 1).length;
     const methods = new Set(timeline.map((item) => item.sampleContext?.laboratoryMethod?.trim()).filter(Boolean));
     const missingRanges = timeline.reduce((total, item) => total + Object.values(item.measurements).filter((measurement) => {
-      const value = parseLocalizedNumber(measurement.value);
+      const value = measuredNumericValue(measurement);
       const hasRange = rangeBasis === "lab" ? measurement.low || measurement.high : measurement.doctorLow || measurement.doctorHigh;
       return value !== null && !hasRange;
     }).length, 0);
@@ -511,6 +513,7 @@ export default function LongitudinalDashboard({
   }
 
   async function downloadEncryptedClinicianPackage() {
+    if (usingDemo) return;
     if (sharePassphrase.length < 12) { setShareMessage("Use a passphrase of at least 12 characters."); return; }
     if (sharePassphrase !== sharePassphraseAgain) { setShareMessage("The two passphrases do not match."); return; }
     const lines = [
@@ -523,7 +526,7 @@ export default function LongitudinalDashboard({
       "",
     ];
     if (reportSections.comparison) {
-      lines.push("MEASURED CHANGES", ...changes.map((item) => `${item.name}: ${item.percent === null ? displayNumber(item.delta) : `${item.percent >= 0 ? "+" : ""}${displayNumber(item.percent)}%`} · ${item.classification.replace("new", "newly outside")}`), "");
+      lines.push("MEASURED CHANGES", ...changes.map((item) => `${item.name}: ${item.percent === null ? displayNumber(item.delta) : `${item.percent >= 0 ? "+" : ""}${displayNumber(item.percent)}%`} · ${item.classification.replace("new", "newly outside").replace("range-needed", "range needed for classification")}`), "");
     }
     if (reportSections.context) {
       lines.push("COLLECTION AND INTERVENTION CONTEXT", `Earlier laboratory: ${earlier?.labName || "Not recorded"}`, `Later laboratory: ${later?.labName || "Not recorded"}`, `Later method: ${later?.sampleContext?.laboratoryMethod || "Not recorded"}`, `Intervention: ${later?.intervention?.planName || "Not recorded"}`, `Foods increased: ${later?.intervention?.foodsIncreased || "Not recorded"}`, `Foods reduced: ${later?.intervention?.foodsReduced || "Not recorded"}`, `Medication changes: ${later?.intervention?.medicationChanges || "Not recorded"}`, "");
@@ -532,7 +535,7 @@ export default function LongitudinalDashboard({
       lines.push("PATIENT OUTCOMES", ...OUTCOME_SERIES.map((definition) => `${definition.label}: ${timeline.map((item) => `${item.name} ${item.outcomes?.[definition.key] || "—"}${definition.unit}`).join(" · ")}`), "");
     }
     if (reportSections.trajectory) {
-      lines.push(`${favouritesOnly ? "FAVOURITE" : trendCategory.toUpperCase()} METABOLITE TRAJECTORY`, ...trendMetabolites.map((definition) => `${definition.name}: ${timeline.map((item) => `${item.name} ${item.measurements[definition.id]?.value || "—"} ${item.measurements[definition.id]?.unit || ""}`.trim()).join(" · ")}`), "");
+      lines.push(`${favouritesOnly ? "FAVOURITE" : trendCategory.toUpperCase()} METABOLITE TRAJECTORY`, ...trendMetabolites.map((definition) => `${definition.name}: ${timeline.map((item) => `${item.name} ${measurementResultLabel(item.measurements[definition.id])}`).join(" · ")}`), "");
     }
     lines.push("INTERPRETATION BOUNDARY", "This report compares reported concentrations and patterns. It does not calculate metabolic flux, diagnose an enzyme defect, or prove that a dietary change caused a laboratory change. Unexpected or persistent results belong in clinician review.");
     const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -593,7 +596,7 @@ export default function LongitudinalDashboard({
           >
             Export comparison CSV
           </button>
-          <button className="button primary" onClick={() => setReportOpen(true)}>
+          <button className="button primary" disabled={usingDemo} title={usingDemo ? "Save and select at least two real examinations to create a clinician report" : undefined} onClick={() => { if (!usingDemo) setReportOpen(true); }}>
             Clinician report
           </button>
         </div>
@@ -604,6 +607,7 @@ export default function LongitudinalDashboard({
           <strong>Illustrative 12-month story</strong>
           <span>
             Save at least two examinations to replace this fictional series with your private timeline.
+            Clinician reports are unavailable for fictional data.
           </span>
           <button onClick={onEdit}>Add my first examination</button>
         </div>
@@ -726,6 +730,7 @@ export default function LongitudinalDashboard({
                   <option value="new">Newly outside range</option>
                   <option value="persistent">Persistent</option>
                   <option value="changed">Changed within same status</option>
+                  <option value="range-needed">Range needed for classification</option>
                 </select>
               </label>
             </div>
@@ -737,7 +742,7 @@ export default function LongitudinalDashboard({
                   <button className="change-name-button" onClick={() => focusTrajectoryMetabolite(item.id)} title="Show this metabolite in the trajectory">
                     {item.name}<span aria-hidden="true">↓</span>
                   </button>
-                  <small>{item.classification.replace("new", "newly outside")}</small>
+                  <small>{item.classification.replace("new", "newly outside").replace("range-needed", "range needed for classification")}</small>
                 </div>
                 <div className="change-track" aria-hidden="true">
                   <i style={{ width: `${Math.max(4, (Math.abs(item.percent ?? 0) / maxChange) * 100)}%` }} />
@@ -805,8 +810,8 @@ export default function LongitudinalDashboard({
           {OUTCOME_SERIES.map((definition) => {
             const values = timeline.map((item) => parseLocalizedNumber(item.outcomes?.[definition.key]));
             const validValues = values.filter((value): value is number => value !== null);
-            const maximum = definition.maximum ?? Math.max(...validValues, 1);
-            const minimum = definition.maximum ? 0 : Math.min(...validValues, 0);
+            const maximum = "maximum" in definition ? definition.maximum : Math.max(...validValues, 1);
+            const minimum = "maximum" in definition ? 0 : Math.min(...validValues, 0);
             const span = Math.max(maximum - minimum, 1);
             return (
               <article key={definition.key}>
@@ -893,21 +898,21 @@ export default function LongitudinalDashboard({
           <span><i className="status-normal" /> Within range</span>
           <span><i className="status-low" /> Below range</span>
           <span><i className="status-unscored" /> Needs context</span>
-          <span><i className="status-not-detected" /> Not detected</span>
+          <span><i className="status-not-detected" /> Non-numeric state · read label</span>
           <small>Select <b>i</b> beside a metabolite for interpretation notes.</small>
         </div>
         <div className="trend-grid">
           {trendMetabolites.map((definition) => {
             const id = definition.id;
-            const values = timeline.map((item) => parseLocalizedNumber(item.measurements[id]?.value));
+            const values = timeline.map((item) => measuredNumericValue(item.measurements[id]));
             const units = Array.from(
               new Set(
                 timeline
-                  .map((item) => item.measurements[id]?.unit?.trim())
-                  .filter((unit): unit is string => Boolean(unit)),
+                  .filter((item) => measuredNumericValue(item.measurements[id]) !== null)
+                  .map((item) => item.measurements[id]?.unit?.trim().toLowerCase() || ""),
               ),
             );
-            const unitsMatch = units.length <= 1;
+            const unitsMatch = units.length <= 1 && !units.includes("");
             const maximum = Math.max(...values.map((value) => value ?? 0), 1);
             const recordedCount = values.filter((value) => value !== null).length;
             return (
@@ -931,7 +936,7 @@ export default function LongitudinalDashboard({
                     return (
                       <span
                         key={idFor(item, index)}
-                        title={`${item.name}: ${value ?? "not measured"}${unitsMatch ? "" : " (different units)"}`}
+                        title={`${item.name}: ${measurementResultLabel(item.measurements[id])}${unitsMatch ? "" : " (units missing or different)"}`}
                       >
                         <i className={`status-${status}`} style={{ height: `${barHeight}%` }} />
                       </span>
@@ -940,10 +945,8 @@ export default function LongitudinalDashboard({
                 </div>
                 <div className="trend-values" aria-label={`${definition.name} values`}>
                   {timeline.map((item, index) => {
-                    const value = values[index];
-                    const unit = item.measurements[id]?.unit ?? "";
-                    const valueLabel = value === null ? "not measured" : `${value} ${unit}`.trim();
-                    const displayedValue = item.measurements[id]?.value?.trim() || "—";
+                    const valueLabel = measurementResultLabel(item.measurements[id]);
+                    const displayedValue = values[index] === null ? valueLabel : item.measurements[id].value;
                     return (
                       <span
                         key={idFor(item, index)}
@@ -959,7 +962,7 @@ export default function LongitudinalDashboard({
                 <small className="trend-unit">
                   {unitsMatch
                     ? `${recordedCount} of ${timeline.length} recorded · ${units[0] || "unit not recorded"}`
-                    : `${recordedCount} of ${timeline.length} recorded · different units · bar heights hidden`}
+                    : `${recordedCount} of ${timeline.length} recorded · units missing or different · bar heights hidden`}
                 </small>
               </article>
             );
@@ -1006,7 +1009,7 @@ export default function LongitudinalDashboard({
         <button className="button secondary" onClick={onEdit}>Review current examination</button>
       </div>
 
-      {reportOpen && (
+      {reportOpen && !usingDemo && (
         <ModalDrawer labelledBy="report-title" onClose={() => setReportOpen(false)}>
           <section className="report-drawer">
             <header className="drawer-header">

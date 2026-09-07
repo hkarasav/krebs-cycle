@@ -1,6 +1,7 @@
 import {
   METABOLITES,
   measurementStatus,
+  measuredNumericValue,
   normalizeDecimal,
   parseLocalizedNumber,
   type DatasetPayload,
@@ -119,6 +120,7 @@ export function comparisonQuality(
   let recordedSides = 0;
   let comparedFieldCount = 0;
   let matchedFieldCount = 0;
+  let criticalMismatch = false;
 
   for (const field of fields) {
     const left = normalizeText(field.left);
@@ -134,6 +136,9 @@ export function comparisonQuality(
       matchedFieldCount += 1;
     } else {
       reasons.push(`${field.label} changed between examinations.`);
+      if (["Specimen type", "Laboratory method", "Urine normalisation"].includes(field.label)) {
+        criticalMismatch = true;
+      }
     }
   }
 
@@ -146,7 +151,7 @@ export function comparisonQuality(
     : null;
   // The headline score is deliberately conservative: missing context cannot be
   // offset by a small number of matching fields.
-  const score = matchScore === null ? 0 : Math.min(completenessScore, matchScore);
+  const score = matchScore === null ? 0 : Math.min(completenessScore, matchScore, criticalMismatch ? 54 : 100);
   const level =
     completenessScore < 30 || matchScore === null
       ? "insufficient"
@@ -164,7 +169,9 @@ export function comparisonQuality(
     comparedFieldCount,
     totalFieldCount,
     label:
-      level === "high"
+      criticalMismatch
+        ? "Review specimen, method or normalisation differences"
+        : level === "high"
         ? "Recorded context closely matches"
         : level === "caution"
           ? "Review context differences"
@@ -187,7 +194,7 @@ export type MetaboliteChange = {
   percent: number | null;
   earlierStatus: string;
   laterStatus: string;
-  classification: "improved" | "new" | "persistent" | "changed";
+  classification: "improved" | "new" | "persistent" | "changed" | "range-needed";
 };
 
 export function metaboliteChanges(
@@ -199,10 +206,10 @@ export function metaboliteChanges(
   return METABOLITES.flatMap((definition) => {
     const a = earlier.measurements[definition.id];
     const b = later.measurements[definition.id];
-    const earlierValue = parseLocalizedNumber(a?.value);
-    const laterValue = parseLocalizedNumber(b?.value);
+    const earlierValue = measuredNumericValue(a);
+    const laterValue = measuredNumericValue(b);
     if (earlierValue === null || laterValue === null) return [];
-    if ((a.unit || "").trim().toLowerCase() !== (b.unit || "").trim().toLowerCase()) {
+    if (!a.unit?.trim() || !b.unit?.trim() || a.unit.trim().toLowerCase() !== b.unit.trim().toLowerCase()) {
       return [];
     }
     const earlierStatus = measurementStatus(a, rangeBasis);
@@ -210,9 +217,11 @@ export function metaboliteChanges(
     const wasOutside = earlierStatus === "high" || earlierStatus === "low";
     const isOutside = laterStatus === "high" || laterStatus === "low";
     const classification =
-      wasOutside && !isOutside
+      earlierStatus === "unscored" || laterStatus === "unscored"
+        ? "range-needed"
+        : wasOutside && laterStatus === "normal"
         ? "improved"
-        : !wasOutside && isOutside
+        : earlierStatus === "normal" && isOutside
           ? "new"
           : wasOutside && isOutside
             ? "persistent"
@@ -257,7 +266,7 @@ function outcomeScoreValues(outcomes?: Partial<PatientOutcomes>) {
     return [{
       key: definition.key,
       label: definition.label,
-      score: definition.invert ? 11 - value : value,
+      score: "invert" in definition && definition.invert ? 11 - value : value,
     }];
   });
 }

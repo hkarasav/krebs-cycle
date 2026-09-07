@@ -246,6 +246,9 @@ function rangeLabel(dataset: DatasetPayload, id: string, basis: RangeBasis) {
 function combinedTimeline(current: DatasetPayload, datasets: DatasetPayload[]) {
   const unique = new Map<string, DatasetPayload>();
   for (const item of datasets) {
+    // History ends at the selected examination, never at a future saved visit.
+    // Same-day and undated visits cannot establish an earlier/later order.
+    if (!current.sampleDate || !item.sampleDate || item.sampleDate >= current.sampleDate || (current.id && item.id === current.id)) continue;
     unique.set(item.id ? `id:${item.id}` : `visit:${item.name}|${item.sampleDate}`, item);
   }
   unique.set(
@@ -301,7 +304,7 @@ function metaboliteHistory(
     return {
       history: points,
       historyKind: "units-mixed" as const,
-      historySummary: "Units differ across examinations, so the values are shown but not trend-prioritized.",
+      historySummary: "Units are missing or differ across examinations, so the values are shown but not trend-prioritized.",
     };
   }
   if (abnormalCount >= 2) {
@@ -365,6 +368,7 @@ export function buildFoodDiscussionGuide(
   dataset: DatasetPayload,
   basis: RangeBasis,
   datasets: DatasetPayload[] = [],
+  isDemo = false,
 ) {
   return METABOLITES.flatMap((definition): FoodDiscussionItem[] => {
     const measurement = dataset.measurements[definition.id];
@@ -372,7 +376,7 @@ export function buildFoodDiscussionGuide(
     if (status !== "high" && status !== "low") return [];
     const interpretation = getMetaboliteInterpretation(definition);
     const targeted = targetedRule(definition.id, status);
-    const history = metaboliteHistory(dataset, datasets, definition.id, basis);
+    const history = metaboliteHistory(dataset, isDemo ? [] : datasets, definition.id, basis);
     const contextChecks = buildFoodContextChecks(dataset, definition.id, basis, history.history);
     const fallback: TargetedRule = {
       tier: "context-first",
@@ -432,9 +436,11 @@ export function buildFoodDiscussionBrief(
   pattern: DietaryPattern,
   exclusions: FoodExclusion[],
   generatedOn: string,
+  isDemo = false,
 ) {
   const lines = [
     "MITOTRACE FOOD DISCUSSION BRIEF",
+    ...(isDemo ? ["FICTIONAL DEMONSTRATION — not a personal examination or clinical report"] : []),
     "Educational preparation for clinician or registered-dietitian review",
     "",
     `Examination: ${dataset.name || "Untitled examination"}`,
