@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
+import { LanguageProvider } from "./components/LanguageProvider";
 
 const title = "MitoTrace · Longitudinal Metabolomics Timeline";
 const description =
@@ -62,6 +63,9 @@ export default function RootLayout({
         ? saved
         : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.dataset.theme = theme;
+      const language = localStorage.getItem("mitotrace-language") === "el" ? "el" : "en";
+      document.documentElement.dataset.language = language;
+      document.documentElement.lang = language;
     } catch {}
   })();`;
 
@@ -70,7 +74,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
-      <body>{children}</body>
+      <body><LanguageProvider>{children}</LanguageProvider></body>
     </html>
   );
 }

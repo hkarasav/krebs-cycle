@@ -5,6 +5,7 @@ import MetaboliteTooltip from "./MetaboliteTooltip";
 import ModalDrawer from "./ModalDrawer";
 import { examinationValidationIssues, outcomeValue, outcomeResultLabel, validSampleDate } from "../../lib/examination-validation";
 import { handoffMeasurementLines } from "../../lib/clinician-handoff";
+import { translateUiText, useLanguage } from "./LanguageProvider";
 import {
   comparableOutcomeChange,
   comparisonQuality,
@@ -300,8 +301,11 @@ function comparisonCsvCell(value: string | number) {
   return `"${spreadsheetSafe.replaceAll('"', '""')}"`;
 }
 
-function encryptedPackageHtml(ciphertext: string, salt: string, iv: string) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MitoTrace encrypted clinician package</title><style>body{margin:0;background:#f3efe6;color:#172337;font:16px/1.55 system-ui,sans-serif}.shell{max-width:780px;margin:7vh auto;padding:36px;background:#fffdf8;border:1px solid #d9d5ca;border-radius:18px;box-shadow:0 20px 60px #1b28351a}h1{font:42px/1.05 Georgia,serif;margin:0 0 12px}p{color:#516072}label{display:grid;gap:7px;font-weight:750}input{padding:12px;border:1px solid #b8b4a9;border-radius:9px;font:inherit}button{margin-top:12px;padding:12px 16px;border:0;border-radius:9px;background:#315f82;color:white;font-weight:800;cursor:pointer}pre{display:none;margin-top:28px;padding-top:24px;border-top:1px solid #d9d5ca;white-space:pre-wrap;font:14px/1.6 system-ui,sans-serif}.error{color:#b33e39;font-weight:700}@media print{label,button,.intro,.error{display:none}.shell{max-width:none;margin:0;border:0;box-shadow:none}pre{display:block!important}}</style></head><body><main class="shell"><h1>MitoTrace clinician package</h1><p class="intro">This file is encrypted. Enter the passphrase supplied separately by the patient.</p><label>Package passphrase<input id="pass" type="password" autocomplete="current-password"></label><button id="unlock">Unlock report</button><p id="error" class="error" role="alert"></p><pre id="report"></pre></main><script>const cipher=${JSON.stringify(ciphertext)},salt=${JSON.stringify(salt)},iv=${JSON.stringify(iv)};const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));document.getElementById('unlock').onclick=async()=>{const error=document.getElementById('error'),report=document.getElementById('report');error.textContent='';try{const pass=document.getElementById('pass').value;const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:from64(salt),iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(iv)},key,from64(cipher));report.textContent=new TextDecoder().decode(plain);report.style.display='block';document.querySelector('label').style.display='none';document.getElementById('unlock').style.display='none'}catch{error.textContent='The passphrase is incorrect or this package is damaged.'}};</script></body></html>`;
+function encryptedPackageHtml(ciphertext: string, salt: string, iv: string, language: "en" | "el") {
+  const copy = language === "el"
+    ? { title: "Κρυπτογραφημένο πακέτο κλινικού ιατρού MitoTrace", heading: "Πακέτο κλινικού ιατρού MitoTrace", intro: "Αυτό το αρχείο είναι κρυπτογραφημένο. Εισαγάγετε τη φράση πρόσβασης που σας έδωσε ξεχωριστά ο ασθενής.", label: "Φράση πρόσβασης πακέτου", unlock: "Ξεκλείδωμα αναφοράς", error: "Η φράση πρόσβασης είναι λανθασμένη ή το πακέτο έχει υποστεί ζημιά." }
+    : { title: "MitoTrace encrypted clinician package", heading: "MitoTrace clinician package", intro: "This file is encrypted. Enter the passphrase supplied separately by the patient.", label: "Package passphrase", unlock: "Unlock report", error: "The passphrase is incorrect or this package is damaged." };
+  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${copy.title}</title><style>body{margin:0;background:#f3efe6;color:#172337;font:16px/1.55 system-ui,sans-serif}.shell{max-width:780px;margin:7vh auto;padding:36px;background:#fffdf8;border:1px solid #d9d5ca;border-radius:18px;box-shadow:0 20px 60px #1b28351a}h1{font:42px/1.05 Georgia,serif;margin:0 0 12px}p{color:#516072}label{display:grid;gap:7px;font-weight:750}input{padding:12px;border:1px solid #b8b4a9;border-radius:9px;font:inherit}button{margin-top:12px;padding:12px 16px;border:0;border-radius:9px;background:#315f82;color:white;font-weight:800;cursor:pointer}pre{display:none;margin-top:28px;padding-top:24px;border-top:1px solid #d9d5ca;white-space:pre-wrap;font:14px/1.6 system-ui,sans-serif}.error{color:#b33e39;font-weight:700}@media print{label,button,.intro,.error{display:none}.shell{max-width:none;margin:0;border:0;box-shadow:none}pre{display:block!important}}</style></head><body><main class="shell"><h1>${copy.heading}</h1><p class="intro">${copy.intro}</p><label>${copy.label}<input id="pass" type="password" autocomplete="current-password"></label><button id="unlock">${copy.unlock}</button><p id="error" class="error" role="alert"></p><pre id="report"></pre></main><script>const cipher=${JSON.stringify(ciphertext)},salt=${JSON.stringify(salt)},iv=${JSON.stringify(iv)},errorCopy=${JSON.stringify(copy.error)};const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));document.getElementById('unlock').onclick=async()=>{const error=document.getElementById('error'),report=document.getElementById('report');error.textContent='';try{const pass=document.getElementById('pass').value;const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:from64(salt),iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(iv)},key,from64(cipher));report.textContent=new TextDecoder().decode(plain);report.style.display='block';document.querySelector('label').style.display='none';document.getElementById('unlock').style.display='none'}catch{error.textContent=errorCopy}};</script></body></html>`;
 }
 
 export default function LongitudinalDashboard({
@@ -319,6 +323,7 @@ export default function LongitudinalDashboard({
   onLoad: (dataset: DatasetPayload, demo: boolean) => void;
   onEdit: () => void;
 }) {
+  const { language } = useLanguage();
   const usingDemo = isDemo || datasets.length < 2;
   const timeline = useMemo(
     () => sortedDatasets(usingDemo ? DEMO_SERIES : datasets).map(normalizeLongitudinalDataset),
@@ -556,8 +561,9 @@ export default function LongitudinalDashboard({
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(sharePassphrase), "PBKDF2", false, ["deriveKey"]);
     const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250_000, hash: "SHA-256" }, material, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
-    const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(lines.join("\n")));
-    const html = encryptedPackageHtml(bytesToBase64(new Uint8Array(encrypted)), bytesToBase64(salt), bytesToBase64(iv));
+    const reportText = language === "el" ? translateUiText(lines.join("\n")) : lines.join("\n");
+    const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(reportText));
+    const html = encryptedPackageHtml(bytesToBase64(new Uint8Array(encrypted)), bytesToBase64(salt), bytesToBase64(iv), language);
     const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
     const link = document.createElement("a");
     link.href = url;
@@ -643,7 +649,7 @@ export default function LongitudinalDashboard({
               }}
             >
               <span>{elapsedLabel(timeline[0], item, index)}</span>
-              <strong>{item.name}</strong>
+              <strong data-no-translate>{item.name}</strong>
               <small>{dateLabel(item.sampleDate)}</small>
             </button>
           );

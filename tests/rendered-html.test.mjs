@@ -230,7 +230,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /mitotrace-theme/);
   assert.match(layout, /themeBootScript/);
   assert.match(component, /className="button secondary compact theme-toggle"/);
-  assert.match(component, /href="\/user-manual\.html"/);
+  assert.match(component, /language === "el" \? "\/user-manual-el\.html" : "\/user-manual\.html"/);
   assert.match(component, />\s*Manual\s*</);
   assert.match(css, /:root\[data-theme="dark"\]/);
   assert.match(metaboliteTooltip, /When high/);
@@ -256,10 +256,14 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(datasetRoute, /Correct invalid measurement fields before saving/);
   assert.match(historyRoute, /dataset_revisions/);
   assert.match(userManual, /MitoTrace Longitudinal User Manual/);
+  assert.match(userManual, /Language \/ Γλώσσα/);
+  assert.match(userManual, /Greek interface and manual translations are packaged with MitoTrace/);
+  assert.match(component, /<LanguageSelector \/>/);
+  assert.match(component, /user-manual-el\.html/);
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.26/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.27/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -307,7 +311,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(longitudinalComponent, /reportOpen && !usingDemo/);
   assert.match(foodPlanner, /buildFoodDiscussionGuide\(dataset, rangeBasis, datasets, isDemo\)/);
   assert.match(component, /Enter None if confirmed; leave blank if unknown/);
-  assert.match(userManual, /\*\*Manual:\*\* Opens this complete user manual/);
+  assert.match(userManual, /\*\*Manual:\*\* Opens the English or fully translated Greek user manual/);
   assert.match(userManual, /Choose \*\*All categories\*\* to browse the complete metabolite catalogue/);
   assert.match(userManual, /Exporting the complete timeline/);
   assert.match(userManual, /not a one-click MitoTrace restore file/);
@@ -332,7 +336,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.26/);
+  assert.match(userManual, /Manual version:\*\* 1\.27/);
   assert.match(userManual, /Context recorded/);
   assert.match(userManual, /Matching/);
   assert.match(userManual, /only domains recorded at both selected examinations/);
@@ -352,6 +356,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(publishedManual, /Print or save PDF/);
   assert.match(publishedManual, /Creating an encrypted clinician package/);
   assert.match(publishedManual, /MitoTrace organises reported measurements and context/);
+  const greekManual = await readFile(new URL("../public/user-manual-el.html", import.meta.url), "utf8");
+  assert.match(greekManual, /<html lang="el">/);
+  assert.match(greekManual, /Εγχειρίδιο χρήσης MitoTrace/);
 
   await access(new URL("../dist/server/index.js", import.meta.url));
 });

@@ -3,8 +3,10 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const sourcePath = resolve(projectRoot, "docs", "USER_MANUAL.md");
-const outputPath = resolve(projectRoot, "public", "user-manual.html");
+const manuals = [
+  { source: "USER_MANUAL.md", output: "user-manual.html", lang: "en", brand: "MitoTrace · User manual", back: "Back to MitoTrace", print: "Print or save PDF", contents: "On this page", description: "Complete user manual for MitoTrace Longitudinal.", title: "MitoTrace User Manual" },
+  { source: "USER_MANUAL_EL.md", output: "user-manual-el.html", lang: "el", brand: "MitoTrace · Εγχειρίδιο χρήσης", back: "Επιστροφή στο MitoTrace", print: "Εκτύπωση ή αποθήκευση PDF", contents: "Σε αυτή τη σελίδα", description: "Πλήρες εγχειρίδιο χρήσης για το MitoTrace Longitudinal.", title: "Εγχειρίδιο χρήσης MitoTrace" },
+];
 
 const escapeHtml = (value) =>
   value
@@ -30,6 +32,9 @@ const inlineMarkdown = (value) => {
   return rendered;
 };
 
+async function buildManual(manual) {
+const sourcePath = resolve(projectRoot, "docs", manual.source);
+const outputPath = resolve(projectRoot, "public", manual.output);
 const markdown = await readFile(sourcePath, "utf8");
 const lines = markdown.replaceAll("\r\n", "\n").split("\n");
 const sections = [];
@@ -92,12 +97,12 @@ const tableOfContents = sections
   .join("\n");
 
 const html = `<!doctype html>
-<html lang="en">
+<html lang="${manual.lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Complete user manual for MitoTrace Longitudinal.">
-  <title>MitoTrace User Manual</title>
+  <meta name="description" content="${manual.description}">
+  <title>${manual.title}</title>
   <style>
     :root { color-scheme: light; --paper:#f7f3ea; --card:#fffdf8; --ink:#102a43; --muted:#52677c; --line:#ded7c9; --accent:#c74940; --link:#236b91; --soft:#e8f2f6; }
     @media (prefers-color-scheme: dark) { :root { color-scheme:dark; --paper:#101820; --card:#17222c; --ink:#eff6fb; --muted:#b6c4cf; --line:#354653; --accent:#ff7b70; --link:#78c4ee; --soft:#1d3442; } }
@@ -130,15 +135,15 @@ const html = `<!doctype html>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/">MitoTrace · User manual</a>
+    <a class="brand" href="/">${manual.brand}</a>
     <div class="actions">
-      <a class="button" href="/">Back to MitoTrace</a>
-      <button class="button" type="button" onclick="window.print()">Print or save PDF</button>
+      <a class="button" href="/">${manual.back}</a>
+      <button class="button" type="button" onclick="window.print()">${manual.print}</button>
     </div>
   </header>
   <main class="layout">
-    <aside aria-label="Manual contents">
-      <strong>On this page</strong>
+    <aside aria-label="${manual.contents}">
+      <strong>${manual.contents}</strong>
       <ol>${tableOfContents}</ol>
     </aside>
     <article>${body.join("\n")}</article>
@@ -150,3 +155,6 @@ const html = `<!doctype html>
 await mkdir(dirname(outputPath), { recursive: true });
 await writeFile(outputPath, html, "utf8");
 console.log(`Generated ${outputPath}`);
+}
+
+for (const manual of manuals) await buildManual(manual);

@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.26
+**Manual version:** 1.27
 
 **Last reviewed:** 7 September 2026
 
@@ -36,6 +36,7 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 
 ### Header controls
 
+- **Language / Γλώσσα:** Switches the complete interface between English and Greek. English is the default; Greek is the second option. The choice is remembered only on the current device and does not change saved examinations.
 - **Dark theme / Light theme:** Changes the display theme. The preference is remembered on the current device.
 - **Import CSV:** Opens the CSV import and column-mapping assistant.
 - **Saved:** Opens the private dataset library. Its count shows an ellipsis while the library is loading and the complete examination count after loading succeeds.
@@ -50,7 +51,13 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 - **Interpretation:** Reviews carefully bounded pattern flags.
 - **Food guide:** Uses the current examination, saved history, and selected range basis to build a value-specific food discussion guide.
 - **Evidence:** Opens the scientific sources used for pathway and interpretation context.
-- **Manual:** Opens this complete user manual in a new browser tab. The manual follows the device's light or dark appearance and can be printed or saved as a PDF.
+- **Manual:** Opens the English or fully translated Greek user manual, matching the language currently selected in MitoTrace. The manual follows the device's light or dark appearance and can be printed or saved as a PDF.
+
+### Language behaviour
+
+Selecting **Ελληνικά** translates interface instructions, buttons, labels, validation messages, educational explanations, food guidance, chart descriptions, dialog content, and the manual. The page language is also exposed to assistive technology. Dates and numerical formatting continue to follow the relevant display rules.
+
+MitoTrace does not translate user-entered examination names, notes, laboratory values, units, identifiers, or imported source content. Scientific abbreviations and internationally recognised metabolite names may remain unchanged where translation would reduce clarity. Structured CSV column names remain stable in English so exported files can be re-imported reliably. When Greek is selected, downloaded narrative discussion briefs and encrypted clinician reports use the Greek interface translation while retaining recorded values and units exactly.
 
 ### Keyboard navigation and readable dialogs
 
@@ -539,10 +546,11 @@ Important limitations:
 ## 17. Privacy and storage
 
 - Saved examinations, laboratory import profiles, and revision history are stored in the private site database and separated by the signed-in account.
-- Theme, trajectory preferences, favourites, Food fit settings, and unfinished drafts are stored only on the current device.
+- Language, theme, trajectory preferences, favourites, Food fit settings, and unfinished drafts are stored only on the current device.
 - Food discussion briefs are generated as unencrypted text downloads on the current device. MitoTrace does not upload the generated file.
 - Current-examination CSV export, complete-timeline CSV export, selected-comparison CSV export, and encrypted-package creation happen in the browser.
 - Food-guide rules run in the browser against the currently loaded examination. Values are not sent to an external recommendation or artificial-intelligence service.
+- Greek interface and manual translations are packaged with MitoTrace. Switching language does not send examination content to an external translation service.
 - Closing the browser does not delete saved examinations.
 - Clearing browser storage can remove local preferences and unfinished drafts but does not remove saved private examinations.
 

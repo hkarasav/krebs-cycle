@@ -1,0 +1,138 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import ts from "typescript";
+
+const root = resolve(import.meta.dirname, "..");
+const sourceFiles = [
+  "app/components/KrebsExplorer.tsx",
+  "app/components/LongitudinalDashboard.tsx",
+  "app/components/FoodDiscussionPlanner.tsx",
+  "app/components/MetaboliteTooltip.tsx",
+  "app/components/ModalDrawer.tsx",
+  "app/components/LanguageProvider.tsx",
+  "app/api/datasets/route.ts",
+  "app/api/datasets/[id]/route.ts",
+  "app/api/import-profiles/route.ts",
+  "app/api/import-profiles/[id]/route.ts",
+  "lib/csv.ts",
+  "lib/cycle.ts",
+  "lib/examination-validation.ts",
+  "lib/food-guidance.ts",
+  "lib/interpretations.ts",
+  "lib/longitudinal.ts",
+  "lib/metabolism.ts",
+];
+
+const normalize = (value) => value.replace(/\s+/g, " ").trim();
+const candidates = new Set();
+for (const file of sourceFiles) {
+  const source = await readFile(resolve(root, file), "utf8");
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const visit = (node) => {
+    if (ts.isJsxText(node) || ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {
+      const value = normalize(node.text);
+      if (
+        value.length > 1 && value.length < 1800 && /[A-Za-z]{2}/.test(value) &&
+        !/^https?:|^[.#/]|^[-a-z]+\/[a-z]|^[a-z]+-[a-z-]+$|^[A-Z_]{3,}$/.test(value) &&
+        !/[{}]|=>|;const|document\.|^const |--[a-z]|color-scheme|application\//.test(value) &&
+        !value.includes("<html") && !value.includes("SELECT ") && !value.includes("CREATE TABLE")
+      ) candidates.add(value);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(tree);
+}
+
+async function translateBatch(entries) {
+  const source = entries.map(([index, value]) => `⟦T${index}⟧ ${value}`).join("\n");
+  const response = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=el&dt=t", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded;charset=UTF-8" },
+    body: new URLSearchParams({ q: source }),
+  });
+  if (!response.ok) throw new Error(`Translation request failed: ${response.status}`);
+  const payload = await response.json();
+  const translated = payload[0].map((part) => part[0]).join("");
+  const parts = translated.split(/⟦T(\d+)⟧\s*/g);
+  const found = new Map();
+  for (let index = 1; index < parts.length; index += 2) found.set(Number(parts[index]), normalize(parts[index + 1]));
+  return found;
+}
+
+async function translateOne(value) {
+  const response = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=el&dt=t", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded;charset=UTF-8" },
+    body: new URLSearchParams({ q: value }),
+  });
+  if (!response.ok) throw new Error(`Translation request failed: ${response.status}`);
+  const payload = await response.json();
+  return normalize(payload[0].map((part) => part[0]).join(""));
+}
+
+async function translateAll(values) {
+  const indexed = values.map((value, index) => [index, value]);
+  const batches = [];
+  let batch = [];
+  let chars = 0;
+  for (const entry of indexed) {
+    if (batch.length && chars + entry[1].length > 3500) {
+      batches.push(batch);
+      batch = [];
+      chars = 0;
+    }
+    batch.push(entry);
+    chars += entry[1].length + 12;
+  }
+  if (batch.length) batches.push(batch);
+  const output = new Map();
+  for (const group of batches) {
+    const translated = await translateBatch(group);
+    for (const [index, value] of group) {
+      let result = translated.get(index);
+      if (!result) {
+        result = await translateOne(value);
+      }
+      if (!result) throw new Error(`Translation marker ${index} was not returned.`);
+      output.set(value, result);
+    }
+  }
+  return output;
+}
+
+const values = [...candidates].sort((a, b) => a.localeCompare(b));
+const translations = await translateAll(values);
+const overrides = {
+  English: "Αγγλικά",
+  Greek: "Ελληνικά",
+  Language: "Γλώσσα",
+  Timeline: "Χρονολόγιο",
+  "Cycle map": "Χάρτης κύκλου",
+  Interpretation: "Ερμηνεία",
+  "Food guide": "Οδηγός διατροφής",
+  Evidence: "Τεκμηρίωση",
+  Manual: "Εγχειρίδιο",
+  "Laboratory range": "Εργαστηριακό εύρος",
+  "Doctor target": "Στόχος ιατρού",
+  "Not recorded": "Δεν καταγράφηκε",
+  "Not measured": "Δεν μετρήθηκε",
+  "Not tested": "Δεν εξετάστηκε",
+  "Not detected": "Δεν ανιχνεύθηκε",
+  "Context needs review": "Το πλαίσιο χρειάζεται έλεγχο",
+};
+for (const [key, value] of Object.entries(overrides)) translations.set(key, value);
+
+const mapSource = Object.fromEntries([...translations].filter(([source, target]) => source !== target));
+await writeFile(resolve(root, "lib/greek-translations.generated.ts"), `// Generated by scripts/generate-greek-localization.mjs.\nexport const GREEK_TRANSLATIONS: Record<string, string> = ${JSON.stringify(mapSource, null, 2)};\n`, "utf8");
+
+const manual = await readFile(resolve(root, "docs/USER_MANUAL.md"), "utf8");
+const manualLines = manual.replaceAll("\r\n", "\n").split("\n");
+const manualTexts = [...new Set(manualLines.map(normalize).filter((line) => line && !/^https?:/.test(line)))];
+const manualTranslations = await translateAll(manualTexts);
+const translatedManual = manualLines.map((line) => {
+  const trimmed = normalize(line);
+  if (!trimmed) return "";
+  return manualTranslations.get(trimmed) ?? line;
+}).join("\n");
+await writeFile(resolve(root, "docs/USER_MANUAL_EL.md"), translatedManual, "utf8");
+console.log(`Generated ${translations.size} interface translations and the Greek manual.`);

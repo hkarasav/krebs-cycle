@@ -187,6 +187,29 @@ summary:focus-visible,
   gap: 9px;
 }
 
+.language-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.35rem;
+  padding: .2rem .35rem .2rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 750;
+}
+
+.language-selector select {
+  min-height: 1.9rem;
+  padding: .15rem 1.65rem .15rem .4rem;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+}
+
 .theme-toggle {
   min-width: 112px;
 }
@@ -2931,6 +2954,17 @@ summary:focus-visible,
 }
 
 @media (max-width: 560px) {
+  .language-selector > span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip: rect(0 0 0 0);
+  }
+
+  .language-selector {
+    padding-left: .25rem;
+  }
   .dataset-load-status {
     align-items: flex-start;
     flex-direction: column;

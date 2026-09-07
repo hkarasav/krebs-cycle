@@ -10,6 +10,7 @@ import {
   type FoodHistoryKind,
 } from "../../lib/food-guidance";
 import type { DatasetPayload, RangeBasis } from "../../lib/metabolism";
+import { translateUiText, useLanguage } from "./LanguageProvider";
 
 const FOOD_FIT_KEY = "mitotrace-food-fit";
 const FOOD_EXCLUSIONS: Array<{ id: FoodExclusion; label: string }> = [
@@ -36,6 +37,7 @@ export default function FoodDiscussionPlanner({
   rangeBasis: RangeBasis;
   isDemo: boolean;
 }) {
+  const { language } = useLanguage();
   const [foodOptionsOnly, setFoodOptionsOnly] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [dietaryPattern, setDietaryPattern] = useState<DietaryPattern>("unrestricted");
@@ -110,7 +112,7 @@ export default function FoodDiscussionPlanner({
 
   function downloadDiscussionBrief() {
     const now = new Date();
-    const content = buildFoodDiscussionBrief(
+    const sourceContent = buildFoodDiscussionBrief(
       dataset,
       rangeBasis,
       items,
@@ -119,6 +121,7 @@ export default function FoodDiscussionPlanner({
       now.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }),
       isDemo,
     );
+    const content = language === "el" ? translateUiText(sourceContent) : sourceContent;
     const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;

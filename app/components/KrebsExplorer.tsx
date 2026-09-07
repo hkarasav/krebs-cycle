@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { nextTabIndex } from "../../lib/tab-navigation";
 import LongitudinalDashboard from "./LongitudinalDashboard";
+import { LanguageSelector, useLanguage } from "./LanguageProvider";
 import { examinationValidationIssues, validSampleDate } from "../../lib/examination-validation";
 import ModalDrawer from "./ModalDrawer";
 import FoodDiscussionPlanner from "./FoodDiscussionPlanner";
@@ -1502,7 +1503,7 @@ function DatasetDrawer({
             <article className="saved-item" key={dataset.id}>
               <div className="saved-item-main">
                 <span>{formattedDate(dataset.sampleDate)}</span>
-                <h3>{dataset.name}</h3>
+                <h3 data-no-translate>{dataset.name}</h3>
                 <p>
                   {dataset.labName || "Laboratory not noted"} ·{" "}
                   {enteredMeasurementCount(dataset.measurements)} results
@@ -1830,6 +1831,7 @@ function CsvImportDialog({ open, onClose, onImported }: {
 }
 
 export default function KrebsExplorer() {
+  const { language } = useLanguage();
   const [activeRoute, setActiveRoute] =
     useState<FuelRoute>("carbohydrate");
   const [activeStepId, setActiveStepId] = useState(
@@ -2124,11 +2126,12 @@ export default function KrebsExplorer() {
           <a href="#interpretation">Interpretation</a>
           <a href="#food-guide">Food guide</a>
           <a href="#evidence">Evidence</a>
-          <a href="/user-manual.html" target="_blank" rel="noreferrer">
+          <a href={language === "el" ? "/user-manual-el.html" : "/user-manual.html"} target="_blank" rel="noreferrer">
             Manual
           </a>
         </nav>
         <div className="header-actions">
+          <LanguageSelector />
           <button
             className="button secondary compact theme-toggle"
             onClick={toggleTheme}
@@ -2200,7 +2203,7 @@ export default function KrebsExplorer() {
             <div className="preview-topline">
               <div>
                 <span>{isDemo ? "Illustrative data" : "Current dataset"}</span>
-                <strong>{dataset.name || "Untitled dataset"}</strong>
+                <strong data-no-translate>{dataset.name || (language === "el" ? "Σύνολο δεδομένων χωρίς τίτλο" : "Untitled dataset")}</strong>
               </div>
               <span className={isDemo ? "demo-badge" : "private-badge"}>
                 {isDemo ? "DEMO" : "PRIVATE"}
@@ -2311,7 +2314,7 @@ export default function KrebsExplorer() {
               <div className="dataset-summary">
                 <div>
                   <span>Viewing</span>
-                  <strong>{dataset.name || "Untitled dataset"}</strong>
+                  <strong data-no-translate>{dataset.name || (language === "el" ? "Σύνολο δεδομένων χωρίς τίτλο" : "Untitled dataset")}</strong>
                   <small>
                     {formattedDate(dataset.sampleDate)} ·{" "}
                     {dataset.labName || "lab not noted"}
