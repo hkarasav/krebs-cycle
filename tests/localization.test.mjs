@@ -5,8 +5,43 @@ import { createServer } from "vite";
 
 const vite = await createServer({ appType: "custom", configFile: false, logLevel: "silent", server: { middlewareMode: true } });
 const { GREEK_TRANSLATIONS } = await vite.ssrLoadModule("/lib/greek-translations.generated.ts");
-const { translateUiText } = await vite.ssrLoadModule("/app/components/LanguageProvider.tsx");
+const { translateUiText, translateElement } = await vite.ssrLoadModule("/app/components/LanguageProvider.tsx");
 after(() => vite.close());
+
+test("translation attribute notifications settle and still translate later updates", () => {
+  const attributes = new Map([["aria-label", "Timeline"], ["title", "MitoTrace"]]);
+  let pending = 1;
+  let writes = 0;
+  const element = {
+    closest: () => null,
+    getAttribute: (name) => attributes.get(name) ?? null,
+    setAttribute: (name, value) => {
+      attributes.set(name, value);
+      writes += 1;
+      // DOM observers report setAttribute even when the value is unchanged.
+      pending += 1;
+    },
+  };
+  function drain() {
+    let callbacks = 0;
+    while (pending && callbacks < 10) {
+      pending -= 1;
+      callbacks += 1;
+      translateElement(element);
+    }
+    assert.equal(pending, 0, "translator must not perpetually trigger its observer");
+  }
+  drain();
+  assert.equal(attributes.get("aria-label"), "Χρονολόγιο");
+  assert.equal(writes, 1, "unchanged labels must not generate mutations");
+  element.setAttribute("aria-label", "Food guide");
+  drain();
+  assert.equal(attributes.get("aria-label"), "Οδηγός διατροφής");
+  // Simulate English restoration, followed by selecting Greek again.
+  element.setAttribute("aria-label", "Timeline");
+  drain();
+  assert.equal(attributes.get("aria-label"), "Χρονολόγιο");
+});
 
 test("Greek is a complete second interface option with a local preference", async () => {
   const provider = await readFile(new URL("../app/components/LanguageProvider.tsx", import.meta.url), "utf8");

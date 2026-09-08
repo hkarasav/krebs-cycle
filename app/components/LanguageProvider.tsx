@@ -11,6 +11,9 @@ const appliedText = new WeakMap<Text, string>();
 const originalAttributes = new WeakMap<Element, Map<string, string>>();
 const appliedAttributes = new WeakMap<Element, Map<string, string>>();
 const translatedAttributes = ["aria-label", "aria-description", "placeholder", "title", "alt"];
+const translationFragments = Object.entries(GREEK_TRANSLATIONS)
+  .filter(([source]) => source.length >= 8 && !/[{}]|=>|;|document\.|const |--[a-z]|https?:/.test(source))
+  .sort(([a], [b]) => b.length - a.length);
 
 export function translateUiText(value: string): string {
   if (value.includes("\n")) return value.split("\n").map(translateUiText).join("\n");
@@ -21,9 +24,7 @@ export function translateUiText(value: string): string {
   const exact = GREEK_TRANSLATIONS[normalized];
   if (exact) return `${leading}${exact}${trailing}`;
   let translated = normalized;
-  const fragments = Object.entries(GREEK_TRANSLATIONS)
-    .filter(([source]) => source.length >= 8 && !/[{}]|=>|;|document\.|const |--[a-z]|https?:/.test(source) && translated.includes(source))
-    .sort(([a], [b]) => b.length - a.length);
+  const fragments = translationFragments.filter(([source]) => normalized.includes(source));
   for (const [source, target] of fragments) translated = translated.replaceAll(source, target);
   return translated === normalized ? value : `${leading}${translated}${trailing}`;
 }
@@ -34,6 +35,7 @@ function shouldSkip(element: Element | null) {
 
 function translateTextNode(node: Text) {
   if (shouldSkip(node.parentElement)) return;
+  if (appliedText.get(node) === node.data) return;
   if (appliedText.get(node) !== node.data) originalText.set(node, node.data);
   const source = originalText.get(node) ?? node.data;
   const translated = translateUiText(source);
@@ -41,7 +43,7 @@ function translateTextNode(node: Text) {
   appliedText.set(node, translated);
 }
 
-function translateElement(element: Element) {
+export function translateElement(element: Element) {
   if (shouldSkip(element)) return;
   let originals = originalAttributes.get(element);
   let applied = appliedAttributes.get(element);
@@ -56,9 +58,10 @@ function translateElement(element: Element) {
   for (const attribute of translatedAttributes) {
     const value = element.getAttribute(attribute);
     if (!value) continue;
+    if (applied.get(attribute) === value) continue;
     if (applied.get(attribute) !== value) originals.set(attribute, value);
     const translated = translateUiText(originals.get(attribute)!);
-    element.setAttribute(attribute, translated);
+    if (value !== translated) element.setAttribute(attribute, translated);
     applied.set(attribute, translated);
   }
 }
@@ -71,6 +74,7 @@ function walk(root: Node, translate: boolean) {
   }
   if (!(root instanceof Element) && !(root instanceof Document)) return;
   if (root instanceof Element) {
+    if (shouldSkip(root)) return;
     if (translate) translateElement(root);
     else for (const [attribute, value] of originalAttributes.get(root) ?? []) root.setAttribute(attribute, value);
   }

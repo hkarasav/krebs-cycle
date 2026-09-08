@@ -55,6 +55,8 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 
 ### Language behaviour
 
+Language switching applies translations locally and updates newly displayed content automatically. If an older open tab becomes unresponsive after selecting Greek, reload the page to load the corrected version; your saved language preference is retained.
+
 Greek display headings use a smaller, responsive scale and more line spacing. The introduction has wider text space and wraps naturally, keeping longer Greek text readable on narrow screens. Browser zoom remains available.
 
 Selecting **Ελληνικά** translates interface instructions, buttons, labels, validation messages, educational explanations, food guidance, chart descriptions, dialog content, and the manual. The page language is also exposed to assistive technology. Dates and numerical formatting continue to follow the relevant display rules.
