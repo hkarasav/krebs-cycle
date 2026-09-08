@@ -113,7 +113,7 @@ export function LanguageSelector() {
   const { language, setLanguage } = useLanguage();
   return (
     <label className="language-selector" data-no-translate>
-      <span>{language === "el" ? "Γλώσσα" : "Language"}</span>
+      <span className="visually-hidden">{language === "el" ? "Γλώσσα" : "Language"}</span>
       <select value={language} onChange={(event) => setLanguage(event.target.value as Language)} aria-label={language === "el" ? "Επιλογή γλώσσας" : "Select language"}>
         <option value="en">English</option>
         <option value="el">Ελληνικά</option>

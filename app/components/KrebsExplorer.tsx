@@ -2111,6 +2111,7 @@ export default function KrebsExplorer() {
   return (
     <main>
       <header className="site-header">
+        <div className="header-identity">
         <a className="brand" href="#top" aria-label="MitoTrace home">
           <span className="brand-mark" aria-hidden="true">
             M
@@ -2120,6 +2121,8 @@ export default function KrebsExplorer() {
             <small>Metabolic pathway explorer</small>
           </span>
         </a>
+          <LanguageSelector />
+        </div>
         <nav aria-label="Main navigation">
           <a href="#timeline">Timeline</a>
           <a href="#cycle">Cycle map</a>
@@ -2131,7 +2134,6 @@ export default function KrebsExplorer() {
           </a>
         </nav>
         <div className="header-actions">
-          <LanguageSelector />
           <button
             className="button secondary compact theme-toggle"
             onClick={toggleTheme}

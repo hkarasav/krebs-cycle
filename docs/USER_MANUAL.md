@@ -2,7 +2,7 @@
 
 **Manual version:** 1.27
 
-**Last reviewed:** 7 September 2026
+**Last reviewed:** 8 September 2026
 
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
@@ -36,7 +36,7 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 
 ### Header controls
 
-- **Language / Γλώσσα:** Switches the complete interface between English and Greek. English is the default; Greek is the second option. The choice is remembered only on the current device and does not change saved examinations.
+- **Language / Γλώσσα:** Use the compact dropdown beside the MitoTrace logo at the top left. It shows the selected language; open it to choose English or Ελληνικά. Both options follow the light or dark theme. English is the default; Greek is the second option. The choice is remembered only on the current device and does not change saved examinations. On narrow screens, the header controls wrap onto separate rows.
 - **Dark theme / Light theme:** Changes the display theme. The preference is remembered on the current device.
 - **Import CSV:** Opens the CSV import and column-mapping assistant.
 - **Saved:** Opens the private dataset library. Its count shows an ellipsis while the library is loading and the complete examination count after loading succeeds.

@@ -292,7 +292,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(modal, /onCancel=/);
   assert.match(css, /select:focus-visible/);
   assert.match(css, /summary:focus-visible/);
-  assert.match(userManual, /\*\*Last reviewed:\*\* 7 September 2026/);
+  assert.match(userManual, /\*\*Last reviewed:\*\* 8 September 2026/);
   assert.match(userManual, /Two blank units do not establish comparability/);
   assert.match(userManual, /\*\*Context needs review:\*\*/);
   assert.match(userManual, /Selecting a record on both sides produces no measured-change/);
