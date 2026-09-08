@@ -5,8 +5,48 @@ import { createServer } from "vite";
 
 const vite = await createServer({ appType: "custom", configFile: false, logLevel: "silent", server: { middlewareMode: true } });
 const { GREEK_TRANSLATIONS } = await vite.ssrLoadModule("/lib/greek-translations.generated.ts");
-const { translateUiText, translateElement } = await vite.ssrLoadModule("/app/components/LanguageProvider.tsx");
+const { translateUiText, translateElement, matchesLocalizedSearch, createReportTranslation } = await vite.ssrLoadModule("/app/components/LanguageProvider.tsx");
+const { canReplaceDraft } = await vite.ssrLoadModule("/lib/draft-protection.ts");
 after(() => vite.close());
+
+test("draft replacement requires consent and cancel preserves existing work", () => {
+  const saved = JSON.stringify({ name: "Unfinished", measurements: { citrate: "17" } });
+  let asked = 0;
+  assert.equal(canReplaceDraft(saved, { name: "" }, () => { asked++; return false; }), false);
+  assert.equal(asked, 1);
+  assert.equal(canReplaceDraft(saved, JSON.parse(saved), () => { throw new Error("Same draft must not prompt"); }), true);
+  assert.equal(canReplaceDraft(null, { name: "" }, () => false), true);
+  assert.equal(canReplaceDraft(saved, { name: "New" }, () => true), true);
+});
+
+test("Greek search matches displayed names, unaccented names and English", () => {
+  assert.equal(matchesLocalizedSearch(["Citrate"], "Κιτρικό"), true);
+  assert.equal(matchesLocalizedSearch(["Citrate"], "κιτρικο"), true);
+  assert.equal(matchesLocalizedSearch(["Citrate"], "citrate"), true);
+  assert.equal(matchesLocalizedSearch(["Citrate"], "unrelated"), false);
+});
+
+test("report translation preserves recorded text including whitespace and translation-like phrases", () => {
+  for (const language of ["en", "el"]) {
+    const report = createReportTranslation(language);
+    const name = "Baseline";
+    const note = "  No change\nTimeline $&  ";
+    const result = report.render(`Comparison: ${report.recorded(name)}\nFoods increased: ${report.recorded(note)}`);
+    assert.ok(result.includes(name));
+    assert.ok(result.includes(note));
+    if (language === "el") assert.ok(result.startsWith("Σύγκριση:"));
+    assert.doesNotMatch(result, /[\uE000\uE001]/);
+  }
+});
+
+test("input hints translate without changing entered values", () => {
+  const attrs = new Map([["placeholder", "Laboratory name"], ["aria-label", "Timeline"]]);
+  const input = { value: "My lab", closest: () => null, getAttribute: key => attrs.get(key) ?? null, setAttribute: (key, value) => attrs.set(key, value) };
+  translateElement(input);
+  assert.equal(attrs.get("placeholder"), "Όνομα εργαστηρίου");
+  assert.equal(attrs.get("aria-label"), "Χρονολόγιο");
+  assert.equal(input.value, "My lab");
+});
 
 test("translation attribute notifications settle and still translate later updates", () => {
   const attributes = new Map([["aria-label", "Timeline"], ["title", "MitoTrace"]]);

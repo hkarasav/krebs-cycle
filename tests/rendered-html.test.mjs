@@ -300,7 +300,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /six outcome scores must be numbers from 1 to 10/);
   assert.match(userManual, /both reported values, units, selected range endpoints/);
   assert.match(foodPlanner, /option value="context-review"/);
-  assert.match(longitudinalComponent, /handoffMeasurementLines\(earlier, later, rangeBasis\)/);
+  assert.match(longitudinalComponent, /handoffMeasurementLines\(earlier, later, rangeBasis, recorded\)/);
+  assert.match(userManual, /Cancel keeps the existing draft/);
+  assert.match(css, /\.header-actions \.button\.resume-draft\s*\{\s*display: inline-flex/);
   assert.match(longitudinalComponent, /disabled=\{usingDemo \|\| selfComparison\}/);
   assert.match(datasetRoute, /examinationValidationIssues\(payload\)/);
   assert.match(userManual, /\*\*Not tested\*\* does not count as an entered result/);

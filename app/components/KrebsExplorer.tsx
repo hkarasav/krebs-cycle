@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { nextTabIndex } from "../../lib/tab-navigation";
+import { canReplaceDraft } from "../../lib/draft-protection";
 import LongitudinalDashboard from "./LongitudinalDashboard";
-import { LanguageSelector, useLanguage } from "./LanguageProvider";
+import { LanguageSelector, useLanguage, matchesLocalizedSearch } from "./LanguageProvider";
 import { examinationValidationIssues, validSampleDate } from "../../lib/examination-validation";
 import ModalDrawer from "./ModalDrawer";
 import FoodDiscussionPlanner from "./FoodDiscussionPlanner";
@@ -739,9 +740,7 @@ function MeasurementDrawer({
       const matchesCategory = query ? true : item.category === category;
       const matchesQuery =
         !normalized ||
-        [item.name, item.shortName, ...(item.aliases ?? [])]
-          .filter(Boolean)
-          .some((value) => value!.toLowerCase().includes(normalized));
+        matchesLocalizedSearch([item.name, item.shortName ?? "", ...(item.aliases ?? [])], normalized);
       const matchesEntered =
         !enteredOnly ||
         !["not-tested", "unmeasured"].includes(measurementStatus(dataset.measurements[item.id]));
@@ -2024,10 +2023,24 @@ export default function KrebsExplorer() {
   }
 
   function newDataset() {
+    if (!mayReplaceDraft(EMPTY_DATASET)) return;
     setSkippedImportAnalytes([]);
     setDataset(datasetCopy(EMPTY_DATASET));
     setIsDemo(false);
     setNotice("");
+    setEntryOpen(true);
+  }
+
+  function mayReplaceDraft(next: DatasetPayload) {
+    try {
+      return canReplaceDraft(window.localStorage.getItem("mitotrace-examination-draft"), next, () => window.confirm(language === "el"
+        ? "Υπάρχει μη αποθηκευμένο πρόχειρο. Να αντικατασταθεί; Επιλέξτε Ακύρωση και Συνέχιση προχείρου για να το ανακτήσετε."
+        : "An unsaved draft already exists. Replace it? Choose Cancel, then Resume draft to recover it."));
+    } catch { return true; }
+  }
+
+  function openEditor() {
+    if (!isDemo && !mayReplaceDraft(dataset)) return;
     setEntryOpen(true);
   }
 
@@ -2038,6 +2051,7 @@ export default function KrebsExplorer() {
   }
 
   function startFromDataset(source: DatasetPayload) {
+    if (!mayReplaceDraft(EMPTY_DATASET)) return;
     const measurements = Object.fromEntries(Object.entries(source.measurements).map(([id, measurement]) => [id, {
       ...EMPTY_MEASUREMENT,
       unit: measurement.unit,
@@ -2094,6 +2108,7 @@ export default function KrebsExplorer() {
   }
 
   function acceptCsvImport(result: CsvImportResult) {
+    if (!mayReplaceDraft(result.dataset)) return;
     setDataset(datasetCopy(result.dataset));
     setSkippedImportAnalytes(result.skippedAnalytes);
     setIsDemo(false);
@@ -2160,7 +2175,7 @@ export default function KrebsExplorer() {
           >
             Saved <span className="count-pill">{datasetLoadStatus === "loading" ? "…" : datasets.length}</span>
           </button>
-          {hasDraft && <button className="button secondary compact" onClick={resumeDraft}>Resume draft</button>}
+          {hasDraft && <button className="button secondary compact resume-draft" onClick={resumeDraft}>Resume draft</button>}
           {!!datasets.length && <button className="button secondary compact" onClick={startFromLatest}>From latest</button>}
           <button className="button primary compact" onClick={newDataset}>
             <span aria-hidden="true">＋</span> New dataset
@@ -2188,7 +2203,7 @@ export default function KrebsExplorer() {
             <div className="hero-actions">
               <button
                 className="button primary large"
-                onClick={() => setEntryOpen(true)}
+                onClick={openEditor}
               >
                 Enter measurements <span aria-hidden="true">→</span>
               </button>
@@ -2278,7 +2293,7 @@ export default function KrebsExplorer() {
           isDemo={isDemo}
           rangeBasis={rangeBasis}
           onLoad={loadDataset}
-          onEdit={() => setEntryOpen(true)}
+          onEdit={openEditor}
         />
 
         <FuelSelector
@@ -2325,7 +2340,7 @@ export default function KrebsExplorer() {
                 </div>
                 <button
                   className="button secondary compact"
-                  onClick={() => setEntryOpen(true)}
+                  onClick={openEditor}
                 >
                   Edit values
                 </button>

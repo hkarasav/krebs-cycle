@@ -452,14 +452,15 @@ export function buildFoodDiscussionBrief(
   exclusions: FoodExclusion[],
   generatedOn: string,
   isDemo = false,
+  recorded: (value: string) => string = (value) => value,
 ) {
   const lines = [
     "MITOTRACE FOOD DISCUSSION BRIEF",
     ...(isDemo ? ["FICTIONAL DEMONSTRATION — not a personal examination or clinical report"] : []),
     "Educational preparation for clinician or registered-dietitian review",
     "",
-    `Examination: ${dataset.name || "Untitled examination"}`,
-    `Sample date: ${dataset.sampleDate || "Not recorded"}`,
+    `Examination: ${dataset.name ? recorded(dataset.name) : "Untitled examination"}`,
+    `Sample date: ${dataset.sampleDate ? recorded(dataset.sampleDate) : "Not recorded"}`,
     `Range basis: ${basis === "lab" ? "Laboratory range" : "Doctor target"}`,
     `Dietary-pattern filter: ${pattern === "unrestricted" ? "None" : pattern}`,
     `Hidden example categories: ${exclusions.length ? exclusions.join(", ") : "None"}`,
@@ -475,11 +476,11 @@ export function buildFoodDiscussionBrief(
     const hiddenCount = item.foodOptions.length - options.length;
     lines.push(
       `${index + 1}. ${item.metaboliteName} — ${item.status.toUpperCase()}`,
-      `Current value: ${item.valueLabel}`,
-      `Selected range: ${item.rangeLabel}`,
+      `Current value: ${recorded(item.valueLabel)}`,
+      `Selected range: ${recorded(item.rangeLabel)}`,
       `Across examinations: ${item.historySummary}`,
       "Recorded history:",
-      ...item.history.map((point) => `- ${point.sampleDate || "No date"}: ${point.valueLabel} (${point.status})`),
+      ...item.history.map((point) => `- ${point.sampleDate ? recorded(point.sampleDate) : "No date"}: ${recorded(point.valueLabel)} (${point.status})`),
       `Context recorded: ${item.contextChecks.filter((check) => check.recorded).length} of ${item.contextChecks.length}`,
       ...item.contextChecks.map((check) => `- ${check.recorded ? "Recorded" : "Clarify"}: ${check.label}`),
       "Context completeness is not medical confidence, evidence strength, severity or urgency.",

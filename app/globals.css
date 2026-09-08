@@ -2797,6 +2797,10 @@ summary:focus-visible,
     display: none;
   }
 
+  .header-actions .button.resume-draft {
+    display: inline-flex;
+  }
+
   .header-actions .button.theme-toggle {
     display: inline-flex;
     width: 38px;

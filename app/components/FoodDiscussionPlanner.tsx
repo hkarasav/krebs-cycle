@@ -10,7 +10,7 @@ import {
   type FoodHistoryKind,
 } from "../../lib/food-guidance";
 import type { DatasetPayload, RangeBasis } from "../../lib/metabolism";
-import { translateUiText, useLanguage } from "./LanguageProvider";
+import { createReportTranslation, matchesLocalizedSearch, useLanguage } from "./LanguageProvider";
 
 const FOOD_FIT_KEY = "mitotrace-food-fit";
 const FOOD_EXCLUSIONS: Array<{ id: FoodExclusion; label: string }> = [
@@ -66,7 +66,7 @@ export default function FoodDiscussionPlanner({
     if (foodOptionsOnly && item.tier !== "food-options") return false;
     if (historyFilter !== "all" && item.historyKind !== historyFilter) return false;
     if (statusFilter !== "all" && item.status !== statusFilter) return false;
-    if (normalizedQuery && !item.metaboliteName.toLocaleLowerCase().includes(normalizedQuery)) return false;
+    if (normalizedQuery && !matchesLocalizedSearch([item.metaboliteName], normalizedQuery)) return false;
     return true;
   });
   const visible = showAll ? filtered : filtered.slice(0, 6);
@@ -112,6 +112,7 @@ export default function FoodDiscussionPlanner({
 
   function downloadDiscussionBrief() {
     const now = new Date();
+    const translation = createReportTranslation(language);
     const sourceContent = buildFoodDiscussionBrief(
       dataset,
       rangeBasis,
@@ -120,8 +121,9 @@ export default function FoodDiscussionPlanner({
       foodExclusions,
       now.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }),
       isDemo,
+      translation.recorded,
     );
-    const content = language === "el" ? translateUiText(sourceContent) : sourceContent;
+    const content = translation.render(sourceContent);
     const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;

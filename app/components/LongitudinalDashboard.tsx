@@ -5,7 +5,7 @@ import MetaboliteTooltip from "./MetaboliteTooltip";
 import ModalDrawer from "./ModalDrawer";
 import { examinationValidationIssues, outcomeValue, outcomeResultLabel, validSampleDate } from "../../lib/examination-validation";
 import { handoffMeasurementLines } from "../../lib/clinician-handoff";
-import { translateUiText, useLanguage } from "./LanguageProvider";
+import { createReportTranslation, useLanguage } from "./LanguageProvider";
 import {
   comparableOutcomeChange,
   comparisonQuality,
@@ -528,6 +528,8 @@ export default function LongitudinalDashboard({
   }
 
   async function downloadEncryptedClinicianPackage() {
+    const translation = createReportTranslation(language);
+    const recorded = translation.recorded;
     if (usingDemo) return;
     if (selfComparison) return;
     if (sharePassphrase.length < 12) { setShareMessage("Use a passphrase of at least 12 characters."); return; }
@@ -536,7 +538,7 @@ export default function LongitudinalDashboard({
       "MITOTRACE CLINICIAN HANDOFF",
       `Created: ${new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short" }).format(new Date())}`,
       "",
-      `Comparison: ${earlier?.name ?? "Not recorded"} (${dateLabel(earlier?.sampleDate ?? "")}) → ${later?.name ?? "Not recorded"} (${dateLabel(later?.sampleDate ?? "")})`,
+      `Comparison: ${earlier ? recorded(earlier.name) : "Not recorded"} (${dateLabel(earlier?.sampleDate ?? "")}) → ${later ? recorded(later.name) : "Not recorded"} (${dateLabel(later?.sampleDate ?? "")})`,
       `Range basis: ${rangeBasis === "lab" ? "Laboratory range" : "Doctor target"}`,
       `Comparison cautions: ${quality.reasons.join(" ")}`,
       `Comparison quality: ${quality.label} · context recorded ${quality.completenessScore}% · recorded context matching ${quality.matchScore === null ? "not available" : `${quality.matchScore}%`} · ${comparisonSpanLabel(earlier, later)}`,
@@ -544,24 +546,25 @@ export default function LongitudinalDashboard({
       "",
     ];
     if (reportSections.comparison) {
-      lines.push(...handoffMeasurementLines(earlier, later, rangeBasis));
+      lines.push(...handoffMeasurementLines(earlier, later, rangeBasis, recorded));
       lines.push("MEASURED CHANGES", ...changes.map((item) => `${item.name}: ${item.percent === null ? displayNumber(item.delta) : `${item.percent >= 0 ? "+" : ""}${displayNumber(item.percent)}%`} · ${item.classification.replace("new", "newly outside").replace("range-needed", "range needed for classification")}`), "");
     }
     if (reportSections.context) {
-      lines.push("COLLECTION AND INTERVENTION CONTEXT", `Earlier laboratory: ${earlier?.labName || "Not recorded"}`, `Later laboratory: ${later?.labName || "Not recorded"}`, `Later method: ${later?.sampleContext?.laboratoryMethod || "Not recorded"}`, `Intervention: ${later?.intervention?.planName || "Not recorded"}`, `Foods increased: ${later?.intervention?.foodsIncreased || "Not recorded"}`, `Foods reduced: ${later?.intervention?.foodsReduced || "Not recorded"}`, `Medication changes: ${later?.intervention?.medicationChanges || "Not recorded"}`, "");
+      const field = (value: string | undefined) => value ? recorded(value) : "Not recorded";
+      lines.push("COLLECTION AND INTERVENTION CONTEXT", `Earlier laboratory: ${field(earlier?.labName)}`, `Later laboratory: ${field(later?.labName)}`, `Later method: ${field(later?.sampleContext?.laboratoryMethod)}`, `Intervention: ${field(later?.intervention?.planName)}`, `Foods increased: ${field(later?.intervention?.foodsIncreased)}`, `Foods reduced: ${field(later?.intervention?.foodsReduced)}`, `Medication changes: ${field(later?.intervention?.medicationChanges)}`, "");
     }
     if (reportSections.outcomes) {
-      lines.push("PATIENT OUTCOMES", ...OUTCOME_SERIES.map((definition) => `${definition.label}: ${timeline.map((item) => `${item.name} ${outcomeResultLabel(definition.key, item.outcomes?.[definition.key], definition.unit)}`).join(" · ")}`), "");
+      lines.push("PATIENT OUTCOMES", ...OUTCOME_SERIES.map((definition) => `${definition.label}: ${timeline.map((item) => `${recorded(item.name)} ${outcomeResultLabel(definition.key, item.outcomes?.[definition.key], definition.unit)}`).join(" · ")}`), "");
     }
     if (reportSections.trajectory) {
-      lines.push(`${favouritesOnly ? "FAVOURITE" : trendCategory.toUpperCase()} METABOLITE TRAJECTORY`, ...trendMetabolites.map((definition) => `${definition.name}: ${timeline.map((item) => `${item.name} ${measurementResultLabel(item.measurements[definition.id])}`).join(" · ")}`), "");
+      lines.push(`${favouritesOnly ? "FAVOURITE" : trendCategory.toUpperCase()} METABOLITE TRAJECTORY`, ...trendMetabolites.map((definition) => `${definition.name}: ${timeline.map((item) => `${recorded(item.name)} ${recorded(measurementResultLabel(item.measurements[definition.id]))}`).join(" · ")}`), "");
     }
     lines.push("INTERPRETATION BOUNDARY", "This report compares reported concentrations and patterns. It does not calculate metabolic flux, diagnose an enzyme defect, or prove that a dietary change caused a laboratory change. Unexpected or persistent results belong in clinician review.");
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(sharePassphrase), "PBKDF2", false, ["deriveKey"]);
     const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250_000, hash: "SHA-256" }, material, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
-    const reportText = language === "el" ? translateUiText(lines.join("\n")) : lines.join("\n");
+    const reportText = translation.render(lines.join("\n"));
     const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(reportText));
     const html = encryptedPackageHtml(bytesToBase64(new Uint8Array(encrypted)), bytesToBase64(salt), bytesToBase64(iv), language);
     const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));

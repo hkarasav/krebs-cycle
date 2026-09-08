@@ -30,11 +30,12 @@ export function translateUiText(value: string): string {
 }
 
 function shouldSkip(element: Element | null) {
-  return !element || Boolean(element.closest("script,style,code,pre,[data-no-translate],[contenteditable='true'],input,textarea"));
+  return !element || Boolean(element.closest("script,style,code,pre,[data-no-translate],[contenteditable='true']"));
 }
 
 function translateTextNode(node: Text) {
   if (shouldSkip(node.parentElement)) return;
+  if (node.parentElement?.closest("input,textarea")) return;
   if (appliedText.get(node) === node.data) return;
   if (appliedText.get(node) !== node.data) originalText.set(node, node.data);
   const source = originalText.get(node) ?? node.data;
@@ -77,6 +78,7 @@ function walk(root: Node, translate: boolean) {
     if (shouldSkip(root)) return;
     if (translate) translateElement(root);
     else for (const [attribute, value] of originalAttributes.get(root) ?? []) root.setAttribute(attribute, value);
+    if (root.matches("input,textarea")) return;
   }
   root.childNodes.forEach((child) => walk(child, translate));
 }
@@ -111,6 +113,28 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
 export function useLanguage() {
   return useContext(LanguageContext);
+}
+
+export function matchesLocalizedSearch(values: string[], query: string) {
+  const normalize = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase().trim();
+  const needle = normalize(query);
+  return values.some((value) => normalize(value).includes(needle) || normalize(translateUiText(value)).includes(needle));
+}
+
+export function createReportTranslation(language: Language) {
+  const values: string[] = [];
+  const prefix = `\uE000${globalThis.crypto.randomUUID()}_`;
+  return {
+    recorded(value: string) {
+      values.push(value);
+      return `${prefix}${values.length - 1}\uE001`;
+    },
+    render(source: string) {
+      let result = language === "el" ? translateUiText(source) : source;
+      values.forEach((value, index) => { result = result.replaceAll(`${prefix}${index}\uE001`, () => value); });
+      return result;
+    },
+  };
 }
 
 export function LanguageSelector() {

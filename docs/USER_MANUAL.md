@@ -55,6 +55,8 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 
 ### Language behaviour
 
+Metabolite searches accept English and displayed Greek names, with or without Greek accents. Form hints and accessibility labels follow the selected language; entered field values are preserved. Downloaded reports translate surrounding labels while preserving examination names, laboratory details, intervention text, and recorded result strings exactly.
+
 Language switching applies translations locally and updates newly displayed content automatically. If an older open tab becomes unresponsive after selecting Greek, reload the page to load the corrected version; your saved language preference is retained.
 
 Greek display headings use a smaller, responsive scale and more line spacing. The introduction has wider text space and wraps naturally, keeping longer Greek text readable on narrow screens. Browser zoom remains available.
@@ -116,6 +118,8 @@ Result values, dates, collection time, fasting duration, recent exercise or illn
 The source examination remains unchanged. The new examination receives no database identity or revision history until it is saved.
 
 ### Recover an unfinished draft
+
+**Resume draft** remains available in the header on small screens. Starting a new examination, using a template, importing, or opening a different examination for editing asks before replacing an existing device draft. Cancel keeps the existing draft; choose **Resume draft** to recover it. Confirming replacement allows the new examination to take its place.
 
 While the examination drawer is open, MitoTrace keeps a temporary draft on the current device. If editing is interrupted, select **Resume draft**.
 
