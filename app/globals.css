@@ -3118,6 +3118,55 @@ summary:focus-visible,
   }
 }
 
+/* Greek copy needs more usable width and a less compressed display scale. */
+:root:lang(el) .hero-copy {
+  min-width: 0;
+  container-type: inline-size;
+  padding-inline: clamp(24px, 3vw, 56px);
+}
+
+:root:lang(el) .hero h1 {
+  font-size: clamp(2rem, 10cqi, 3.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+:root:lang(el) .hero h1 br {
+  display: none;
+}
+
+:root:lang(el) .hero h1 em {
+  font-style: normal;
+}
+
+:root:lang(el) .hero-copy > p {
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+:root:lang(el) .hero-actions {
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+:root:lang(el) .section-heading-row h2,
+:root:lang(el) .interpretation-copy h2,
+:root:lang(el) .dataset-callout h2,
+:root:lang(el) .timeline-heading h2 {
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+:root:lang(el) .panel-heading h3 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.25;
+}
+
 .longitudinal-section {
   margin: 72px 0 110px;
   scroll-margin-top: 100px;

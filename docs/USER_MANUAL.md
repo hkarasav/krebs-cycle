@@ -55,6 +55,8 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 
 ### Language behaviour
 
+Greek display headings use a smaller, responsive scale and more line spacing. The introduction has wider text space and wraps naturally, keeping longer Greek text readable on narrow screens. Browser zoom remains available.
+
 Selecting **Ελληνικά** translates interface instructions, buttons, labels, validation messages, educational explanations, food guidance, chart descriptions, dialog content, and the manual. The page language is also exposed to assistive technology. Dates and numerical formatting continue to follow the relevant display rules.
 
 MitoTrace does not translate user-entered examination names, notes, laboratory values, units, identifiers, or imported source content. Scientific abbreviations and internationally recognised metabolite names may remain unchanged where translation would reduce clarity. Structured CSV column names remain stable in English so exported files can be re-imported reliably. When Greek is selected, downloaded narrative discussion briefs and encrypted clinician reports use the Greek interface translation while retaining recorded values and units exactly.

@@ -230,7 +230,7 @@ export const GREEK_TRANSLATIONS: Record<string, string> = {
   "Changed from within range to outside range in the current examination.": "Άλλαξε από εντός εμβέλειας σε εκτός εύρους στην τρέχουσα εξέταση.",
   "Changed within same status": "Άλλαξε στην ίδια κατάσταση",
   "changes": "αλλάζει Το",
-  "changes over time.": "αλλάζει με την πάροδο του χρόνου. Πλαίσιο ελέγχου",
+  "changes over time.": "αλλάζει με τον χρόνο.",
   "checkbox": "πλαίσιο ελέγχου",
   "Choose a laboratory CSV": "Επιλέξτε ένα εργαστηριακό CSV",
   "Choose these before reviewing the next result": "Επιλέξτε αυτά πριν ελέγξετε το επόμενο αποτέλεσμα",

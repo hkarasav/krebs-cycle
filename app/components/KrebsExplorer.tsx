@@ -2176,6 +2176,7 @@ export default function KrebsExplorer() {
             </span>
             <h1>
               See how your pattern
+              {" "}
               <br />
               <em>changes over time.</em>
             </h1>
