@@ -58,7 +58,11 @@ export function translateElement(element: Element) {
   }
   for (const attribute of translatedAttributes) {
     const value = element.getAttribute(attribute);
-    if (!value) continue;
+    if (!value) {
+      originals.delete(attribute);
+      applied.delete(attribute);
+      continue;
+    }
     if (applied.get(attribute) === value) continue;
     if (applied.get(attribute) !== value) originals.set(attribute, value);
     const translated = translateUiText(originals.get(attribute)!);
@@ -67,17 +71,31 @@ export function translateElement(element: Element) {
   }
 }
 
+export function restoreTranslatedElement(element: Element) {
+  for (const [attribute, value] of originalAttributes.get(element) ?? []) {
+    if (element.getAttribute(attribute) === appliedAttributes.get(element)?.get(attribute)) {
+      element.setAttribute(attribute, value);
+    }
+  }
+  originalAttributes.delete(element);
+  appliedAttributes.delete(element);
+}
+
 function walk(root: Node, translate: boolean) {
   if (root instanceof Text) {
     if (translate) translateTextNode(root);
-    else if (originalText.has(root)) root.data = originalText.get(root)!;
+    else {
+      if (root.data === appliedText.get(root) && originalText.has(root)) root.data = originalText.get(root)!;
+      originalText.delete(root);
+      appliedText.delete(root);
+    }
     return;
   }
   if (!(root instanceof Element) && !(root instanceof Document)) return;
   if (root instanceof Element) {
     if (shouldSkip(root)) return;
     if (translate) translateElement(root);
-    else for (const [attribute, value] of originalAttributes.get(root) ?? []) root.setAttribute(attribute, value);
+    else restoreTranslatedElement(root);
     if (root.matches("input,textarea")) return;
   }
   root.childNodes.forEach((child) => walk(child, translate));
@@ -86,8 +104,7 @@ function walk(root: Node, translate: boolean) {
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("en");
   useEffect(() => {
-    const saved = window.localStorage.getItem(LANGUAGE_KEY);
-    if (saved === "el") setLanguageState("el");
+    setLanguageState(readLanguagePreference(() => window.localStorage));
   }, []);
   useEffect(() => {
     document.documentElement.lang = language;
@@ -105,14 +122,24 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return () => observer.disconnect();
   }, [language]);
   const setLanguage = (next: Language) => {
-    window.localStorage.setItem(LANGUAGE_KEY, next);
     setLanguageState(next);
+    saveLanguagePreference(() => window.localStorage, next);
   };
   return <LanguageContext.Provider value={{ language, setLanguage }}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {
   return useContext(LanguageContext);
+}
+
+export function readLanguagePreference(storage: () => Pick<Storage, "getItem">): Language {
+  try { return storage().getItem(LANGUAGE_KEY) === "el" ? "el" : "en"; }
+  catch { return "en"; }
+}
+
+export function saveLanguagePreference(storage: () => Pick<Storage, "setItem">, language: Language) {
+  try { storage().setItem(LANGUAGE_KEY, language); }
+  catch { /* The selected language remains active for this session. */ }
 }
 
 export function matchesLocalizedSearch(values: string[], query: string) {

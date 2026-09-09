@@ -2,7 +2,7 @@
 
 **Manual version:** 1.27
 
-**Last reviewed:** 8 September 2026
+**Last reviewed:** 9 September 2026
 
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
@@ -55,6 +55,8 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 
 ### Language behaviour
 
+If browser storage is unavailable, language switching still works for the current session; the choice may not survive a reload. Returning to English restores current labels without bringing back removed or outdated hints.
+
 Metabolite searches accept English and displayed Greek names, with or without Greek accents. Form hints and accessibility labels follow the selected language; entered field values are preserved. Downloaded reports translate surrounding labels while preserving examination names, laboratory details, intervention text, and recorded result strings exactly.
 
 Language switching applies translations locally and updates newly displayed content automatically. If an older open tab becomes unresponsive after selecting Greek, reload the page to load the corrected version; your saved language preference is retained.
@@ -66,6 +68,8 @@ Selecting **Ελληνικά** translates interface instructions, buttons, label
 MitoTrace does not translate user-entered examination names, notes, laboratory values, units, identifiers, or imported source content. Scientific abbreviations and internationally recognised metabolite names may remain unchanged where translation would reduce clarity. Structured CSV column names remain stable in English so exported files can be re-imported reliably. When Greek is selected, downloaded narrative discussion briefs and encrypted clinician reports use the Greek interface translation while retaining recorded values and units exactly.
 
 ### Keyboard navigation and readable dialogs
+
+While an examination is saving, its fields, Close, Review cycle, and Escape dismissal are temporarily unavailable. Wait for saving to finish before editing further. A failed save leaves the editor available for correction and retry.
 
 The examination editor, **Saved** library, **Import CSV** assistant, and **Build report** use modal dialogs. When one opens, keyboard focus moves to its Close button. Use **Tab** and **Shift+Tab** to move through its controls; the page behind the dialog cannot be operated while it is open. Press **Escape**, or activate Close or Cancel, to dismiss it. Focus returns to the control that opened it when that control is still present. Closing a dialog does not save an examination; use **Save dataset** or **Update dataset** to save your work.
 
@@ -121,7 +125,7 @@ The source examination remains unchanged. The new examination receives no databa
 
 **Resume draft** remains available in the header on small screens. Starting a new examination, using a template, importing, or opening a different examination for editing asks before replacing an existing device draft. Cancel keeps the existing draft; choose **Resume draft** to recover it. Confirming replacement allows the new examination to take its place.
 
-While the examination drawer is open, MitoTrace keeps a temporary draft on the current device. If editing is interrupted, select **Resume draft**.
+Each editor change is recorded immediately as a temporary draft on the current device, including the last edit before closing the drawer. Accepted CSV imports are also retained as drafts. Simply opening a blank examination does not create a draft. If editing is interrupted, select **Resume draft**. If browser storage is unavailable, editing still works but draft recovery is unavailable; save the examination before leaving.
 
 A recovered draft is not a saved private dataset until **Save dataset** is selected. Saving the dataset removes the temporary draft.
 
@@ -169,6 +173,8 @@ Scores can be recorded for energy, sleep, digestion, mood, exercise tolerance, a
 Use the same scoring approach at each examination. Pain is displayed as reported; a lower value may be preferable.
 
 The six outcome scores must be numbers from 1 to 10; weight and waist must be positive numbers. These checks apply during CSV import and saving, including private storage. Existing invalid values are not rewritten: they are excluded from numerical charts and summaries, identified in the data-quality review, and labelled as invalid in encrypted reports. Correct them against the original examination before saving again.
+
+Adherence must be between 0 and 100 percent, and fasting duration must be zero or a positive number of hours. Blank values remain allowed. Decimal points and commas are accepted. Invalid values stop CSV import and saving; malformed non-text context fields are rejected with a validation message.
 
 ## 6. Entering metabolite results
 

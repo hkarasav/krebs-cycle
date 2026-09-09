@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { nextTabIndex } from "../../lib/tab-navigation";
-import { canReplaceDraft } from "../../lib/draft-protection";
+import { canReplaceDraft, persistExaminationDraft } from "../../lib/draft-protection";
 import LongitudinalDashboard from "./LongitudinalDashboard";
 import { LanguageSelector, useLanguage, matchesLocalizedSearch } from "./LanguageProvider";
 import { examinationValidationIssues, validSampleDate } from "../../lib/examination-validation";
@@ -710,7 +710,7 @@ function StepInspector({
   );
 }
 
-function MeasurementDrawer({
+export function MeasurementDrawer({
   open,
   dataset,
   onChange,
@@ -818,9 +818,10 @@ function MeasurementDrawer({
   }
 
   return (
-    <ModalDrawer labelledBy="entry-title" onClose={onClose}>
+    <ModalDrawer labelledBy="entry-title" onClose={() => { if (!saving) onClose(); }}>
       <section
         className="measurement-drawer"
+        aria-busy={saving}
       >
         <header className="drawer-header">
           <div>
@@ -833,7 +834,7 @@ function MeasurementDrawer({
               decimal commas.
             </p>
           </div>
-          <button className="icon-button" onClick={onClose} aria-label="Close">
+          <button className="icon-button" onClick={onClose} aria-label="Close" disabled={saving}>
             ×
           </button>
         </header>
@@ -862,6 +863,7 @@ function MeasurementDrawer({
           </details>
         )}
 
+        <fieldset className="editor-save-lock" disabled={saving}>
         <div className="dataset-meta-form">
           <label>
             Dataset name
@@ -1027,7 +1029,7 @@ function MeasurementDrawer({
               </label>
               <label>
                 Adherence estimate (%)
-                <input inputMode="numeric" value={dataset.intervention?.adherence ?? ""} onChange={(event) => updateIntervention("adherence", event.target.value.replace(/[^0-9]/g, "").slice(0, 3))} />
+                <input inputMode="decimal" value={dataset.intervention?.adherence ?? ""} onChange={(event) => updateIntervention("adherence", event.target.value)} />
               </label>
               <label className="wide-field">
                 Foods increased
@@ -1372,13 +1374,14 @@ function MeasurementDrawer({
           />
         </label>
 
+        </fieldset>
         <footer className="drawer-footer">
           <p>
             {enteredMeasurementCount(dataset.measurements)} of{" "}
             {METABOLITES.length} measurements entered
           </p>
           <div>
-            <button className="button secondary" onClick={onClose}>
+            <button className="button secondary" onClick={onClose} disabled={saving}>
               Review cycle
             </button>
             <button
@@ -1848,6 +1851,7 @@ export default function KrebsExplorer() {
   const [entryOpen, setEntryOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const saveInFlight = useRef(false);
   const [isDemo, setIsDemo] = useState(true);
   const [notice, setNotice] = useState("");
   const [rangeBasis, setRangeBasis] = useState<RangeBasis>("lab");
@@ -1872,17 +1876,6 @@ export default function KrebsExplorer() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
-
-  useEffect(() => {
-    if (!entryOpen || isDemo) return;
-    const timer = window.setTimeout(() => {
-      try {
-        window.localStorage.setItem("mitotrace-examination-draft", JSON.stringify(dataset));
-        setHasDraft(true);
-      } catch { /* Keep editing when local draft storage is unavailable. */ }
-    }, 400);
-    return () => window.clearTimeout(timer);
-  }, [dataset, entryOpen, isDemo]);
 
   useEffect(() => {
     let preferredTheme: "light" | "dark" = window.matchMedia(
@@ -1950,6 +1943,7 @@ export default function KrebsExplorer() {
   }
 
   async function saveDataset() {
+    if (saveInFlight.current) return;
     if (!dataset.name.trim()) {
       setNotice("Give the dataset a name before saving.");
       setEntryOpen(true);
@@ -1965,6 +1959,7 @@ export default function KrebsExplorer() {
       setEntryOpen(true);
       return;
     }
+    saveInFlight.current = true;
     setSaving(true);
     setNotice("");
     try {
@@ -2000,6 +1995,7 @@ export default function KrebsExplorer() {
           : "The dataset could not be saved.",
       );
     } finally {
+      saveInFlight.current = false;
       setSaving(false);
     }
   }
@@ -2037,6 +2033,17 @@ export default function KrebsExplorer() {
         ? "Υπάρχει μη αποθηκευμένο πρόχειρο. Να αντικατασταθεί; Επιλέξτε Ακύρωση και Συνέχιση προχείρου για να το ανακτήσετε."
         : "An unsaved draft already exists. Replace it? Choose Cancel, then Resume draft to recover it."));
     } catch { return true; }
+  }
+
+  function persistDraft(next: DatasetPayload) {
+    if (persistExaminationDraft(() => window.localStorage, next)) setHasDraft(true);
+  }
+
+  function updateExamination(next: DatasetPayload) {
+    if (saveInFlight.current || (isDemo && !mayReplaceDraft(next))) return;
+    persistDraft(next);
+    setDataset(next);
+    setIsDemo(false);
   }
 
   function openEditor() {
@@ -2109,6 +2116,7 @@ export default function KrebsExplorer() {
 
   function acceptCsvImport(result: CsvImportResult) {
     if (!mayReplaceDraft(result.dataset)) return;
+    persistDraft(result.dataset);
     setDataset(datasetCopy(result.dataset));
     setSkippedImportAnalytes(result.skippedAnalytes);
     setIsDemo(false);
@@ -2493,11 +2501,8 @@ export default function KrebsExplorer() {
       <MeasurementDrawer
         open={entryOpen}
         dataset={dataset}
-        onChange={(next) => {
-          setDataset(next);
-          setIsDemo(false);
-        }}
-        onClose={() => setEntryOpen(false)}
+        onChange={updateExamination}
+        onClose={() => { if (!saveInFlight.current) setEntryOpen(false); }}
         onSave={saveDataset}
         saving={saving}
         notice={notice}

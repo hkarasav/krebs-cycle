@@ -292,7 +292,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(modal, /onCancel=/);
   assert.match(css, /select:focus-visible/);
   assert.match(css, /summary:focus-visible/);
-  assert.match(userManual, /\*\*Last reviewed:\*\* 8 September 2026/);
+  assert.match(userManual, /\*\*Last reviewed:\*\* 9 September 2026/);
   assert.match(userManual, /Two blank units do not establish comparability/);
   assert.match(userManual, /\*\*Context needs review:\*\*/);
   assert.match(userManual, /Selecting a record on both sides produces no measured-change/);
@@ -302,6 +302,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(foodPlanner, /option value="context-review"/);
   assert.match(longitudinalComponent, /handoffMeasurementLines\(earlier, later, rangeBasis, recorded\)/);
   assert.match(userManual, /Cancel keeps the existing draft/);
+  assert.match(userManual, /Each editor change is recorded immediately/);
+  assert.match(userManual, /While an examination is saving/);
   assert.match(css, /\.header-actions \.button\.resume-draft\s*\{\s*display: inline-flex/);
   assert.match(longitudinalComponent, /disabled=\{usingDemo \|\| selfComparison\}/);
   assert.match(datasetRoute, /examinationValidationIssues\(payload\)/);

@@ -5,9 +5,49 @@ import { createServer } from "vite";
 
 const vite = await createServer({ appType: "custom", configFile: false, logLevel: "silent", server: { middlewareMode: true } });
 const { GREEK_TRANSLATIONS } = await vite.ssrLoadModule("/lib/greek-translations.generated.ts");
-const { translateUiText, translateElement, matchesLocalizedSearch, createReportTranslation } = await vite.ssrLoadModule("/app/components/LanguageProvider.tsx");
-const { canReplaceDraft } = await vite.ssrLoadModule("/lib/draft-protection.ts");
+const { translateUiText, translateElement, restoreTranslatedElement, readLanguagePreference, saveLanguagePreference, matchesLocalizedSearch, createReportTranslation } = await vite.ssrLoadModule("/app/components/LanguageProvider.tsx");
+const { canReplaceDraft, persistExaminationDraft } = await vite.ssrLoadModule("/lib/draft-protection.ts");
 after(() => vite.close());
+
+test("language restoration preserves newer labels and removed attributes", () => {
+  const attrs = new Map([["title", "Timeline"], ["placeholder", "Laboratory name"]]);
+  const element = { closest: () => null, getAttribute: key => attrs.get(key) ?? null, setAttribute: (key, value) => attrs.set(key, value) };
+  translateElement(element);
+  attrs.delete("placeholder");
+  attrs.set("title", "Food guide");
+  // A render can arrive before the observer callback on a language switch.
+  restoreTranslatedElement(element);
+  assert.equal(attrs.get("title"), "Food guide");
+  assert.equal(attrs.has("placeholder"), false);
+  translateElement(element);
+  assert.equal(attrs.get("title"), "Οδηγός διατροφής");
+  restoreTranslatedElement(element);
+  assert.equal(attrs.get("title"), "Food guide");
+  attrs.set("placeholder", "Laboratory name");
+  translateElement(element);
+  attrs.delete("placeholder");
+  translateElement(element);
+  restoreTranslatedElement(element);
+  assert.equal(attrs.has("placeholder"), false);
+});
+
+test("language preferences tolerate blocked access and failed writes", () => {
+  const blocked = () => { throw new Error("Storage denied"); };
+  assert.equal(readLanguagePreference(blocked), "en");
+  assert.doesNotThrow(() => saveLanguagePreference(blocked, "el"));
+  assert.doesNotThrow(() => saveLanguagePreference(() => ({ setItem() { throw new Error("Quota exceeded"); } }), "el"));
+  assert.equal(readLanguagePreference(() => ({ getItem: () => "el" })), "el");
+  assert.equal(readLanguagePreference(() => ({ getItem: () => "invalid" })), "en");
+});
+
+test("latest draft edit is persisted before the caller can close the editor", () => {
+  let saved;
+  const storage = () => ({ setItem: (_key, value) => { saved = value; } });
+  assert.equal(persistExaminationDraft(storage, { notes: "First edit" }), true);
+  assert.equal(persistExaminationDraft(storage, { notes: "Final edit" }), true);
+  assert.deepEqual(JSON.parse(saved), { notes: "Final edit" });
+  assert.equal(persistExaminationDraft(() => { throw new Error("Storage denied"); }, {}), false);
+});
 
 test("draft replacement requires consent and cancel preserves existing work", () => {
   const saved = JSON.stringify({ name: "Unfinished", measurements: { citrate: "17" } });
@@ -105,7 +145,7 @@ test("core interface, safety copy and multiline downloads translate", () => {
 test("the Greek manual retains the medical and privacy boundaries", async () => {
   const greek = await readFile(new URL("../docs/USER_MANUAL_EL.md", import.meta.url), "utf8");
   assert.match(greek, /\*\*Έκδοση εγχειριδίου:\*\* 1\.27/);
-  assert.match(greek, /\*\*Τελευταίος έλεγχος:\*\* 8 Σεπτεμβρίου 2026/);
+  assert.match(greek, /\*\*Τελευταίος έλεγχος:\*\* 9 Σεπτεμβρίου 2026/);
   assert.match(greek, /δεν υπολογίζει τη μεταβολική ροή/);
   assert.match(greek, /δεν στέλνει περιεχόμενο εξέτασης/);
 });

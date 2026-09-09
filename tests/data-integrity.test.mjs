@@ -10,6 +10,7 @@ const { metaboliteChanges, comparisonQuality } = await vite.ssrLoadModule("/lib/
 const { buildFoodDiscussionGuide, buildFoodDiscussionBrief } = await vite.ssrLoadModule("/lib/food-guidance.ts");
 const { CYCLE_NODES, CYCLE_STEPS, stepStatus } = await vite.ssrLoadModule("/lib/cycle.ts");
 const { default: Dashboard } = await vite.ssrLoadModule("/app/components/LongitudinalDashboard.tsx");
+const { MeasurementDrawer } = await vite.ssrLoadModule("/app/components/KrebsExplorer.tsx");
 const { importDatasetCsv } = await vite.ssrLoadModule("/lib/csv.ts");
 const { validSampleDate, examinationValidationIssues, outcomeValue } = await vite.ssrLoadModule("/lib/examination-validation.ts");
 const { handoffMeasurementLines } = await vite.ssrLoadModule("/lib/clinician-handoff.ts");
@@ -17,6 +18,28 @@ after(() => vite.close());
 
 const result = (overrides = {}) => ({ value: "12", unit: "mmol/L", low: "0", high: "10", ...overrides });
 const visit = (id, date, measurement = result()) => ({ id, name: id, sampleDate: date, labName: "Lab", notes: "", sampleContext: { specimenType: "Serum", laboratoryMethod: "LC-MS" }, measurements: { citrate: measurement } });
+
+test("saving locks editor fields and close controls until the request finishes", () => {
+  const props = { open: true, dataset: visit("edit", "2026-01-01"), onChange() {}, onClose() {}, onSave() {}, notice: "", saving: true };
+  const busy = renderToStaticMarkup(createElement(MeasurementDrawer, props));
+  assert.match(busy, /<fieldset class="editor-save-lock" disabled="">/);
+  assert.match(busy, /aria-label="Close" disabled=""/);
+  assert.match(busy, /class="button secondary" disabled="">Review cycle/);
+  assert.match(busy, /Saving…/);
+  const idle = renderToStaticMarkup(createElement(MeasurementDrawer, { ...props, saving: false }));
+  assert.match(idle, /<fieldset class="editor-save-lock">/);
+  assert.doesNotMatch(idle, /aria-label="Close" disabled/);
+});
+
+test("context validation rejects impossible percentages, negative hours and malformed fields", () => {
+  for (const adherence of ["-1", "101", "999", "abc"]) assert.ok(examinationValidationIssues({ intervention: { adherence } }).length);
+  for (const adherence of ["", "0", "100", "99,5"]) assert.deepEqual(examinationValidationIssues({ intervention: { adherence } }), []);
+  for (const fastingHours of ["-5", "abc"]) assert.ok(examinationValidationIssues({ sampleContext: { fastingHours } }).length);
+  for (const fastingHours of ["", "0", "12,5"]) assert.deepEqual(examinationValidationIssues({ sampleContext: { fastingHours } }), []);
+  for (const malformed of [null, [], { name: 2 }, { outcomes: { energy: 7 } }, { intervention: [] }, { sampleContext: null }]) {
+    assert.ok(examinationValidationIssues(malformed).length);
+  }
+});
 
 test("missing ranges never imply movement into or out of range", () => {
   const high = visit("high", "2026-01-01");

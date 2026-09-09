@@ -69,7 +69,7 @@
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
 <p><strong>Manual version:</strong> 1.27</p>
-<p><strong>Last reviewed:</strong> 8 September 2026</p>
+<p><strong>Last reviewed:</strong> 9 September 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
 <p>MitoTrace is a private educational tool for recording metabolomics laboratory results and following them across repeated examinations. It brings together:</p>
@@ -116,12 +116,14 @@
 <li><strong>Manual:</strong> Opens the English or fully translated Greek user manual, matching the language currently selected in MitoTrace. The manual follows the device's light or dark appearance and can be printed or saved as a PDF.</li>
 </ul>
 <h3 id="language-behaviour">Language behaviour</h3>
+<p>If browser storage is unavailable, language switching still works for the current session; the choice may not survive a reload. Returning to English restores current labels without bringing back removed or outdated hints.</p>
 <p>Metabolite searches accept English and displayed Greek names, with or without Greek accents. Form hints and accessibility labels follow the selected language; entered field values are preserved. Downloaded reports translate surrounding labels while preserving examination names, laboratory details, intervention text, and recorded result strings exactly.</p>
 <p>Language switching applies translations locally and updates newly displayed content automatically. If an older open tab becomes unresponsive after selecting Greek, reload the page to load the corrected version; your saved language preference is retained.</p>
 <p>Greek display headings use a smaller, responsive scale and more line spacing. The introduction has wider text space and wraps naturally, keeping longer Greek text readable on narrow screens. Browser zoom remains available.</p>
 <p>Selecting <strong>Ελληνικά</strong> translates interface instructions, buttons, labels, validation messages, educational explanations, food guidance, chart descriptions, dialog content, and the manual. The page language is also exposed to assistive technology. Dates and numerical formatting continue to follow the relevant display rules.</p>
 <p>MitoTrace does not translate user-entered examination names, notes, laboratory values, units, identifiers, or imported source content. Scientific abbreviations and internationally recognised metabolite names may remain unchanged where translation would reduce clarity. Structured CSV column names remain stable in English so exported files can be re-imported reliably. When Greek is selected, downloaded narrative discussion briefs and encrypted clinician reports use the Greek interface translation while retaining recorded values and units exactly.</p>
 <h3 id="keyboard-navigation-and-readable-dialogs">Keyboard navigation and readable dialogs</h3>
+<p>While an examination is saving, its fields, Close, Review cycle, and Escape dismissal are temporarily unavailable. Wait for saving to finish before editing further. A failed save leaves the editor available for correction and retry.</p>
 <p>The examination editor, <strong>Saved</strong> library, <strong>Import CSV</strong> assistant, and <strong>Build report</strong> use modal dialogs. When one opens, keyboard focus moves to its Close button. Use <strong>Tab</strong> and <strong>Shift+Tab</strong> to move through its controls; the page behind the dialog cannot be operated while it is open. Press <strong>Escape</strong>, or activate Close or Cancel, to dismiss it. Focus returns to the control that opened it when that control is still present. Closing a dialog does not save an examination; use <strong>Save dataset</strong> or <strong>Update dataset</strong> to save your work.</p>
 <p>Keyboard focus has a visible outline, including on drop-down menus and expandable summaries. Dialog close buttons have larger targets, and dialog instructions and privacy guidance use larger text. Browser zoom remains available; on shorter screens, scroll within the dialog to reach its remaining fields and actions. These improvements are not a claim of a complete accessibility audit.</p>
 <h3 id="energy-source-keyboard-controls">Energy-source keyboard controls</h3>
@@ -161,7 +163,7 @@
 <p>The source examination remains unchanged. The new examination receives no database identity or revision history until it is saved.</p>
 <h3 id="recover-an-unfinished-draft">Recover an unfinished draft</h3>
 <p><strong>Resume draft</strong> remains available in the header on small screens. Starting a new examination, using a template, importing, or opening a different examination for editing asks before replacing an existing device draft. Cancel keeps the existing draft; choose <strong>Resume draft</strong> to recover it. Confirming replacement allows the new examination to take its place.</p>
-<p>While the examination drawer is open, MitoTrace keeps a temporary draft on the current device. If editing is interrupted, select <strong>Resume draft</strong>.</p>
+<p>Each editor change is recorded immediately as a temporary draft on the current device, including the last edit before closing the drawer. Accepted CSV imports are also retained as drafts. Simply opening a blank examination does not create a draft. If editing is interrupted, select <strong>Resume draft</strong>. If browser storage is unavailable, editing still works but draft recovery is unavailable; save the examination before leaving.</p>
 <p>A recovered draft is not a saved private dataset until <strong>Save dataset</strong> is selected. Saving the dataset removes the temporary draft.</p>
 <h2 id="recording-examination-context">5. Recording examination context</h2>
 <h3 id="sample-comparability">Sample comparability</h3>
@@ -197,6 +199,7 @@
 <p>Scores can be recorded for energy, sleep, digestion, mood, exercise tolerance, and pain. Weight, waist circumference, and the patient’s primary goals can also be recorded.</p>
 <p>Use the same scoring approach at each examination. Pain is displayed as reported; a lower value may be preferable.</p>
 <p>The six outcome scores must be numbers from 1 to 10; weight and waist must be positive numbers. These checks apply during CSV import and saving, including private storage. Existing invalid values are not rewritten: they are excluded from numerical charts and summaries, identified in the data-quality review, and labelled as invalid in encrypted reports. Correct them against the original examination before saving again.</p>
+<p>Adherence must be between 0 and 100 percent, and fasting duration must be zero or a positive number of hours. Blank values remain allowed. Decimal points and commas are accepted. Invalid values stop CSV import and saving; malformed non-text context fields are rejected with a validation message.</p>
 <h2 id="entering-metabolite-results">6. Entering metabolite results</h2>
 <h3 id="measurement-fields">Measurement fields</h3>
 <p>For each metabolite, enter only information present on the report or explicitly supplied by the clinician:</p>
