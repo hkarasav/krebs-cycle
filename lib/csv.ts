@@ -27,7 +27,7 @@ export type CsvColumnField =
   | "doctorLow"
   | "doctorHigh";
 
-export type CsvColumnMapping = Partial<Record<CsvColumnField, string>>;
+export type CsvColumnMapping = Partial<Record<CsvColumnField, string | null>>;
 
 export type CsvInspection = {
   headers: string[];
@@ -170,11 +170,13 @@ function headerName(headers: string[], index: number) {
   return index >= 0 ? headers[index] ?? "" : "";
 }
 
-function mappedHeaderIndex(headers: string[], savedHeader: string | undefined, fallback: number) {
-  if (!savedHeader) return fallback;
+function mappedHeaderIndex(headers: string[], savedHeader: string | null | undefined, fallback: number) {
+  if (savedHeader === null || savedHeader === "") return -1;
+  if (savedHeader === undefined) return fallback;
   const normalized = normalizedLabel(savedHeader);
   const match = headers.findIndex((header) => normalizedLabel(header) === normalized);
-  return match >= 0 ? match : fallback;
+  if (match < 0) throw new Error(`The assigned column "${savedHeader}" is missing. Review the column assignments.`);
+  return match;
 }
 
 function isNotDetected(value: string) {
@@ -203,7 +205,10 @@ function csvDetectionState(value: string, notDetected: boolean): DetectionState 
     "present not quantifiable": "present-not-quantifiable",
     "above reportable range": "above-reportable-range",
   };
-  return states[normalized] ?? (notDetected ? "not-detected" : "measured");
+  if (!value.trim()) return notDetected ? "not-detected" : "measured";
+  const state = Object.hasOwn(states, normalized) ? states[normalized] : undefined;
+  if (!state) throw new Error(`Unrecognised result state "${value}". Review the source status and choose a supported detection state before importing.`);
+  return state;
 }
 
 function isoDate(value: string) {
@@ -264,12 +269,12 @@ function assertSingleExamination(headers: string[], rows: string[][]) {
     rows
       .map((row) => {
         const name = datasetIndex >= 0
-          ? normalizedLabel(restoreSpreadsheetText(cellAt(row, datasetIndex)))
+          ? restoreSpreadsheetText(cellAt(row, datasetIndex)).normalize("NFC").trim()
           : "";
         const date = dateIndex >= 0
           ? isoDate(restoreSpreadsheetText(cellAt(row, dateIndex))) || normalizedLabel(cellAt(row, dateIndex))
           : "";
-        return name || date ? `${name}|${date}` : "";
+        return name || date ? JSON.stringify([name, date]) : "";
       })
       .filter(Boolean),
   );
@@ -340,6 +345,8 @@ export function importDatasetCsv(
       mappedHeaderIndex(headers, savedMapping?.[field as CsvColumnField], fallback),
     ]),
   ) as Record<CsvColumnField, number>;
+
+  if (columns.metabolite < 0) throw new Error("Assign a metabolite name column before importing.");
 
   if (
     [

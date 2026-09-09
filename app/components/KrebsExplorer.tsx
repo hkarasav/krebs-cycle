@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { nextTabIndex } from "../../lib/tab-navigation";
+import { createLatestRequest } from "../../lib/latest-request";
 import { canReplaceDraft, persistExaminationDraft } from "../../lib/draft-protection";
 import LongitudinalDashboard from "./LongitudinalDashboard";
 import { LanguageSelector, useLanguage, matchesLocalizedSearch } from "./LanguageProvider";
@@ -1421,6 +1422,16 @@ function DatasetDrawer({
   const [historyId, setHistoryId] = useState<string | null>(null);
   const [history, setHistory] = useState<DatasetPayload[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const historyRequest = useRef(createLatestRequest());
+  useEffect(() => {
+    if (!open) {
+      historyRequest.current.cancel();
+      setHistoryId(null);
+      setHistory([]);
+      setHistoryLoading(false);
+    }
+    return () => historyRequest.current.cancel();
+  }, [open]);
   const [datasetQuery, setDatasetQuery] = useState("");
   const [datasetSort, setDatasetSort] = useState<"newest" | "oldest" | "name">("newest");
   const visibleDatasets = useMemo(() => {
@@ -1448,16 +1459,18 @@ function DatasetDrawer({
   if (!open) return null;
 
   async function toggleHistory(dataset: DatasetPayload) {
+    const isCurrent = historyRequest.current.begin();
     if (historyId === dataset.id) { setHistoryId(null); return; }
     if (!dataset.id) return;
     setHistoryId(dataset.id);
+    setHistory([]);
     setHistoryLoading(true);
     try {
       const response = await fetch(`/api/datasets/${dataset.id}/history`);
       const payload = await response.json() as { revisions?: DatasetPayload[] };
-      setHistory(response.ok ? payload.revisions ?? [] : []);
-    } catch { setHistory([]); }
-    finally { setHistoryLoading(false); }
+      if (isCurrent()) setHistory(response.ok ? payload.revisions ?? [] : []);
+    } catch { if (isCurrent()) setHistory([]); }
+    finally { if (isCurrent()) setHistoryLoading(false); }
   }
 
   return (
@@ -1682,6 +1695,11 @@ function CsvImportDialog({ open, onClose, onImported }: {
   onImported: (result: CsvImportResult) => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
+  const fileRequest = useRef(createLatestRequest());
+  useEffect(() => {
+    if (!open) fileRequest.current.cancel();
+    return () => fileRequest.current.cancel();
+  }, [open]);
   const [fileText, setFileText] = useState("");
   const [inspection, setInspection] = useState<CsvInspection | null>(null);
   const [mapping, setMapping] = useState<CsvColumnMapping>({});
@@ -1703,6 +1721,15 @@ function CsvImportDialog({ open, onClose, onImported }: {
   if (!open) return null;
 
   async function chooseFile(nextFile?: File) {
+    const isCurrent = fileRequest.current.begin();
+    setFile(null);
+    setFileText("");
+    setInspection(null);
+    setMapping({});
+    setSelectedProfileId("");
+    setProfileName("");
+    setSaveProfile(false);
+    setError("");
     if (!nextFile) return;
     if (nextFile.size > 5_000_000) {
       setError("That CSV is larger than 5 MB. Please choose a smaller file.");
@@ -1710,6 +1737,7 @@ function CsvImportDialog({ open, onClose, onImported }: {
     }
     try {
       const text = await nextFile.text();
+      if (!isCurrent()) return;
       const nextInspection = inspectDatasetCsv(text);
       const matched = profiles.find((profile) => profile.headerSignature === nextInspection.signature);
       setFile(nextFile);
@@ -1721,7 +1749,7 @@ function CsvImportDialog({ open, onClose, onImported }: {
       setSaveProfile(!matched);
       setError("");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The selected CSV could not be inspected.");
+      if (isCurrent()) setError(reason instanceof Error ? reason.message : "The selected CSV could not be inspected.");
     }
   }
 
@@ -1780,7 +1808,7 @@ function CsvImportDialog({ open, onClose, onImported }: {
           <label className="import-file-picker">
             <strong>{file ? file.name : "Choose a laboratory CSV"}</strong>
             <span>{file ? `${inspection?.headers.length ?? 0} columns found` : "Up to 5 MB · comma, semicolon or tab separated"}</span>
-            <input type="file" accept=".csv,text/csv" onChange={(event) => void chooseFile(event.target.files?.[0])} />
+            <input type="file" accept=".csv,text/csv" disabled={working} onChange={(event) => void chooseFile(event.target.files?.[0])} />
           </label>
 
           {!!profiles.length && (
@@ -1800,7 +1828,7 @@ function CsvImportDialog({ open, onClose, onImported }: {
               <div className="column-mapping-grid">
                 {CSV_COLUMN_FIELDS.map(({ field, label }) => (
                   <label key={field}>{label}
-                    <select value={mapping[field] ?? ""} onChange={(event) => setMapping((current) => ({ ...current, [field]: event.target.value || undefined }))}>
+                    <select value={mapping[field] ?? ""} onChange={(event) => setMapping((current) => ({ ...current, [field]: event.target.value || null }))}>
                       <option value="">Not present</option>
                       {inspection.headers.map((header, index) => <option key={`${header}-${index}`} value={header}>{header || `Column ${index + 1}`}</option>)}
                     </select>

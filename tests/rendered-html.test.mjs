@@ -302,6 +302,8 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(foodPlanner, /option value="context-review"/);
   assert.match(longitudinalComponent, /handoffMeasurementLines\(earlier, later, rangeBasis, recorded\)/);
   assert.match(userManual, /Cancel keeps the existing draft/);
+  assert.match(userManual, /\*\*Not present\*\* explicitly excludes that field/);
+  assert.match(userManual, /Unknown non-empty result states also stop import/);
   assert.match(userManual, /Each editor change is recorded immediately/);
   assert.match(userManual, /While an examination is saving/);
   assert.match(css, /\.header-actions \.button\.resume-draft\s*\{\s*display: inline-flex/);

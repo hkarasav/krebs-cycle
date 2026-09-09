@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
+import { readFile } from "node:fs/promises";
 import { createServer } from "vite";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -11,10 +12,74 @@ const { buildFoodDiscussionGuide, buildFoodDiscussionBrief } = await vite.ssrLoa
 const { CYCLE_NODES, CYCLE_STEPS, stepStatus } = await vite.ssrLoadModule("/lib/cycle.ts");
 const { default: Dashboard } = await vite.ssrLoadModule("/app/components/LongitudinalDashboard.tsx");
 const { MeasurementDrawer } = await vite.ssrLoadModule("/app/components/KrebsExplorer.tsx");
-const { importDatasetCsv } = await vite.ssrLoadModule("/lib/csv.ts");
+const { importDatasetCsv, inspectDatasetCsv } = await vite.ssrLoadModule("/lib/csv.ts");
+const { createLatestRequest } = await vite.ssrLoadModule("/lib/latest-request.ts");
 const { validSampleDate, examinationValidationIssues, outcomeValue } = await vite.ssrLoadModule("/lib/examination-validation.ts");
 const { handoffMeasurementLines } = await vite.ssrLoadModule("/lib/clinician-handoff.ts");
 after(() => vite.close());
+
+test("CSV identity preserves distinct Greek names and canonically equivalent spelling", () => {
+  const file = (a, b) => `Dataset,Sample date,Metabolite,Value,Unit\n${a},2026-09-01,Citrate,12,mmol/L\n${b},2026-09-01,Malate,8,mmol/L`;
+  assert.throws(() => importDatasetCsv(file("Επίσκεψη Ι", "Επίσκεψη ΙΙ")), /multiple examinations/);
+  assert.throws(() => inspectDatasetCsv(file("Επίσκεψη Ι", "Επίσκεψη ΙΙ")), /multiple examinations/);
+  assert.equal(importDatasetCsv(file("Επίσκεψη", "Επίσκεψη".normalize("NFD"))).importedCount, 2);
+});
+
+test("CSV rejects unknown statuses instead of treating them as measured", () => {
+  for (const state of ["pending", "not-detcted", "below quantification", "constructor"]) {
+    assert.throws(() => importDatasetCsv(`Metabolite,Value,Result state\nCitrate,12,${state}`), /Unrecognised result state/);
+  }
+  assert.equal(importDatasetCsv("Metabolite,Value,Result state\nCitrate,12,").dataset.measurements.citrate.detectionState, "measured");
+});
+
+test("Not present assignments survive profile serialization and suppress detected columns", () => {
+  const file = "Metabolite,Value,Unit,Lab high\nCitrate,12,mmol/L,10";
+  const mapping = JSON.parse(JSON.stringify({ metabolite: "Metabolite", value: "Value", labHigh: null }));
+  assert.equal(importDatasetCsv(file, "test.csv", mapping).dataset.measurements.citrate.high, "");
+  assert.equal(importDatasetCsv(file).dataset.measurements.citrate.high, "10");
+  assert.throws(() => importDatasetCsv(file, "test.csv", { metabolite: null }), /Assign a metabolite/);
+  assert.throws(() => importDatasetCsv(file, "test.csv", { labHigh: "Absent column" }), /assigned column/);
+});
+
+test("history ignores late responses belonging to a previous examination", async () => {
+  const source = await readFile(new URL("../app/components/KrebsExplorer.tsx", import.meta.url), "utf8");
+  const fn = source.slice(source.indexOf("  async function toggleHistory("), source.indexOf("\n  return (", source.indexOf("  async function toggleHistory(")));
+  const pending = new Map();
+  const state = { id: null, history: [], loading: false };
+  const request = { current: createLatestRequest() };
+  const invoke = () => new Function("historyId", "historyRequest", "setHistoryId", "setHistory", "setHistoryLoading", "fetch", `${fn.replace("dataset: DatasetPayload", "dataset").replace(" as { revisions?: DatasetPayload[] }", "")} return toggleHistory;`)(state.id, request, id => { state.id = id; }, value => { state.history = value; }, value => { state.loading = value; }, url => new Promise(resolve => pending.set(url, resolve)));
+  const a = invoke()({ id: "a" });
+  const b = invoke()({ id: "b" });
+  pending.get("/api/datasets/b/history")({ ok: true, json: async () => ({ revisions: ["b-version"] }) });
+  await b;
+  pending.get("/api/datasets/a/history")({ ok: true, json: async () => ({ revisions: ["a-version"] }) });
+  await a;
+  assert.equal(state.id, "b");
+  assert.deepEqual(state.history, ["b-version"]);
+  assert.equal(state.loading, false);
+});
+
+test("a failed or newer CSV selection invalidates earlier file contents", async () => {
+  const source = await readFile(new URL("../app/components/KrebsExplorer.tsx", import.meta.url), "utf8");
+  const fn = source.slice(source.indexOf("  async function chooseFile("), source.indexOf("\n  function applyProfile(", source.indexOf("  async function chooseFile(")));
+  const state = {};
+  const fields = ["File", "FileText", "Inspection", "Mapping", "SelectedProfileId", "ProfileName", "SaveProfile", "Error"];
+  const choose = new Function("fileRequest", "profiles", "inspectDatasetCsv", ...fields.map(key => `set${key}`), `${fn.replace("nextFile?: File", "nextFile")} return chooseFile;`)({ current: createLatestRequest() }, [], inspectDatasetCsv, ...fields.map(key => value => { state[key] = value; }));
+  const text = "Metabolite,Value\nCitrate,12";
+  await choose({ name: "valid.csv", size: text.length, text: async () => text });
+  assert.ok(state.Inspection);
+  await choose({ name: "bad.csv", size: 4, text: async () => "junk" });
+  assert.equal(state.File, null);
+  assert.equal(state.FileText, "");
+  assert.equal(state.Inspection, null);
+  let finish;
+  const old = choose({ name: "slow.csv", size: text.length, text: () => new Promise(resolve => { finish = resolve; }) });
+  await choose({ name: "large.csv", size: 5_000_001 });
+  finish(text);
+  await old;
+  assert.equal(state.Inspection, null);
+  assert.match(state.Error, /larger than 5 MB/);
+});
 
 const result = (overrides = {}) => ({ value: "12", unit: "mmol/L", low: "0", high: "10", ...overrides });
 const visit = (id, date, measurement = result()) => ({ id, name: id, sampleDate: date, labName: "Lab", notes: "", sampleContext: { specimenType: "Serum", laboratoryMethod: "LC-MS" }, measurements: { citrate: measurement } });

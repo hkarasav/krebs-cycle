@@ -253,6 +253,7 @@
 <li>Review all imported results, units, ranges, context fields, and skipped rows. MitoTrace indicates when examination context was restored from one of its own exports. If rows were skipped, an expanded review panel names every distinct unrecognised analyte from the file.</li>
 <li>Select <strong>Save dataset</strong> when the examination is correct.</li>
 </ol>
+<p><strong>Not present</strong> explicitly excludes that field, even if automatic detection found a matching column. Saved profiles retain this choice. A missing assigned column stops import for review; a metabolite name column must be assigned. Unknown non-empty result states also stop import: confirm the source meaning and use a supported detection state before retrying. They are never silently treated as measured.</p>
 <p>MitoTrace stops the import if more than one usable row matches the same recognised metabolite. The error names the duplicated metabolites. Keep one intended row for each metabolite in the source file, then import it again; MitoTrace never chooses which duplicate result to keep.</p>
 <h3 id="reusing-laboratory-profiles">Reusing laboratory profiles</h3>
 <p>When a later CSV has the same header layout, MitoTrace automatically looks for a matching saved profile. You can also select a profile manually.</p>
@@ -537,6 +538,11 @@
 </ul>
 <h3 id="some-csv-rows-were-skipped">Some CSV rows were skipped</h3>
 <p>Open the <strong>Review unrecognised analytes</strong> panel above the imported examination fields. It lists every distinct laboratory analyte name that MitoTrace did not recognise; repeated rows with the same spelling appear once. Check the laboratory spelling and enter supported analytes manually when appropriate. A listed analyte is not evidence that the laboratory result is unimportant—it only means MitoTrace could not match the name safely.</p>
+<h3 id="csv-selection-and-examination-identity">CSV selection and examination identity</h3>
+<p>Distinct examination names, including Greek names, remain distinct even when their sample dates match. Multi-examination files must be separated before import.</p>
+<p>Choosing a new CSV clears the previous file and assignments immediately. If the new file is invalid or exceeds 5 MB, importing remains unavailable until a valid file is selected. A slower previous file read cannot replace your latest selection.</p>
+<h3 id="switching-revision-histories">Switching revision histories</h3>
+<p>When switching between saved examinations' revision histories, only the most recently requested history is shown. Closing the saved library cancels pending history display updates.</p>
 <h3 id="my-csv-contains-duplicate-metabolite-rows">My CSV contains duplicate metabolite rows</h3>
 <p>MitoTrace stops before creating an imported examination when two or more usable rows resolve to the same recognised metabolite. Review the metabolite names shown in the error, confirm which laboratory row belongs in this examination, remove or separate the duplicates in a copy of the CSV, and import again. No duplicate row is selected or overwritten automatically.</p>
 <h3 id="the-complete-timeline-csv-does-not-import-as-one-examination">The complete timeline CSV does not import as one examination</h3>

@@ -238,6 +238,8 @@ A coloured flag is a question for review, not a diagnosis. Select the informatio
 9. Review all imported results, units, ranges, context fields, and skipped rows. MitoTrace indicates when examination context was restored from one of its own exports. If rows were skipped, an expanded review panel names every distinct unrecognised analyte from the file.
 10. Select **Save dataset** when the examination is correct.
 
+**Not present** explicitly excludes that field, even if automatic detection found a matching column. Saved profiles retain this choice. A missing assigned column stops import for review; a metabolite name column must be assigned. Unknown non-empty result states also stop import: confirm the source meaning and use a supported detection state before retrying. They are never silently treated as measured.
+
 MitoTrace stops the import if more than one usable row matches the same recognised metabolite. The error names the duplicated metabolites. Keep one intended row for each metabolite in the source file, then import it again; MitoTrace never chooses which duplicate result to keep.
 
 ### Reusing laboratory profiles
@@ -599,6 +601,16 @@ This is intentional: keyboard focus stays in the open dialog. Press **Escape** o
 ### Some CSV rows were skipped
 
 Open the **Review unrecognised analytes** panel above the imported examination fields. It lists every distinct laboratory analyte name that MitoTrace did not recognise; repeated rows with the same spelling appear once. Check the laboratory spelling and enter supported analytes manually when appropriate. A listed analyte is not evidence that the laboratory result is unimportant—it only means MitoTrace could not match the name safely.
+
+### CSV selection and examination identity
+
+Distinct examination names, including Greek names, remain distinct even when their sample dates match. Multi-examination files must be separated before import.
+
+Choosing a new CSV clears the previous file and assignments immediately. If the new file is invalid or exceeds 5 MB, importing remains unavailable until a valid file is selected. A slower previous file read cannot replace your latest selection.
+
+### Switching revision histories
+
+When switching between saved examinations' revision histories, only the most recently requested history is shown. Closing the saved library cancels pending history display updates.
 
 ### My CSV contains duplicate metabolite rows
 
