@@ -13,10 +13,15 @@ globalThis.__treatmentTestD1 = { prepare(sql) {
     async all() { return { results: stmt.all(...values) }; },
     async run() { const r = stmt.run(...values); return { meta: { changes: Number(r.changes) } }; },
   }; } };
+}, async batch(statements) {
+  sqlite.exec('BEGIN');
+  try { const results=[]; for (const statement of statements) results.push(await statement.run()); sqlite.exec('COMMIT'); return results; }
+  catch(error) { sqlite.exec('ROLLBACK'); throw error; }
 } };
 const vite = await createServer({ appType: 'custom', configFile: false, logLevel: 'silent', server: { middlewareMode: true }, plugins: [{name:'test-treatment-db', enforce:'pre', resolveId(source, importer) { if (source === '../../../db' && importer?.replaceAll('\\','/').endsWith('/api/treatment/route.ts')) return '\0treatment-test-db'; }, load(id) { if (id === '\0treatment-test-db') return 'export function getD1() { return globalThis.__treatmentTestD1; }'; }}] });
 const logic = await vite.ssrLoadModule('/lib/treatment.ts');
 const api = await vite.ssrLoadModule('/app/api/treatment/route.ts');
+const catalogue = JSON.parse(await readFile(new URL('../data/store-supplements.json', import.meta.url), 'utf8'));
 after(async () => { await vite.close(); sqlite.close(); delete globalThis.__treatmentTestD1; });
 const product = () => ({ name:'Label A', brand:'Test manufacturer', formula:'2026 label', serving:'2 capsules', source:'Synthetic test label', reviewedOn:'2026-09-10', verified:true, otherIngredients:'', ingredients:[{name:'Vitamin C',form:'ascorbic acid',category:'vitamin',amount:'100',unit:'mg'}] });
 const context = {specimenType:'blood',laboratoryMethod:'LC-MS',collectionKind:'fasting',collectionTime:'08:00',fastingHours:'8',exercise:'none',recentIllness:'none',medicationContext:'none'};
@@ -67,4 +72,39 @@ test('private API stores formulas and examination snapshots, rejects conflicts a
   response=await api.DELETE(request('DELETE',null,'owner','?id=prod1&revision=2'));assert.equal(response.status,200);
   response=await api.GET(request('GET'));assert.equal((await response.json()).records[0].data.entries[0].product.name,'Label A');
   response=await api.GET(new Request('https://example.test/api/treatment'));assert.equal(response.status,401);
+});
+
+test('store catalogue validates all 73 products and preserves source uncertainty and serving bases', () => {
+  assert.equal(catalogue.products.length,73);
+  assert.equal(new Set(catalogue.products.map(p=>p.key)).size,73);
+  assert.equal(catalogue.products.filter(p=>p.key.startsWith('nd-')).length,52);
+  for(const p of catalogue.products) { assert.doesNotThrow(()=>logic.validateSupplement(p.data),p.data.name); assert.equal(p.data.verified,false); assert.ok(p.data.ingredients.every(i=>i.sourceText)); }
+  const get=key=>catalogue.products.find(p=>p.key===key).data;
+  assert.equal(get('nd-80').ingredients[0].amount,'10000');
+  assert.equal(get('nd-26').ingredients[0].amount,'4000');
+  assert.equal(get('mt-11').ingredients[0].amount,'2880');
+  assert.equal(get('nd-66').ingredients.length,1); assert.equal(get('nd-66').ingredients[0].amount,'14');
+  assert.equal(get('nd-25').serving,'1 drop'); assert.equal(get('mt-12').serving,'1/2 scoop');
+  assert.equal(get('mt-25').ingredients.find(i=>i.name==='Vitamin B12').amount,'');
+  for(const key of ['nd-92','nd-94']) assert.equal(get(key).ingredients.find(i=>i.name==='Vitamin D3').amount,'');
+  assert.equal(get('nd-92').ingredients.filter(i=>i.name==='Ginseng Panax root extract').length,1);
+  for(const name of ['Biotin','Chromium','Beta-carotene']) assert.equal(get('nd-29').ingredients.find(i=>i.name===name).amount,'');
+  assert.ok(get('nd-73').ingredients.every(i=>i.amount===''));
+  assert.ok(get('nd-36').ingredients.every(i=>i.amount===''));
+  assert.ok(get('mt-35').ingredients.some(i=>i.name==='L-Glutamine'&&i.amount===''));
+});
+
+test('one-time catalogue import is private, hides bookkeeping, and never overwrites or resurrects records',async()=>{
+  const owner='catalogue-owner';
+  let response=await api.POST(request('POST',{action:'import-catalogue'},owner));assert.equal(response.status,200);assert.equal((await response.json()).imported,73);
+  let records=(await (await api.GET(request('GET',null,owner))).json()).records;assert.equal(records.length,73);assert.ok(records.every(r=>r.kind==='product'));
+  const changed=records[0],removed=records[1]; changed.data.name='My package correction';
+  assert.equal((await api.POST(request('POST',changed,owner))).status,200);
+  assert.equal((await api.DELETE(request('DELETE',null,owner,'?id='+removed.id+'&revision=1'))).status,200);
+  response=await api.POST(request('POST',{action:'import-catalogue'},owner));assert.equal((await response.json()).imported,0);
+  records=(await (await api.GET(request('GET',null,owner))).json()).records;assert.equal(records.length,72);assert.equal(records.find(r=>r.id===changed.id).data.name,'My package correction');assert.ok(!records.some(r=>r.id===removed.id));
+  assert.deepEqual((await (await api.GET(request('GET',null,'catalogue-other'))).json()).records,[]);
+  response=await api.POST(request('POST',{action:'import-catalogue'},'catalogue-other'));assert.equal((await response.json()).imported,73);
+  const other=(await (await api.GET(request('GET',null,'catalogue-other'))).json()).records;assert.ok(!other.some(r=>r.id===changed.id));
+  response=await api.POST(new Request('https://example.test/api/treatment',{method:'POST',body:JSON.stringify({action:'import-catalogue'})}));assert.equal(response.status,401);
 });

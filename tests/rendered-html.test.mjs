@@ -8,7 +8,8 @@ test('treatment workflow is documented in both manuals and linked from the explo
   const source = await readFile(new URL('../app/components/KrebsExplorer.tsx', import.meta.url), 'utf8');
   assert.match(source, /href="\/treatment"/);
   for (const phrase of ['## Treatment & response', 'prescribed servings/day', 'Unknown amounts are marked incomplete', 'Start next cycle from this follow-up', 'snapshots', 'not shared between patients']) assert.ok(en.includes(phrase), phrase);
-  for (const phrase of ['## Αγωγή και απόκριση', 'κατάλογος ξεκινά κενός', 'δεν κρυπτογραφούνται', 'ανώτατα όρια']) assert.ok(el.includes(phrase), phrase);
+  for (const phrase of ['## Αγωγή και απόκριση', '73 προϊόντα', 'δεν κρυπτογραφούνται', 'ανώτατα όρια']) assert.ok(el.includes(phrase), phrase);
+  for (const phrase of ['73 listed products', '659 structured ingredient entries', 'Original source / transcription notes', 'not live synchronisation', 'not reset or restored']) assert.ok(en.includes(phrase), phrase);
 });
 
 test("ships the MitoTrace explorer instead of the starter preview", async () => {
@@ -272,7 +273,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.28/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.29/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -351,7 +352,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.28/);
+  assert.match(userManual, /Manual version:\*\* 1\.29/);
   assert.match(userManual, /Context recorded/);
   assert.match(userManual, /Matching/);
   assert.match(userManual, /only domains recorded at both selected examinations/);

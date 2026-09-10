@@ -1,6 +1,7 @@
 import { getD1 } from '../../../db';
 import { validateSupplement, validatePlan, validatePlanDates, TREATMENT_ERRORS, type TreatmentPlan, type Supplement } from '../../../lib/treatment';
 import { normalizeMeasurementsForStorage, type DatasetPayload } from '../../../lib/metabolism';
+import catalogue from '../../../data/store-supplements.json';
 
 type Row = { id: string; kind: 'product' | 'plan'; payload_json: string; revision: number };
 function identity(request: Request) {
@@ -12,11 +13,25 @@ function identity(request: Request) {
 }
 const decode = (r: Row) => ({ id: r.id, kind: r.kind, revision: r.revision, data: JSON.parse(r.payload_json) });
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } });
+async function importCatalogue(ownerKey: string) {
+  const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ownerKey)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const markerId = `catalogue:${catalogue.version}:${digest}`;
+  const db = getD1();
+  if (await db.prepare('SELECT id FROM treatment_records WHERE id = ? AND owner_key = ?').bind(markerId, ownerKey).first()) return json({ imported: 0 });
+  const statements = catalogue.products.map(product => {
+    const payload = JSON.stringify(validateSupplement(product.data));
+    return db.prepare("INSERT OR IGNORE INTO treatment_records (id, owner_key, kind, payload_json, revision) SELECT ?, ?, 'product', ?, 1 WHERE NOT EXISTS (SELECT 1 FROM treatment_records WHERE id = ? AND owner_key = ?)").bind(`store:${product.key}:${digest}`, ownerKey, payload, markerId, ownerKey);
+  });
+  statements.push(db.prepare("INSERT OR IGNORE INTO treatment_records (id, owner_key, kind, payload_json, revision) VALUES (?, ?, 'catalogue-import', ?, 1)").bind(markerId, ownerKey, JSON.stringify({ version: catalogue.version, importedAt: new Date().toISOString() })));
+  // One transaction prevents half-imports; the marker makes retries and concurrent loads safe.
+  const result = await db.batch(statements);
+  return json({ imported: result.slice(0, -1).reduce((n, r) => n + (r.meta.changes || 0), 0) });
+}
 export async function GET(request: Request) {
   const owner = identity(request); if (!owner) return json({ error: 'signin' }, 401);
   try {
     const cursor = new URL(request.url).searchParams.get('after') || '';
-    const result = await getD1().prepare('SELECT id, kind, payload_json, revision FROM treatment_records WHERE owner_key = ? AND id > ? ORDER BY id LIMIT 101').bind(owner.key, cursor).all<Row>();
+    const result = await getD1().prepare("SELECT id, kind, payload_json, revision FROM treatment_records WHERE owner_key = ? AND kind IN ('product', 'plan') AND id > ? ORDER BY id LIMIT 101").bind(owner.key, cursor).all<Row>();
     const rows = result.results ?? [];
     return json({ records: rows.slice(0, 100).map(decode), next: rows.length > 100 ? rows[99].id : null });
   } catch { return json({ error: 'unavailable' }, 503); }
@@ -28,6 +43,7 @@ export async function POST(request: Request) {
   try {
     const text = await request.text(); if (text.length > 200_000) return json({ error: 'large' }, 413);
     let body; try { body = JSON.parse(text); } catch { return json({ error: 'invalid' }, 400); }
+    if (body?.action === 'import-catalogue') return await importCatalogue(owner.key);
     if (!body || typeof body !== 'object' || !['product','plan'].includes(body.kind) || typeof body.id !== 'string' || body.id.length > 100 || !body.id || !Number.isInteger(body.revision) || body.revision < 0) return json({ error: 'invalid' }, 400);
     const db = getD1();
     const existing = await db.prepare('SELECT id, kind, payload_json, revision FROM treatment_records WHERE owner_key = ? AND id = ?').bind(owner.key, body.id).first<Row>();
@@ -75,7 +91,7 @@ export async function DELETE(request: Request) {
   const url = new URL(request.url), id = url.searchParams.get('id'), revision = Number(url.searchParams.get('revision'));
   if (!id || !Number.isInteger(revision) || revision < 1) return json({ error: 'invalid' }, 400);
   try {
-    const result = await getD1().prepare('DELETE FROM treatment_records WHERE owner_key = ? AND id = ? AND revision = ?').bind(owner.key, id, revision).run();
+    const result = await getD1().prepare("DELETE FROM treatment_records WHERE owner_key = ? AND id = ? AND revision = ? AND kind IN ('product', 'plan')").bind(owner.key, id, revision).run();
     return result.meta.changes === 1 ? json({ deleted: true }) : json({ error: 'conflict' }, 409);
   } catch { return json({ error: 'unavailable' }, 503); }
 }

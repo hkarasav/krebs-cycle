@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.28
+**Manual version:** 1.29
 
 **Last reviewed:** 10 September 2026
 
@@ -710,12 +710,22 @@ Open **Treatment & response** from the main navigation. The workflow is **baseli
 
 ### Build the persistent supplement catalogue
 
+Opening **Treatment & response** automatically imports the 10 September 2026 store catalogue once into your private account: **73 listed products—52 Natural Doctor and 21 Meetab**, with 659 structured ingredient entries. Choose **Catalogue** and search by product, brand or ingredient. Sources: [Natural Doctor](https://naturaldoctor.gr/el/catalogue/category/all-products-56/) and [Meetab](https://meetabstore.ch/en/2-home). This covers the products listed when collected, not discontinued products or every historical formulation.
+
+These are web-label transcriptions, not package-verified formulas. Confirm the exact product, serving and formulation before use. Open **Original source / transcription notes** beside an ingredient and read **Other ingredients, allergens and label cautions**. Conflicting quantities, ambiguous units and undisclosed blend-component amounts stay blank, not zero. Published percentage daily values are not used to reconstruct doses. Eleven products have explicit review notes. Ingredient names and source notes retain their source language; controls are bilingual. Excipients and other unquantified ingredients retained in the source paragraph are not automatically included in numerical exposure totals. The catalogue is not an allergy or interaction checker.
+
+The import does not add prescriptions or treatment periods. Existing entries and saved cycle snapshots are not overwritten. Products you edit or delete are not reset or restored when you reload this catalogue version. Manually created entries are kept separately even if they describe the same product; review duplicates before selecting a formula. This is a dated one-time import, not live synchronisation with either store. No examination or treatment data is sent to the stores.
+
+To add a missing product or correct your private copy:
+
 1. Select **Add supplement**.
 2. Record product name, manufacturer, formula version/market/label date and what **one label serving** means. For example, if a serving is two capsules, one capsule is 0.5 servings.
 3. Record the label source (manufacturer URL or a precise label reference), date checked, and whether you checked the transcription. This checkbox is a user attestation, not medical approval or automatic verification.
 4. Add each ingredient with its category (vitamin, mineral, lipid, amino acid, botanical or other), exact name, chemical form/amount basis, quantity per serving and unit. Record the labelled nutrient amount, including elemental amounts where applicable—not an inferred quantity of a chemical compound. Use consistent names; the app does not automatically recognise synonyms.
 5. Leave undisclosed ingredient quantities blank, including undisclosed blend components. Record other ingredients, allergens and label cautions. Do not guess a formula or divide a blend's total among its ingredients.
-6. Select **Save privately**. The catalogue starts empty; no collection of approximately 70 products has been preloaded. Enter the actual products from their labels. A new formulation should be a new catalogue entry. Editing an entry never rewrites formulas already captured in saved cycles.
+6. Select **Save privately**. A new formulation should be a new catalogue entry. Editing an entry never rewrites formulas already captured in saved cycles.
+
+If the catalogue does not appear, wait for loading to finish and choose **Catalogue**, then **Reload library**. If an error persists, check that you are signed in. A deleted imported product must be re-entered from its package label; reload will not restore it. If a quantity is blank, check its source note and the package rather than estimating it from the product name or a blend total.
 
 ### Record the doctor's plan and actual use
 
