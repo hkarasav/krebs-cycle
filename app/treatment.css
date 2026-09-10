@@ -1,0 +1,33 @@
+.treatment-workspace { max-width: 1500px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 48px); font-family: var(--sans); font-size: 1rem; line-height: 1.6; color: var(--ink); }
+.treatment-workspace h1 { font-family: var(--sans); font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.2; letter-spacing: -.02em; max-width: none; }
+.treatment-workspace h2 { font-size: 1.5rem; line-height: 1.35; }
+.treatment-workspace h3 { font-size: 1.15rem; margin-top: 24px; }
+.treatment-header, .treatment-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.treatment-header { justify-content: space-between; }
+.treatment-layout { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 24px; margin: 24px 0; align-items: start; }
+.treatment-library, .treatment-card { padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.treatment-card { margin-bottom: 24px; }
+.treatment-workspace button, .treatment-workspace input, .treatment-workspace select, .treatment-workspace textarea { font: inherit; color: var(--ink); background: var(--surface-strong); border: 1px solid var(--line-dark); border-radius: 6px; padding: 10px 12px; min-height: 44px; }
+.treatment-workspace button { cursor: pointer; font-size: .9rem; }
+.treatment-workspace button:disabled { cursor: not-allowed; opacity: .55; }
+.treatment-workspace button[aria-pressed=true], .treatment-workspace button[type=submit] { border-color: var(--blue); background: var(--blue-soft); }
+.treatment-workspace label { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; font-size: .95rem; }
+.treatment-workspace input, .treatment-workspace textarea, .treatment-workspace select { width: 100%; min-width: 0; }
+.treatment-workspace .treatment-check { flex-direction: row; align-items: center; }
+.treatment-workspace input[type=checkbox] { width: 20px; min-height: 20px; flex: 0 0 20px; }
+.treatment-workspace fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.treatment-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 16px; }
+.treatment-record { display: block; width: 100%; text-align: left; margin-top: 12px; overflow-wrap: anywhere; }
+.treatment-record small { display: block; font-size: .85rem; color: var(--ink-soft); }
+.treatment-entry { background: var(--paper); padding: 16px; border: 1px solid var(--line); border-radius: 8px; margin: 16px 0; }
+.treatment-notice { padding: 16px 20px; border-left: 3px solid var(--amber); background: var(--amber-soft); }
+.treatment-preserve { white-space: pre-wrap; }
+.treatment-report { overflow-wrap: anywhere; }
+.treatment-table-scroll { overflow-x: auto; }
+.treatment-workspace table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.treatment-workspace th, .treatment-workspace td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 120px; }
+.treatment-workspace th { font-weight: 600; background: var(--blue-soft); }
+.treatment-workspace a { color: var(--blue); }
+.treatment-workspace :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+@media(max-width: 850px) { .treatment-layout { grid-template-columns: 1fr; } .treatment-library { max-height: 340px; overflow: auto; } .treatment-card { padding: 18px; } }
+@media(max-width: 550px) { .treatment-grid { grid-template-columns: 1fr; } }

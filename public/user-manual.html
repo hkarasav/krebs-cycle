@@ -64,12 +64,13 @@
 <li><a href="#creating-an-encrypted-clinician-package">16. Creating an encrypted clinician package</a></li>
 <li><a href="#privacy-and-storage">17. Privacy and storage</a></li>
 <li><a href="#troubleshooting">18. Troubleshooting</a></li>
+<li><a href="#treatment-response">Treatment &amp; response</a></li>
 <li><a href="#glossary">19. Glossary</a></li>
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.27</p>
-<p><strong>Last reviewed:</strong> 9 September 2026</p>
+<p><strong>Manual version:</strong> 1.28</p>
+<p><strong>Last reviewed:</strong> 10 September 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
 <p>MitoTrace is a private educational tool for recording metabolomics laboratory results and following them across repeated examinations. It brings together:</p>
@@ -116,6 +117,7 @@
 <li><strong>Manual:</strong> Opens the English or fully translated Greek user manual, matching the language currently selected in MitoTrace. The manual follows the device's light or dark appearance and can be printed or saved as a PDF.</li>
 </ul>
 <h3 id="language-behaviour">Language behaviour</h3>
+<p><strong>Treatment &amp; response</strong> opens the persistent supplement catalogue, doctor-prescribed treatment cycles and follow-up reports. See the dedicated <strong>Treatment &amp; response</strong> section below.</p>
 <p>If browser storage is unavailable, language switching still works for the current session; the choice may not survive a reload. Returning to English restores current labels without bringing back removed or outdated hints.</p>
 <p>Metabolite searches accept English and displayed Greek names, with or without Greek accents. Form hints and accessibility labels follow the selected language; entered field values are preserved. Downloaded reports translate surrounding labels while preserving examination names, laboratory details, intervention text, and recorded result strings exactly.</p>
 <p>Language switching applies translations locally and updates newly displayed content automatically. If an older open tab becomes unresponsive after selecting Greek, reload the page to load the corrected version; your saved language preference is retained.</p>
@@ -506,6 +508,11 @@
 </ul>
 <h2 id="privacy-and-storage">17. Privacy and storage</h2>
 <ul>
+<li>The <strong>Treatment &amp; response</strong> library stores supplement labels, treatment cycles, reported intake and examination/formula snapshots in the private database, separated by signed-in account. It does not send records to an external AI, translation or supplement service. Its catalogue is account-specific, not shared between patients.</li>
+<li>Treatment JSON exports and downloaded reports are unencrypted. They are generated on the device; protect any files you share. Existing examination CSVs and encrypted clinician packages do not include this separate library; use <strong>Export saved records</strong> for the complete treatment library.</li>
+<li>Treatment editor changes must be saved explicitly; they are not recoverable drafts. The app warns before discarding edits. Deleting a catalogue entry does not remove its snapshots from saved cycles. Deleting a treatment cycle is permanent and does not delete its source examinations.</li>
+</ul>
+<ul>
 <li>Saved examinations, laboratory import profiles, and revision history are stored in the private site database and separated by the signed-in account.</li>
 <li>Language, theme, trajectory preferences, favourites, Food fit settings, and unfinished drafts are stored only on the current device.</li>
 <li>Food discussion briefs are generated as unencrypted text downloads on the current device. MitoTrace does not upload the generated file.</li>
@@ -516,6 +523,11 @@
 <li>Clearing browser storage can remove local preferences and unfinished drafts but does not remove saved private examinations.</li>
 </ul>
 <h2 id="troubleshooting">18. Troubleshooting</h2>
+<h3 id="treatment-records-will-not-save-or-the-report-is-unavailable">Treatment records will not save or the report is unavailable</h3>
+<p>Check required label information, valid dates, non-negative amounts and actual days/week between 0 and 7. The baseline must be a saved examination with a valid date; follow-up must be a different, later examination. Supplement periods must start on or after baseline and before follow-up. Split changes for the same product into non-overlapping periods. A diet-only cycle is allowed.</p>
+<p>Save the cycle after linking follow-up to generate a report. Unsaved changes hide the previous report. If another tab changed the record, the app prevents overwriting it: copy any edits you need to keep, select <strong>Reload library</strong>, reopen the record and reconcile your changes. Storage errors retain the open editor's input; retry without navigating away.</p>
+<h3 id="a-treatment-report-does-not-calculate-a-numerical-change">A treatment report does not calculate a numerical change</h3>
+<p>Missing or different specimen type, method or applicable urine normalisation prevents numerical comparison, as do missing/different units or non-numerical detection states. Missing or changed laboratory limits prevent range-transition conclusions. Review the examination context with the laboratory or clinician; do not fill unknown details with guesses. Saved snapshots are deliberately not rewritten when source records change. Start a new cycle with corrected examinations when needed.</p>
 <h3 id="my-context-percentage-changed-after-the-correction">My context percentage changed after the correction</h3>
 <p>Earlier versions counted blank recent-illness fields as matching “None recorded” entries. Blank fields now count as missing. Existing saved records are not rewritten; comparison badges, newly generated reports, and exports use the corrected calculation. Previously downloaded files are unchanged and can be regenerated if needed. <strong>Matching</strong> can still show 100% when the few details actually recorded at both examinations match, even if <strong>Context recorded</strong> is low. If no fields can be compared, Matching shows a dash rather than a percentage. This is a documentation measure, not a health assessment.</p>
 <h3 id="my-date-field-uses-a-different-order">My date field uses a different order</h3>
@@ -598,9 +610,40 @@
 <li>Confirm the file was not modified after download.</li>
 <li>Generate a new package if the passphrase is lost.</li>
 </ul>
+<h2 id="treatment-response">Treatment &amp; response</h2>
+<p>Open <strong>Treatment &amp; response</strong> from the main navigation. The workflow is <strong>baseline examination → doctor-prescribed supplements and diet → reported actual intake → follow-up examination and report → next cycle</strong>. Both English and Greek are supported. This is treatment documentation and descriptive follow-up, not a diagnostic or automated prescribing system.</p>
+<h3 id="build-the-persistent-supplement-catalogue">Build the persistent supplement catalogue</h3>
+<ol>
+<li>Select <strong>Add supplement</strong>.</li>
+<li>Record product name, manufacturer, formula version/market/label date and what <strong>one label serving</strong> means. For example, if a serving is two capsules, one capsule is 0.5 servings.</li>
+<li>Record the label source (manufacturer URL or a precise label reference), date checked, and whether you checked the transcription. This checkbox is a user attestation, not medical approval or automatic verification.</li>
+<li>Add each ingredient with its category (vitamin, mineral, lipid, amino acid, botanical or other), exact name, chemical form/amount basis, quantity per serving and unit. Record the labelled nutrient amount, including elemental amounts where applicable—not an inferred quantity of a chemical compound. Use consistent names; the app does not automatically recognise synonyms.</li>
+<li>Leave undisclosed ingredient quantities blank, including undisclosed blend components. Record other ingredients, allergens and label cautions. Do not guess a formula or divide a blend's total among its ingredients.</li>
+<li>Select <strong>Save privately</strong>. The catalogue starts empty; no collection of approximately 70 products has been preloaded. Enter the actual products from their labels. A new formulation should be a new catalogue entry. Editing an entry never rewrites formulas already captured in saved cycles.</li>
+</ol>
+<h3 id="record-the-doctor-s-plan-and-actual-use">Record the doctor's plan and actual use</h3>
+<ol>
+<li>Save the medical examination in MitoTrace, then select <strong>New treatment cycle</strong> and choose it as the baseline.</li>
+<li>Name the cycle and record the clinician/consultation, prescribed diet and goals. Leave follow-up unset until it is available.</li>
+<li>Use <strong>Add supplement period</strong> to select a catalogue product. Record prescribed servings/day and schedule notes, actual servings per day taken, actual days/week, start date and optional end date. An empty actual dose means unknown; explicit 0 means none. Actual intake is not automatically assumed to match the prescription.</li>
+<li>For dose changes or interruptions, end the previous period and add a non-overlapping period for that product. Use a new catalogue entry when its formulation changes.</li>
+<li>Record the diet actually followed, deviations and dates, symptoms, adverse effects, medication/exercise changes and significant events. Diet is documented as text; food nutrient totals are not calculated.</li>
+<li>Select <strong>Save privately</strong>. The cycle retains copies of its product formulas and selected examinations. Labels and examinations edited or deleted later do not silently rewrite those snapshots.</li>
+</ol>
+<h3 id="review-follow-up-and-repeat">Review follow-up and repeat</h3>
+<ol>
+<li>Save the next metabolomic examination, reopen the cycle, update actual use and diet, select the later follow-up and save.</li>
+<li>Read the <strong>Treatment follow-up report</strong>. It includes the recorded plan, actual intake, exact saved formulas/sources, ingredient exposure estimates, collection comparability and marker-by-marker findings with laboratory limits. It distinguishes return to the same range, new out-of-range results, persistent out-of-range results and comparisons needing review.</li>
+<li>Ingredient amounts are estimates from label quantity × reported servings on days taken × days/week ÷ 7 × overlapping days. The interval excludes both sample days because dose-versus-sample timing is unknown. Start/end dates are inclusive within that interval; an open end stops at the day before follow-up. Daily averages use all intervening days, not only days taken. These are not measured absorption or exact pill counts.</li>
+<li>Compatible mass units (g, mg, mcg) are converted to mg. IU, CFU and mL are not converted to mass. Only matching ingredient names, categories, specified forms and compatible units are combined across products. Different names/forms, unspecified forms and unspecified units require manual review. Unknown amounts are marked incomplete and their daily average is withheld. Shared ingredients are review prompts, not automatic overdose findings. Parent ingredients and named subcomponents are not assumed additive; no grand total of all ingredients is provided.</li>
+<li>Review the findings with the clinician. The report cannot establish whether a supplement or diet caused a change, measure Krebs-cycle efficiency/flux, diagnose a deficiency, assess absorption, screen interactions/upper limits, or prescribe dose changes. A result returning within a reference range does not prove clinical benefit. Medication changes, illness, sampling differences and natural variability may contribute.</li>
+<li>Use <strong>Download report</strong> for an unencrypted text report. <strong>Export saved records</strong> downloads the entire saved treatment library as JSON, including snapshots; automatic re-import is not currently offered.</li>
+<li>Select <strong>Start next cycle from this follow-up</strong>. It selects the previous follow-up as the next baseline but does not copy a prescription or assume continued use. Enter the doctor's new plan and repeat. All saved cycles remain accessible in the library.</li>
+</ol>
+<p>Supplement-label and safety context: <a href="https://ods.od.nih.gov/factsheets/WYNTK-Consumer/">NIH Office of Dietary Supplements</a>. Concentration-versus-flux limitation: <a href="https://www.nature.com/articles/s41598-019-50183-3">Scientific Reports (2019)</a>. These sources do not validate this app as a clinical decision tool.</p>
 <h2 id="glossary">19. Glossary</h2>
 <ul>
-<li><strong>Baseline:</strong> The earliest examination in the current timeline.</li>
+<li><strong>Baseline:</strong> The earliest examination in the current timeline; in a treatment cycle, the saved examination explicitly selected as its starting point.</li>
 <li><strong>Clinician target:</strong> A range recorded separately from the laboratory interval.</li>
 <li><strong>Comparison quality:</strong> A conservative review that keeps context completeness separate from how closely the details recorded at both examinations match.</li>
 <li><strong>Detection state:</strong> A non-numeric laboratory result such as not detected or below quantification limit.</li>

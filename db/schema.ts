@@ -1,5 +1,13 @@
 import { sql } from "drizzle-orm";
-import { index, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+export const treatmentRecords = sqliteTable('treatment_records', {
+  id: text('id').primaryKey(),
+  ownerKey: text('owner_key').notNull(),
+  kind: text('kind').notNull(),
+  payloadJson: text('payload_json').notNull(),
+  revision: integer('revision').notNull().default(1),
+}, table => [index('treatment_records_owner_id_idx').on(table.ownerKey, table.id)]);
 
 export const metaboliteDatasets = sqliteTable(
   "metabolite_datasets",

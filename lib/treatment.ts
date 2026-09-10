@@ -1,0 +1,112 @@
+import { METABOLITES, measuredNumericValue, measurementStatus, parseLocalizedNumber, type DatasetPayload } from './metabolism';
+import { comparisonQuality, historyContextIssues } from './longitudinal';
+import { validSampleDate } from './examination-validation';
+
+export const INGREDIENT_CATEGORIES = ['vitamin', 'mineral', 'lipid', 'amino-acid', 'botanical', 'other'] as const;
+export const INGREDIENT_UNITS = ['mg', 'g', 'mcg', 'IU', 'CFU', 'mL', 'other'] as const;
+export type Ingredient = { name: string; form: string; category: typeof INGREDIENT_CATEGORIES[number]; amount: string; unit: typeof INGREDIENT_UNITS[number] };
+export type Supplement = { name: string; brand: string; formula: string; serving: string; source: string; reviewedOn: string; verified: boolean; ingredients: Ingredient[]; otherIngredients: string };
+export type TreatmentEntry = { lineId: string; productId: string; product?: Supplement; prescribed: string; actual: string; daysPerWeek: string; start: string; end: string; notes: string };
+export type TreatmentPlan = { name: string; baselineId: string; followupId: string; clinician: string; diet: string; dietActual: string; events: string; entries: TreatmentEntry[]; baseline?: DatasetPayload; followup?: DatasetPayload };
+export type TreatmentRecord<T = Supplement | TreatmentPlan> = { id: string; kind: 'product' | 'plan'; revision: number; data: T };
+export const TREATMENT_ERRORS: Record<string, [string, string]> = {
+  invalid: ['Review required fields, ingredient categories and units.', 'Ελέγξτε τα υποχρεωτικά πεδία, τις κατηγορίες και τις μονάδες συστατικών.'],
+  number: ['Amounts must be non-negative numbers. Blank means unknown, not zero.', 'Οι ποσότητες πρέπει να είναι μη αρνητικοί αριθμοί. Το κενό σημαίνει άγνωστο, όχι μηδέν.'],
+  date: ['Use valid dates. Treatment must start on or after the baseline and before follow-up; the end cannot precede the start.', 'Χρησιμοποιήστε έγκυρες ημερομηνίες. Η αγωγή αρχίζει από την αρχική εξέταση και πριν την επανεξέταση· η λήξη δεν προηγείται της έναρξης.'],
+  exams: ['Choose a saved baseline and a different, later follow-up examination.', 'Επιλέξτε αποθηκευμένη αρχική εξέταση και διαφορετική, μεταγενέστερη επανεξέταση.'],
+  product: ['A selected supplement is unavailable. Reload the catalogue and select it again.', 'Ένα επιλεγμένο συμπλήρωμα δεν είναι διαθέσιμο. Φορτώστε ξανά τον κατάλογο και επιλέξτε το.'],
+  conflict: ['This record changed in another tab. Your edits are retained; reload before reconciling and saving.', 'Η εγγραφή άλλαξε σε άλλη καρτέλα. Οι αλλαγές σας διατηρούνται· φορτώστε ξανά πριν τις ελέγξετε και αποθηκεύσετε.'],
+  unavailable: ['The private treatment store is unavailable. Your unsaved input is retained; try again.', 'Η ιδιωτική αποθήκευση αγωγής δεν είναι διαθέσιμη. Τα μη αποθηκευμένα στοιχεία διατηρούνται· δοκιμάστε ξανά.'],
+  signin: ['Sign in to access your private treatment records.', 'Συνδεθείτε για πρόσβαση στις ιδιωτικές εγγραφές αγωγής.'],
+  large: ['This record is too large. Shorten the notes or split the entries.', 'Η εγγραφή είναι πολύ μεγάλη. Συντομεύστε τις σημειώσεις ή χωρίστε τις καταχωρίσεις.'],
+  overlap: ['The same product has overlapping treatment periods. Split dose changes into non-overlapping periods.', 'Το ίδιο προϊόν έχει επικαλυπτόμενες περιόδους αγωγής. Χωρίστε τις αλλαγές δόσης σε μη επικαλυπτόμενες περιόδους.'],
+};
+function fail(code: string): never { throw new Error(code); }
+function object(v: unknown): Record<string, unknown> { if (!v || typeof v !== 'object' || Array.isArray(v)) fail('invalid'); return v as Record<string, unknown>; }
+function str(v: unknown, required = false, max = 4000) { if (typeof v !== 'string' || v.length > max || (required && !v.trim())) fail('invalid'); return v.trim(); }
+export function amount(v: string): number | null {
+  if (!v.trim()) return null;
+  if (!/^\d+(?:[.,]\d+)?$/.test(v.trim())) fail('number');
+  const n = parseLocalizedNumber(v); if (n === null || !Number.isFinite(n) || n < 0 || n > 1e12) fail('number'); return n;
+}
+export function validateSupplement(value: unknown): Supplement {
+  const p = object(value);
+  if (typeof p.verified !== 'boolean' || !Array.isArray(p.ingredients) || !p.ingredients.length || p.ingredients.length > 100) fail('invalid');
+  const reviewedOn = str(p.reviewedOn); if (reviewedOn && !validSampleDate(reviewedOn)) fail('date');
+  const source = str(p.source, true); if (p.verified && !reviewedOn) fail('date');
+  const result: Supplement = { name: str(p.name, true, 160), brand: str(p.brand, true, 160), formula: str(p.formula, true, 160), serving: str(p.serving, true, 160), source, reviewedOn, verified: p.verified,
+    otherIngredients: str(p.otherIngredients), ingredients: p.ingredients.map((v) => {
+      const i = object(v); const a = str(i.amount); amount(a);
+      if (!(INGREDIENT_CATEGORIES as readonly unknown[]).includes(i.category) || !(INGREDIENT_UNITS as readonly unknown[]).includes(i.unit)) fail('invalid');
+      return { name: str(i.name, true, 160), form: str(i.form, false, 160), category: i.category as Ingredient['category'], unit: i.unit as Ingredient['unit'], amount: a };
+    }) };
+  const keys = result.ingredients.map(i => JSON.stringify([keyText(i.name), keyText(i.form), i.category, ['mg','g','mcg'].includes(i.unit) ? 'mass' : i.unit]));
+  if (new Set(keys).size !== keys.length) fail('invalid');
+  return result;
+}
+export function validatePlan(value: unknown): TreatmentPlan {
+  const p = object(value); if (!Array.isArray(p.entries) || p.entries.length > 100) fail('invalid');
+  const entries: TreatmentEntry[] = p.entries.map(v => {
+    const e = object(v); const prescribed = str(e.prescribed); const actual = str(e.actual); const daysPerWeek = str(e.daysPerWeek);
+    if (amount(prescribed) === null) fail('number'); amount(actual);
+    const days = amount(daysPerWeek); if (days === null || days > 7) fail('number');
+    const start = str(e.start, true); const end = str(e.end);
+    if (!validSampleDate(start) || (end && (!validSampleDate(end) || end < start))) fail('date');
+    return { lineId: str(e.lineId, true, 100), productId: str(e.productId, true, 100), prescribed, actual, daysPerWeek, start, end, notes: str(e.notes) };
+  });
+  if (new Set(entries.map(e => e.lineId)).size !== entries.length) fail('invalid');
+  for (let i = 0; i < entries.length; i++) for (let j = i + 1; j < entries.length; j++) {
+    const a = entries[i], b = entries[j];
+    if (a.productId === b.productId && a.start <= (b.end || '9999-12-31') && b.start <= (a.end || '9999-12-31')) fail('overlap');
+  }
+  return { name: str(p.name, true, 160), baselineId: str(p.baselineId, true, 100), followupId: str(p.followupId, false, 100), clinician: str(p.clinician), diet: str(p.diet), dietActual: str(p.dietActual), events: str(p.events), entries };
+}
+export function validatePlanDates(p: TreatmentPlan) {
+  if (!p.baseline || !validSampleDate(p.baseline.sampleDate)) fail('exams');
+  if (p.followupId && (!p.followup || !validSampleDate(p.followup.sampleDate) || p.baselineId === p.followupId || p.followup.sampleDate <= p.baseline.sampleDate)) fail('exams');
+  if (p.entries.some(e => e.start < p.baseline!.sampleDate || (p.followup && e.start >= p.followup.sampleDate))) fail('date');
+}
+const day = (date: string) => Date.parse(date + 'T00:00:00Z') / 86400000;
+const keyText = (s: string) => s.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+export function ingredientExposure(plan: TreatmentPlan) {
+  const totals = new Map<string, { name: string; form: string; category: string; unit: string; total: number; products: string[]; unknown: boolean; unverified: boolean }>();
+  if (!plan.baseline || !plan.followup) return { days: 0, totals: [] as ReturnType<typeof ingredientExposureRows>, unknownEntries: 0 };
+  const first = day(plan.baseline.sampleDate) + 1, last = day(plan.followup.sampleDate) - 1;
+  let unknownEntries = 0;
+  for (const e of plan.entries) {
+    const days = Math.max(0, Math.min(e.end ? day(e.end) : last, last) - Math.max(day(e.start), first) + 1);
+    if (!days) continue;
+    const taken = amount(e.actual); if (taken === null || !e.product) unknownEntries++;
+    for (const i of e.product?.ingredients ?? []) {
+      const mass = ['g','mg','mcg'].includes(i.unit); const unit = mass ? 'mg' : i.unit;
+      // Unknown forms and unspecified units cannot safely be merged across products.
+      const key = JSON.stringify([keyText(i.name), keyText(i.form), i.category, unit, !i.form.trim() || unit === 'other' ? e.productId : '']);
+      const row = totals.get(key) ?? { name: i.name, form: i.form, category: i.category, unit, total: 0, products: [], unknown: false, unverified: false };
+      const a = amount(i.amount);
+      if (taken === null || a === null || unit === 'other') row.unknown = true;
+      else row.total += a * (i.unit === 'g' ? 1000 : i.unit === 'mcg' ? 0.001 : 1) * taken * Number(e.daysPerWeek.replace(',', '.')) / 7 * days;
+      row.unverified ||= !e.product?.verified;
+      if (!row.products.includes(e.product!.name)) row.products.push(e.product!.name);
+      totals.set(key, row);
+    }
+  }
+  return { days: Math.max(0, last - first + 1), totals: [...totals.values()], unknownEntries };
+}
+function ingredientExposureRows() { return [] as { name: string; form: string; category: string; unit: string; total: number; products: string[]; unknown: boolean; unverified: boolean }[]; }
+export function treatmentResponse(plan: TreatmentPlan) {
+  const a = plan.baseline, b = plan.followup;
+  if (!a || !b) return null;
+  const contextIssues = historyContextIssues(a, b);
+  const rows = METABOLITES.flatMap(m => {
+    const left = a.measurements[m.id], right = b.measurements[m.id];
+    if (!left && !right) return [];
+    const av = measuredNumericValue(left), bv = measuredNumericValue(right);
+    const unitsMatch = Boolean(left?.unit?.trim() && right?.unit?.trim() && keyText(left.unit) === keyText(right.unit));
+    const comparable = av !== null && bv !== null && unitsMatch && !contextIssues.length;
+    const before = measurementStatus(left, 'lab'), after = measurementStatus(right, 'lab');
+    const rangesMatch = !!left && !!right && (left.low.trim() || left.high.trim()) && (right.low.trim() || right.high.trim()) && parseLocalizedNumber(left.low) === parseLocalizedNumber(right.low) && parseLocalizedNumber(left.high) === parseLocalizedNumber(right.high);
+    const transition = !comparable ? 'not-comparable' : !rangesMatch || before === 'unscored' || after === 'unscored' ? 'range-review' : (before === 'high' || before === 'low') && after === 'normal' ? 'in-range' : before === 'normal' && (after === 'high' || after === 'low') ? 'new-outside' : (after === 'high' || after === 'low') ? 'outside' : 'in-range-both';
+    return [{ id: m.id, name: m.name, left, right, before, after, delta: comparable ? bv! - av! : null, percent: comparable && av !== 0 ? (bv! - av!) / Math.abs(av!) * 100 : null, transition }];
+  });
+  return { quality: comparisonQuality(a, b), contextIssues, rows };
+}

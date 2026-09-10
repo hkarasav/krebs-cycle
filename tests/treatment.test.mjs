@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
+import { createServer } from 'vite';
+
+const sqlite = new DatabaseSync(':memory:');
+sqlite.exec(await readFile(new URL('../drizzle/0005_solid_risque.sql', import.meta.url), 'utf8'));
+sqlite.exec('CREATE TABLE metabolite_datasets (id TEXT, owner_email TEXT, name TEXT, sample_date TEXT, lab_name TEXT, notes TEXT, measurements_json TEXT, metadata_json TEXT, updated_at TEXT)');
+globalThis.__treatmentTestD1 = { prepare(sql) {
+  return { bind(...values) { const stmt = sqlite.prepare(sql); return {
+    async first() { return stmt.get(...values) ?? null; },
+    async all() { return { results: stmt.all(...values) }; },
+    async run() { const r = stmt.run(...values); return { meta: { changes: Number(r.changes) } }; },
+  }; } };
+} };
+const vite = await createServer({ appType: 'custom', configFile: false, logLevel: 'silent', server: { middlewareMode: true }, plugins: [{name:'test-treatment-db', enforce:'pre', resolveId(source, importer) { if (source === '../../../db' && importer?.replaceAll('\\','/').endsWith('/api/treatment/route.ts')) return '\0treatment-test-db'; }, load(id) { if (id === '\0treatment-test-db') return 'export function getD1() { return globalThis.__treatmentTestD1; }'; }}] });
+const logic = await vite.ssrLoadModule('/lib/treatment.ts');
+const api = await vite.ssrLoadModule('/app/api/treatment/route.ts');
+after(async () => { await vite.close(); sqlite.close(); delete globalThis.__treatmentTestD1; });
+const product = () => ({ name:'Label A', brand:'Test manufacturer', formula:'2026 label', serving:'2 capsules', source:'Synthetic test label', reviewedOn:'2026-09-10', verified:true, otherIngredients:'', ingredients:[{name:'Vitamin C',form:'ascorbic acid',category:'vitamin',amount:'100',unit:'mg'}] });
+const context = {specimenType:'blood',laboratoryMethod:'LC-MS',collectionKind:'fasting',collectionTime:'08:00',fastingHours:'8',exercise:'none',recentIllness:'none',medicationContext:'none'};
+const exam = (id, sampleDate, value='12') => ({id,name:id,sampleDate,labName:'Test lab',notes:'',sampleContext:context,measurements:{citrate:{value,low:'1',high:'10',unit:'umol/L',detectionState:'measured'}}});
+const baseline = exam('before','2026-01-01'), followup = exam('after','2026-01-12','8');
+const entry = () => ({lineId:'line1',productId:'prod1',product:product(),prescribed:'1',actual:'1',daysPerWeek:'7',start:'2026-01-01',end:'',notes:''});
+const plan = () => ({name:'Cycle 1',baselineId:'before',followupId:'after',baseline,followup,clinician:'',diet:'Doctor plan',dietActual:'Reported diet',events:'',entries:[entry()]});
+
+test('exposure uses label servings and clips to days strictly between samples', () => {
+  const result=logic.ingredientExposure(plan()); assert.equal(result.days,10); assert.equal(result.totals[0].total,1000);
+  const p=plan(); p.entries[0].start='2026-01-06';p.entries[0].end='2026-01-07';p.entries[0].actual='0,5';
+  assert.equal(logic.ingredientExposure(p).totals[0].total,100);
+});
+test('mass conversion and repeated ingredients preserve unknown amounts and separate IU/forms', () => {
+  const p=plan(); const second={...entry(),lineId:'line2',productId:'prod2',product:product()};second.product.ingredients[0].amount='0.1';second.product.ingredients[0].unit='g';second.product.name='Label B';p.entries.push(second);
+  let r=logic.ingredientExposure(p);assert.equal(r.totals.length,1);assert.equal(r.totals[0].total,2000);assert.equal(r.totals[0].products.length,2);
+  p.entries[1].actual='';r=logic.ingredientExposure(p);assert.equal(r.totals[0].unknown,true);assert.equal(r.unknownEntries,1);
+  p.entries[1].product.ingredients[0].unit='IU';assert.equal(logic.ingredientExposure(p).totals.length,2);
+  p.entries[1].product.ingredients[0].unit='mg';p.entries[1].product.ingredients[0].form='different form';assert.equal(logic.ingredientExposure(p).totals.length,2);
+});
+test('validation rejects negative doses, overlapping periods, impossible dates and reversed examinations', () => {
+  const p=plan();p.entries[0].actual='-1';assert.throws(()=>logic.validatePlan(p),/number/);
+  p.entries[0].actual='0';assert.equal(logic.validatePlan(p).entries[0].actual,'0');
+  p.entries.push({...entry(),lineId:'line2'});assert.throws(()=>logic.validatePlan(p),/overlap/);
+  p.entries=[entry()];p.entries[0].start='2026-02-30';assert.throws(()=>logic.validatePlan(p),/date/);
+  p.entries=[entry()];p.followup=baseline;assert.throws(()=>logic.validatePlanDates(p),/exams/);
+  assert.throws(()=>logic.validateSupplement({...product(),ingredients:[{...product().ingredients[0],amount:'Infinity'}]}),/number/);
+});
+test('response does not infer benefit, calculate mismatched measurements, or misread changed ranges', () => {
+  const p=structuredClone(plan()); let r=logic.treatmentResponse(p);assert.equal(r.rows[0].transition,'in-range');assert.equal(r.rows[0].delta,-4);
+  p.followup.measurements.citrate.high='20';assert.equal(logic.treatmentResponse(p).rows[0].transition,'range-review');
+  p.followup.measurements.citrate.unit='mg/L';assert.equal(logic.treatmentResponse(p).rows[0].delta,null);
+  p.followup=structuredClone(followup);p.followup.sampleContext.specimenType='urine';assert.equal(logic.treatmentResponse(p).rows[0].delta,null);
+  p.followup=structuredClone(followup);p.followup.measurements.citrate.detectionState='below-quantification-limit';assert.equal(logic.treatmentResponse(p).rows[0].delta,null);
+});
+function request(method,body, user='owner', query='') { return new Request('https://example.test/api/treatment'+query,{method,headers:{'Content-Type':'application/json','oai-authenticated-user-id':user,'oai-authenticated-user-email':user+'@example.test'},...(body?{body:JSON.stringify(body)}:{})}); }
+for(const d of [baseline,followup]) sqlite.prepare('INSERT INTO metabolite_datasets VALUES (?,?,?,?,?,?,?,?,?)').run(d.id,'owner@example.test',d.name,d.sampleDate,d.labName,d.notes,JSON.stringify(d.measurements),JSON.stringify({sampleContext:d.sampleContext}),'2026-09-10');
+test('private API stores formulas and examination snapshots, rejects conflicts and isolates accounts',async()=>{
+  let response=await api.POST(request('POST',{id:'prod1',kind:'product',revision:0,data:product()}));assert.equal(response.status,200);
+  response=await api.POST(request('POST',{id:'cycle1',kind:'plan',revision:0,data:plan()}));assert.equal(response.status,200);let saved=await response.json();assert.equal(saved.record.data.entries[0].product.ingredients[0].amount,'100');
+  const changed=product();changed.ingredients[0].amount='999';await api.POST(request('POST',{id:'prod1',kind:'product',revision:1,data:changed}));
+  sqlite.prepare("UPDATE metabolite_datasets SET measurements_json = ? WHERE id = 'after'").run(JSON.stringify({citrate:{value:'99',low:'1',high:'10',unit:'umol/L'}}));
+  response=await api.POST(request('POST',{...saved.record,data:{...saved.record.data,events:'new note'}}));assert.equal(response.status,200);saved=await response.json();assert.equal(saved.record.data.entries[0].product.ingredients[0].amount,'100');assert.equal(saved.record.data.followup.measurements.citrate.value,'8');
+  response=await api.POST(request('POST',{id:'cycle1',kind:'plan',revision:1,data:plan()}));assert.equal(response.status,409);
+  response=await api.GET(request('GET',null,'stranger'));assert.deepEqual((await response.json()).records,[]);
+  response=await api.POST(request('POST',{id:'foreign',kind:'plan',revision:0,data:plan()},'stranger'));assert.equal(response.status,400);
+  response=await api.DELETE(request('DELETE',null,'stranger','?id=cycle1&revision=2'));assert.equal(response.status,409);
+  response=await api.DELETE(request('DELETE',null,'owner','?id=prod1&revision=2'));assert.equal(response.status,200);
+  response=await api.GET(request('GET'));assert.equal((await response.json()).records[0].data.entries[0].product.name,'Label A');
+  response=await api.GET(new Request('https://example.test/api/treatment'));assert.equal(response.status,401);
+});

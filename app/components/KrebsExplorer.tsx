@@ -2179,6 +2179,7 @@ export default function KrebsExplorer() {
           <a href="#cycle">Cycle map</a>
           <a href="#interpretation">Interpretation</a>
           <a href="#food-guide">Food guide</a>
+          <a href="/treatment" data-no-translate>{language === 'el' ? 'Αγωγή και απόκριση' : 'Treatment & response'}</a>
           <a href="#evidence">Evidence</a>
           <a href={language === "el" ? "/user-manual-el.html" : "/user-manual.html"} target="_blank" rel="noreferrer">
             Manual
