@@ -16,16 +16,26 @@ const json = (data: unknown, status = 200) => Response.json(data, { status, head
 async function importCatalogue(ownerKey: string) {
   const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ownerKey)))].map(b => b.toString(16).padStart(2, '0')).join('');
   const markerId = `catalogue:${catalogue.version}:${digest}`;
+  const clarificationId = `catalogue:${catalogue.clarificationVersion}:${digest}`;
   const db = getD1();
-  if (await db.prepare('SELECT id FROM treatment_records WHERE id = ? AND owner_key = ?').bind(markerId, ownerKey).first()) return json({ imported: 0 });
+  if (await db.prepare('SELECT id FROM treatment_records WHERE id = ? AND owner_key = ?').bind(markerId, ownerKey).first()) {
+    if (await db.prepare('SELECT id FROM treatment_records WHERE id = ? AND owner_key = ?').bind(clarificationId, ownerKey).first()) return json({ imported: 0, clarified: 0 });
+    // Only untouched automatic imports are eligible. Never recreate deleted records,
+    // overwrite a patient's edits, or change historical treatment snapshots.
+    const updates = catalogue.products.map(product => db.prepare("UPDATE treatment_records SET payload_json = ?, revision = revision + 1 WHERE id = ? AND owner_key = ? AND kind = 'product' AND revision = 1 AND NOT EXISTS (SELECT 1 FROM treatment_records WHERE id = ? AND owner_key = ?)").bind(JSON.stringify(validateSupplement(product.data)), `store:${product.key}:${digest}`, ownerKey, clarificationId, ownerKey));
+    updates.push(db.prepare("INSERT OR IGNORE INTO treatment_records (id, owner_key, kind, payload_json, revision) VALUES (?, ?, 'catalogue-import', ?, 1)").bind(clarificationId, ownerKey, JSON.stringify({ version: catalogue.clarificationVersion })));
+    const result = await db.batch(updates);
+    return json({ imported: 0, clarified: result.slice(0,-1).reduce((n,r)=>n+(r.meta.changes || 0),0) });
+  }
   const statements = catalogue.products.map(product => {
     const payload = JSON.stringify(validateSupplement(product.data));
     return db.prepare("INSERT OR IGNORE INTO treatment_records (id, owner_key, kind, payload_json, revision) SELECT ?, ?, 'product', ?, 1 WHERE NOT EXISTS (SELECT 1 FROM treatment_records WHERE id = ? AND owner_key = ?)").bind(`store:${product.key}:${digest}`, ownerKey, payload, markerId, ownerKey);
   });
   statements.push(db.prepare("INSERT OR IGNORE INTO treatment_records (id, owner_key, kind, payload_json, revision) VALUES (?, ?, 'catalogue-import', ?, 1)").bind(markerId, ownerKey, JSON.stringify({ version: catalogue.version, importedAt: new Date().toISOString() })));
+  statements.push(db.prepare("INSERT OR IGNORE INTO treatment_records (id, owner_key, kind, payload_json, revision) VALUES (?, ?, 'catalogue-import', ?, 1)").bind(clarificationId, ownerKey, JSON.stringify({ version: catalogue.clarificationVersion })));
   // One transaction prevents half-imports; the marker makes retries and concurrent loads safe.
   const result = await db.batch(statements);
-  return json({ imported: result.slice(0, -1).reduce((n, r) => n + (r.meta.changes || 0), 0) });
+  return json({ imported: result.slice(0, -2).reduce((n, r) => n + (r.meta.changes || 0), 0), clarified: 0 });
 }
 export async function GET(request: Request) {
   const owner = identity(request); if (!owner) return json({ error: 'signin' }, 401);

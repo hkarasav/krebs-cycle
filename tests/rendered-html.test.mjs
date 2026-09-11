@@ -2,6 +2,37 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
+test('all three examination sections remain in a scrollable, keyboard-focusable drawer', async () => {
+  const css=await readFile(new URL('../app/globals.css',import.meta.url),'utf8');
+  const source=await readFile(new URL('../app/components/KrebsExplorer.tsx',import.meta.url),'utf8');
+  const en=await readFile(new URL('../docs/USER_MANUAL.md',import.meta.url),'utf8');
+  const el=await readFile(new URL('../docs/USER_MANUAL_EL.md',import.meta.url),'utf8');
+  assert.match(css,/\.examination-backdrop\[open\]\s*\{[^}]*height:\s*100dvh;[^}]*overflow-y:\s*scroll;/);
+  assert.match(css,/\.examination-backdrop\s*>\s*\.measurement-drawer\s*\{[^}]*height:\s*auto;[^}]*max-height:\s*none;[^}]*overflow:\s*visible;/);
+  assert.match(source,/<ModalDrawer labelledBy="entry-title" scrollPage/);
+  assert.match(css,/\.measurement-drawer\s*>\s*\*\s*\{\s*flex-shrink:\s*0;/);
+  assert.match(source,/className="measurement-drawer"\s+tabIndex=\{0\}\s+aria-labelledby="entry-title"/);
+  assert.equal((source.match(/className="context-entry-panel"/g)||[]).length,3);
+  assert.ok(en.includes('share one scrollable examination panel'));
+  assert.ok(el.includes('κοινό κυλιόμενο πλαίσιο'));
+});
+
+test('examination offers a persistent scroll slider independent of native scrollbar visibility', async () => {
+  const source = await readFile(new URL('../app/components/ModalDrawer.tsx', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../app/globals.css', import.meta.url), 'utf8');
+  const en = await readFile(new URL('../docs/USER_MANUAL.md', import.meta.url), 'utf8');
+  const el = await readFile(new URL('../docs/USER_MANUAL_EL.md', import.meta.url), 'utf8');
+  assert.match(source, /type="range"/);
+  assert.match(source, /aria-orientation="vertical"/);
+  assert.match(source, /new ResizeObserver\(update\)/);
+  assert.match(source, /dialogRef\.current\?\.scrollTo/);
+  assert.ok(source.includes('Scroll examination down'));
+  assert.ok(source.includes('Θέση κύλισης εξέτασης'));
+  assert.match(css, /\.examination-scroll-rail\s*\{[^}]*position: fixed;/);
+  assert.ok(en.includes('dedicated visible blue scroll handle'));
+  assert.ok(el.includes('ορατή μπλε λαβή κύλισης'));
+});
+
 test('treatment workflow is documented in both manuals and linked from the explorer', async () => {
   const en = await readFile(new URL('../docs/USER_MANUAL.md', import.meta.url), 'utf8');
   const el = await readFile(new URL('../docs/USER_MANUAL_EL.md', import.meta.url), 'utf8');
@@ -10,6 +41,8 @@ test('treatment workflow is documented in both manuals and linked from the explo
   for (const phrase of ['## Treatment & response', 'prescribed servings/day', 'Unknown amounts are marked incomplete', 'Start next cycle from this follow-up', 'snapshots', 'not shared between patients']) assert.ok(en.includes(phrase), phrase);
   for (const phrase of ['## Αγωγή και απόκριση', '73 προϊόντα', 'δεν κρυπτογραφούνται', 'ανώτατα όρια']) assert.ok(el.includes(phrase), phrase);
   for (const phrase of ['73 listed products', '659 structured ingredient entries', 'Original source / transcription notes', 'not live synchronisation', 'not reset or restored']) assert.ok(en.includes(phrase), phrase);
+  for (const phrase of ['Serving explanation / source', 'half scoop is 1.2 g', 'unedited', '130 form details']) assert.ok(en.includes(phrase), phrase);
+  assert.ok(el.includes('Διευκρίνιση μερίδας / πηγή'));
 });
 
 test("ships the MitoTrace explorer instead of the starter preview", async () => {
@@ -273,7 +306,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.29/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.31/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -302,7 +335,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(modal, /onCancel=/);
   assert.match(css, /select:focus-visible/);
   assert.match(css, /summary:focus-visible/);
-  assert.match(userManual, /\*\*Last reviewed:\*\* 10 September 2026/);
+  assert.match(userManual, /\*\*Last reviewed:\*\* 11 September 2026/);
   assert.match(userManual, /Two blank units do not establish comparability/);
   assert.match(userManual, /\*\*Context needs review:\*\*/);
   assert.match(userManual, /Selecting a record on both sides produces no measured-change/);
@@ -352,7 +385,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.29/);
+  assert.match(userManual, /Manual version:\*\* 1\.31/);
   assert.match(userManual, /Context recorded/);
   assert.match(userManual, /Matching/);
   assert.match(userManual, /only domains recorded at both selected examinations/);

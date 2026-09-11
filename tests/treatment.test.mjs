@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
+import { createHash } from 'node:crypto';
 import { createServer } from 'vite';
 
 const sqlite = new DatabaseSync(':memory:');
@@ -84,7 +85,15 @@ test('store catalogue validates all 73 products and preserves source uncertainty
   assert.equal(get('nd-26').ingredients[0].amount,'4000');
   assert.equal(get('mt-11').ingredients[0].amount,'2880');
   assert.equal(get('nd-66').ingredients.length,1); assert.equal(get('nd-66').ingredients[0].amount,'14');
-  assert.equal(get('nd-25').serving,'1 drop'); assert.equal(get('mt-12').serving,'1/2 scoop');
+  assert.equal(get('nd-25').serving,'Liquid: 1 drop (mL per drop not disclosed)'); assert.equal(get('mt-12').serving,'Powder: 1/2 scoop (1.5 g); full scoop = 3 g');
+  assert.equal(get('mt-17').ingredients.find(i=>i.name==='Magnesium').form,'Magnesium citrate');
+  assert.equal(get('mt-30').ingredients.find(i=>i.name==='Magnesium').form,'Magnesium citrate');
+  assert.equal(get('mt-17').ingredients.find(i=>i.name==='Magnesium').amount,'91.8');
+  assert.equal(get('mt-17').serving,'Powder: 1/2 scoop (1.2 g); full scoop = 2.4 g');
+  assert.equal(get('mt-30').serving,'1 tablet');
+  assert.match(get('mt-17').source,/meetab\.it/);
+  assert.ok(catalogue.products.every(p=>p.data.servingNotes));
+  assert.equal(get('mt-27').ingredients.find(i=>i.name==='Magnesium').form,'');
   assert.equal(get('mt-25').ingredients.find(i=>i.name==='Vitamin B12').amount,'');
   for(const key of ['nd-92','nd-94']) assert.equal(get(key).ingredients.find(i=>i.name==='Vitamin D3').amount,'');
   assert.equal(get('nd-92').ingredients.filter(i=>i.name==='Ginseng Panax root extract').length,1);
@@ -92,6 +101,26 @@ test('store catalogue validates all 73 products and preserves source uncertainty
   assert.ok(get('nd-73').ingredients.every(i=>i.amount===''));
   assert.ok(get('nd-36').ingredients.every(i=>i.amount===''));
   assert.ok(get('mt-35').ingredients.some(i=>i.name==='L-Glutamine'&&i.amount===''));
+});
+
+test('label clarification updates old untouched imports but preserves edits, deletions and cycle snapshots',async()=>{
+  const owner='old-catalogue-owner', digest=createHash('sha256').update(owner).digest('hex');
+  const old=structuredClone(catalogue.products.find(p=>p.key==='mt-17').data);
+  old.serving='1/2 medium scoop'; delete old.servingNotes;old.ingredients.find(i=>i.name==='Magnesium').form='';
+  const id='store:mt-17:'+digest, editedId='store:mt-30:'+digest;
+  const insert=sqlite.prepare('INSERT INTO treatment_records (id,owner_key,kind,payload_json,revision) VALUES (?,?,?,?,?)');
+  insert.run('catalogue:'+catalogue.version+':'+digest,owner,'catalogue-import','{}',1);
+  insert.run(id,owner,'product',JSON.stringify(old),1);
+  insert.run(editedId,owner,'product',JSON.stringify({...old,name:'My manually corrected label'}),2);
+  const snapshot=JSON.stringify({...plan(),entries:[{...entry(),product:old}]});
+  insert.run('historical-cycle',owner,'plan',snapshot,1);
+  let response=await api.POST(request('POST',{action:'import-catalogue'},owner));assert.equal(response.status,200);assert.equal((await response.json()).clarified,1);
+  let records=(await (await api.GET(request('GET',null,owner))).json()).records;
+  assert.equal(records.length,3);assert.equal(records.find(r=>r.id===id).revision,2);
+  assert.equal(records.find(r=>r.id===id).data.ingredients.find(i=>i.name==='Magnesium').form,'Magnesium citrate');
+  assert.equal(records.find(r=>r.id===editedId).data.name,'My manually corrected label');
+  assert.equal(records.find(r=>r.id==='historical-cycle').data.entries[0].product.serving,'1/2 medium scoop');
+  response=await api.POST(request('POST',{action:'import-catalogue'},owner));assert.equal((await response.json()).clarified,0);
 });
 
 test('one-time catalogue import is private, hides bookkeeping, and never overwrites or resurrects records',async()=>{

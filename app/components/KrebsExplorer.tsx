@@ -819,9 +819,11 @@ export function MeasurementDrawer({
   }
 
   return (
-    <ModalDrawer labelledBy="entry-title" onClose={() => { if (!saving) onClose(); }}>
+    <ModalDrawer labelledBy="entry-title" scrollPage onClose={() => { if (!saving) onClose(); }}>
       <section
         className="measurement-drawer"
+        tabIndex={0}
+        aria-labelledby="entry-title"
         aria-busy={saving}
       >
         <header className="drawer-header">

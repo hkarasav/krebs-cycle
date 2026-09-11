@@ -5,7 +5,7 @@ import { validSampleDate } from './examination-validation';
 export const INGREDIENT_CATEGORIES = ['vitamin', 'mineral', 'lipid', 'amino-acid', 'botanical', 'other'] as const;
 export const INGREDIENT_UNITS = ['mg', 'g', 'mcg', 'IU', 'CFU', 'mL', 'other'] as const;
 export type Ingredient = { name: string; form: string; category: typeof INGREDIENT_CATEGORIES[number]; amount: string; unit: typeof INGREDIENT_UNITS[number]; sourceText?: string };
-export type Supplement = { name: string; brand: string; formula: string; serving: string; source: string; reviewedOn: string; verified: boolean; ingredients: Ingredient[]; otherIngredients: string };
+export type Supplement = { name: string; brand: string; formula: string; serving: string; servingNotes?: string; source: string; reviewedOn: string; verified: boolean; ingredients: Ingredient[]; otherIngredients: string };
 export type TreatmentEntry = { lineId: string; productId: string; product?: Supplement; prescribed: string; actual: string; daysPerWeek: string; start: string; end: string; notes: string };
 export type TreatmentPlan = { name: string; baselineId: string; followupId: string; clinician: string; diet: string; dietActual: string; events: string; entries: TreatmentEntry[]; baseline?: DatasetPayload; followup?: DatasetPayload };
 export type TreatmentRecord<T = Supplement | TreatmentPlan> = { id: string; kind: 'product' | 'plan'; revision: number; data: T };
@@ -35,7 +35,7 @@ export function validateSupplement(value: unknown): Supplement {
   const reviewedOn = str(p.reviewedOn); if (reviewedOn && !validSampleDate(reviewedOn)) fail('date');
   const source = str(p.source, true); if (p.verified && !reviewedOn) fail('date');
   const result: Supplement = { name: str(p.name, true, 160), brand: str(p.brand, true, 160), formula: str(p.formula, true, 160), serving: str(p.serving, true, 160), source, reviewedOn, verified: p.verified,
-    otherIngredients: str(p.otherIngredients), ingredients: p.ingredients.map((v) => {
+    ...(p.servingNotes === undefined ? {} : { servingNotes: str(p.servingNotes) }), otherIngredients: str(p.otherIngredients), ingredients: p.ingredients.map((v) => {
       const i = object(v); const a = str(i.amount); amount(a);
       if (!(INGREDIENT_CATEGORIES as readonly unknown[]).includes(i.category) || !(INGREDIENT_UNITS as readonly unknown[]).includes(i.unit)) fail('invalid');
       return { name: str(i.name, true, 160), form: str(i.form, false, 160), category: i.category as Ingredient['category'], unit: i.unit as Ingredient['unit'], amount: a, ...(i.sourceText === undefined ? {} : { sourceText: str(i.sourceText, false, 1500) }) };

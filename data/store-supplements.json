@@ -1,5 +1,6 @@
 {
   "version": "2026-09-10",
+  "clarificationVersion": "forms-servings-2026-09-10",
   "listingSources": [
     "https://naturaldoctor.gr/el/catalogue/category/all-products-56/",
     "https://meetabstore.ch/en/2-home"
@@ -11,18 +12,18 @@
         "name": "My Immuno",
         "brand": "Meetab",
         "formula": "Web label 2026-09-10 · Swiss store / English",
-        "serving": "1/2 scoop",
+        "serving": "Powder: 1/2 scoop (1.5 g); full scoop = 3 g",
         "source": "https://meetabstore.ch/en/for-defenses/12-my-immuno.html",
         "reviewedOn": "2026-09-10",
         "verified": false,
         "ingredients": [
           {
             "name": "Vitamin C",
-            "form": "",
+            "form": "L-ascorbic acid",
             "category": "vitamin",
             "amount": "900",
             "unit": "mg",
-            "sourceText": "Vitamin C | 900"
+            "sourceText": "Vitamin C | 900\nForm clarification from the linked product ingredient list: L-ascorbic acid. Nutrient amount unchanged."
           },
           {
             "name": "L-Lysine",
@@ -34,11 +35,11 @@
           },
           {
             "name": "Bioflavonoids from Orange",
-            "form": "",
+            "form": "Sweet orange fruit dry extract, 60% bioflavonoids",
             "category": "botanical",
             "amount": "150",
             "unit": "mg",
-            "sourceText": "Bioflavonoids from Orange | 150"
+            "sourceText": "Bioflavonoids from Orange | 150\nForm clarification from the linked product ingredient list: Sweet orange fruit dry extract, 60% bioflavonoids. Nutrient amount unchanged."
           },
           {
             "name": "L-Proline",
@@ -49,7 +50,8 @@
             "sourceText": "L-Proline | 75"
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 1/2 scoops* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Vitamin C (L-ascorbic acid); L-Lysine; Bioflavonoids from Sweet Orange (Citrus aurantium var. dulcis Hayne) fruit dry extract 60%; L-Proline; anti-caking agent: silicon dioxide; natural orange flavouring.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 1/2 scoops* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Vitamin C (L-ascorbic acid); L-Lysine; Bioflavonoids from Sweet Orange (Citrus aurantium var. dulcis Hayne) fruit dry extract 60%; L-Proline; anti-caking agent: silicon dioxide; natural orange flavouring.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Source states 1 scoop = 3 g; the facts table is per half scoop. Half-scoop weight 1.5 g is calculated from that labelled full-scoop weight."
       }
     },
     {
@@ -65,27 +67,27 @@
         "ingredients": [
           {
             "name": "Vitamin C",
-            "form": "",
+            "form": "L-ascorbic acid, calcium ascorbate, ascorbyl palmitate, magnesium ascorbate; proportions not disclosed",
             "category": "vitamin",
             "amount": "500",
             "unit": "mg",
-            "sourceText": "Vitamin C | 500"
+            "sourceText": "Vitamin C | 500\nForm clarification from the linked product ingredient list: L-ascorbic acid, calcium ascorbate, ascorbyl palmitate, magnesium ascorbate; proportions not disclosed. Nutrient amount unchanged."
           },
           {
             "name": "Lysine",
-            "form": "",
+            "form": "L-lysine",
             "category": "amino-acid",
             "amount": "250",
             "unit": "mg",
-            "sourceText": "Lysine | 250"
+            "sourceText": "Lysine | 250\nForm clarification from the linked product ingredient list: L-lysine. Nutrient amount unchanged."
           },
           {
             "name": "Citrus sinensis",
-            "form": "",
+            "form": "Fruit extract, 60% bioflavonoids",
             "category": "botanical",
             "amount": "100",
             "unit": "mg",
-            "sourceText": "Citrus sinensis | 100"
+            "sourceText": "Citrus sinensis | 100\nForm clarification from the linked product ingredient list: Fruit extract, 60% bioflavonoids. Nutrient amount unchanged."
           },
           {
             "name": "Bioflavonoids",
@@ -97,14 +99,15 @@
           },
           {
             "name": "Proline",
-            "form": "",
+            "form": "L-proline",
             "category": "amino-acid",
             "amount": "50",
             "unit": "mg",
-            "sourceText": "Proline | 50"
+            "sourceText": "Proline | 50\nForm clarification from the linked product ingredient list: L-proline. Nutrient amount unchanged."
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 1 tablet* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): L-ascorbic acid (Vitamin C), bulking agent: Microcrystalline Cellulose, L-Lysine, Calcium Ascorbate, Ascorbyl Palmitate, Citrus sinensis L. var. Dulcis, fruit tit. in Bioflavonoids 60%, Magnesium Ascorbate, L-Proline, Anti-caking agents: hydroxypropylcellulose, magnesium stearate, silicon dioxide.Coating agents: Calcium bisphosphate, Hydroxypropylcellulose, Hydroxypropylmethylcellulose, Magnesium carbonate, Microcrystalline cellulose, Stearic acid.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 1 tablet* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): L-ascorbic acid (Vitamin C), bulking agent: Microcrystalline Cellulose, L-Lysine, Calcium Ascorbate, Ascorbyl Palmitate, Citrus sinensis L. var. Dulcis, fruit tit. in Bioflavonoids 60%, Magnesium Ascorbate, L-Proline, Anti-caking agents: hydroxypropylcellulose, magnesium stearate, silicon dioxide.Coating agents: Calcium bisphosphate, Hydroxypropylcellulose, Hydroxypropylmethylcellulose, Magnesium carbonate, Microcrystalline cellulose, Stearic acid.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 tablet, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -113,42 +116,42 @@
         "name": "My Minerals (sachets)",
         "brand": "Meetab",
         "formula": "Web label 2026-09-10 · Swiss store / English",
-        "serving": "5 g (1 sachet)",
+        "serving": "1 sachet (5 g powder)",
         "source": "https://meetabstore.ch/en/for-energy/25-my-minerals-7640167810550.html",
         "reviewedOn": "2026-09-10",
         "verified": false,
         "ingredients": [
           {
             "name": "Potassium",
-            "form": "",
+            "form": "Tripotassium citrate; trace-salt contribution not separated",
             "category": "mineral",
             "amount": "302",
             "unit": "mg",
-            "sourceText": "Potassium | 302.0"
+            "sourceText": "Potassium | 302.0\nForm clarification from the linked product ingredient list: Tripotassium citrate; trace-salt contribution not separated. Nutrient amount unchanged."
           },
           {
             "name": "Sodium",
-            "form": "",
+            "form": "Sodium chloride, sodium ascorbate, trisodium citrate; trace salts, proportions not disclosed",
             "category": "mineral",
             "amount": "661",
             "unit": "mg",
-            "sourceText": "Sodium | 661.0"
+            "sourceText": "Sodium | 661.0\nForm clarification from the linked product ingredient list: Sodium chloride, sodium ascorbate, trisodium citrate; trace salts, proportions not disclosed. Nutrient amount unchanged."
           },
           {
             "name": "Chlorine",
-            "form": "",
+            "form": "Sodium chloride; trace-salt contribution not separated",
             "category": "mineral",
             "amount": "353",
             "unit": "mg",
-            "sourceText": "Chlorine | 353.0"
+            "sourceText": "Chlorine | 353.0\nForm clarification from the linked product ingredient list: Sodium chloride; trace-salt contribution not separated. Nutrient amount unchanged."
           },
           {
             "name": "Magnesium",
-            "form": "",
+            "form": "Magnesium carbonate; trace-salt contribution not separated",
             "category": "mineral",
             "amount": "121",
             "unit": "mg",
-            "sourceText": "Magnesium | 121.0"
+            "sourceText": "Magnesium | 121.0\nForm clarification from the linked product ingredient list: Magnesium carbonate; trace-salt contribution not separated. Nutrient amount unchanged."
           },
           {
             "name": "Glycine",
@@ -160,27 +163,27 @@
           },
           {
             "name": "Vitamin C",
-            "form": "",
+            "form": "Sodium ascorbate, calcium ascorbate; proportions not disclosed",
             "category": "vitamin",
             "amount": "559",
             "unit": "mg",
-            "sourceText": "Vitamin C | 559.0"
+            "sourceText": "Vitamin C | 559.0\nForm clarification from the linked product ingredient list: Sodium ascorbate, calcium ascorbate; proportions not disclosed. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B6",
-            "form": "",
+            "form": "Pyridoxine hydrochloride",
             "category": "vitamin",
             "amount": "2.8",
             "unit": "mg",
-            "sourceText": "Vitamin B6 | 2.8"
+            "sourceText": "Vitamin B6 | 2.8\nForm clarification from the linked product ingredient list: Pyridoxine hydrochloride. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B12",
-            "form": "",
+            "form": "Methylcobalamin",
             "category": "vitamin",
             "amount": "",
             "unit": "mg",
-            "sourceText": "Vitamin B12 | 0,00"
+            "sourceText": "Vitamin B12 | 0,00\nForm clarification from the linked product ingredient list: Methylcobalamin. Nutrient amount unchanged."
           },
           {
             "name": "Acacia fibre",
@@ -199,7 +202,8 @@
             "sourceText": "Listed in the store ingredient paragraph; no individual quantity disclosed."
           }
         ],
-        "otherIngredients": "REVIEW: Vitamin B12 is printed as 0.00 mg with 800% NRV; quantity withheld, not treated as zero and not derived from NRV.\n\nLabel serving source: Analysis for 5 g | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Acidifier: Citric acid; Tripotassium citrate; Sodium chloride; Glycine; Acacia fibre tit.90 %; Magnesium carbonate; Trace salts; Sodium Ascorbate; Calcium Ascorbate; Trisodium Citrate; Sweetener: Stevia steviol glycosides; Anti-caking agent: Silicon dioxide; Flavour; Vitamin B6 (Pyridoxine hydrochloride); Vitamin B12 (Methylcobalamin).\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "REVIEW: Vitamin B12 is printed as 0.00 mg with 800% NRV; quantity withheld, not treated as zero and not derived from NRV.\n\nLabel serving source: Analysis for 5 g | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Acidifier: Citric acid; Tripotassium citrate; Sodium chloride; Glycine; Acacia fibre tit.90 %; Magnesium carbonate; Trace salts; Sodium Ascorbate; Calcium Ascorbate; Trisodium Citrate; Sweetener: Stevia steviol glycosides; Anti-caking agent: Silicon dioxide; Flavour; Vitamin B6 (Pyridoxine hydrochloride); Vitamin B12 (Methylcobalamin).\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Source states 20 sachets of 5 g; nutrition values are per 5 g (one sachet)."
       }
     },
     {
@@ -215,11 +219,11 @@
         "ingredients": [
           {
             "name": "Vitamin C",
-            "form": "",
+            "form": "Ascorbic acid, calcium ascorbate, magnesium ascorbate; proportions not disclosed",
             "category": "vitamin",
             "amount": "350",
             "unit": "mg",
-            "sourceText": "Vitamin C | 350"
+            "sourceText": "Vitamin C | 350\nForm clarification from the linked product ingredient list: Ascorbic acid, calcium ascorbate, magnesium ascorbate; proportions not disclosed. Nutrient amount unchanged."
           },
           {
             "name": "L-Glutamine",
@@ -239,11 +243,11 @@
           },
           {
             "name": "L-Carnitine Tartrate",
-            "form": "",
+            "form": "L-Carnitine Tartrate",
             "category": "amino-acid",
             "amount": "100",
             "unit": "mg",
-            "sourceText": "L-Carnitine Tartrate | 100"
+            "sourceText": "L-Carnitine Tartrate | 100\nChemical identity is stated in the ingredient name."
           },
           {
             "name": "L-Arginine",
@@ -263,11 +267,11 @@
           },
           {
             "name": "Vitamin E",
-            "form": "",
+            "form": "Vitamin E acetate (source says natural vitamin E 50% acetate)",
             "category": "vitamin",
             "amount": "30",
             "unit": "mg",
-            "sourceText": "Vitamin E | 30"
+            "sourceText": "Vitamin E | 30\nForm clarification from the linked product ingredient list: Vitamin E acetate (source says natural vitamin E 50% acetate). Nutrient amount unchanged."
           },
           {
             "name": "Trace Salts",
@@ -463,11 +467,11 @@
           },
           {
             "name": "Choline Bitartrate",
-            "form": "",
+            "form": "Choline Bitartrate",
             "category": "other",
             "amount": "2.5",
             "unit": "mg",
-            "sourceText": "Choline Bitartrate | 2,5"
+            "sourceText": "Choline Bitartrate | 2,5\nChemical identity is stated in the ingredient name."
           },
           {
             "name": "Inositol",
@@ -527,14 +531,15 @@
           },
           {
             "name": "Vitamin B12",
-            "form": "",
+            "form": "Methylcobalamin",
             "category": "vitamin",
             "amount": "0.009",
             "unit": "mg",
-            "sourceText": "Vitamin B12 | 0,009"
+            "sourceText": "Vitamin B12 | 0,009\nForm clarification from the linked product ingredient list: Methylcobalamin. Nutrient amount unchanged."
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 2 cps * | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): (L-Glutamine, L-Lysine, L-Proline, L-Glycine, N-Acetyl L-Cysteine, L-Arginine, L-Leucine, L-Histidine, L-Isoleucine, L-Valine, L-Methionine, L-Tyrosine, L-glutamic acid, L-phenylalanine, L-serine, L-threonine, L-threonine, L-alanine, L-aspartic acid, L-citrulline, L-taurine, L-tryptophan, L-carnitine tartrate), Vitamin blend (ascorbic acid, calcium ascorbate, magnesium ascorbate, natural vitamin E 50% acetate, vitamin B3, vitamin B12 (methylcobalamin), beta-carotene, vitamin B5, vitamin B6, vitamin B2, vitamin B1, vitamin B1, vitamin D3 2.5%, folic acid, biotin), hydroxypropyl methyl cellulose (plant based capsule), trace element mixture. Bulking agent: microcrystalline cellulose, inositol, PABA, choline dicrylates, trace element mixture. Anticoagulants: silica, magnesium stearate.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 2 cps * | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): (L-Glutamine, L-Lysine, L-Proline, L-Glycine, N-Acetyl L-Cysteine, L-Arginine, L-Leucine, L-Histidine, L-Isoleucine, L-Valine, L-Methionine, L-Tyrosine, L-glutamic acid, L-phenylalanine, L-serine, L-threonine, L-threonine, L-alanine, L-aspartic acid, L-citrulline, L-taurine, L-tryptophan, L-carnitine tartrate), Vitamin blend (ascorbic acid, calcium ascorbate, magnesium ascorbate, natural vitamin E 50% acetate, vitamin B3, vitamin B12 (methylcobalamin), beta-carotene, vitamin B5, vitamin B6, vitamin B2, vitamin B1, vitamin B1, vitamin D3 2.5%, folic acid, biotin), hydroxypropyl methyl cellulose (plant based capsule), trace element mixture. Bulking agent: microcrystalline cellulose, inositol, PABA, choline dicrylates, trace element mixture. Anticoagulants: silica, magnesium stearate.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -550,30 +555,31 @@
         "ingredients": [
           {
             "name": "Karkadè flowers dry extract",
-            "form": "",
+            "form": "Hibiscus sabdariffa flowers; source extract ratio E:D=1:4",
             "category": "botanical",
             "amount": "250",
             "unit": "mg",
-            "sourceText": "Karkadè flowers dry extract | 250"
+            "sourceText": "Karkadè flowers dry extract | 250\nForm clarification from the linked product ingredient list: Hibiscus sabdariffa flowers; source extract ratio E:D=1:4. Nutrient amount unchanged."
           },
           {
             "name": "Blackcurrant leaves dry extract",
-            "form": "",
+            "form": "Ribes nigrum leaves; source extract ratio E:D=1:4",
             "category": "botanical",
             "amount": "250",
             "unit": "mg",
-            "sourceText": "Blackcurrant leaves dry extract | 250"
+            "sourceText": "Blackcurrant leaves dry extract | 250\nForm clarification from the linked product ingredient list: Ribes nigrum leaves; source extract ratio E:D=1:4. Nutrient amount unchanged."
           },
           {
             "name": "Water plantain rhizome dry extract",
-            "form": "",
+            "form": "Alisma rhizome; source extract ratio E:D=1:10",
             "category": "botanical",
             "amount": "250",
             "unit": "mg",
-            "sourceText": "Water plantain rhizome dry extract | 250"
+            "sourceText": "Water plantain rhizome dry extract | 250\nForm clarification from the linked product ingredient list: Alisma rhizome; source extract ratio E:D=1:10. Nutrient amount unchanged."
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 1 cps * | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Karkadé (Hibiscus sabdariffa L.) flowers dry extract ratio E:D=1:4; Blackcurrant (Ribes nigrum L.) leaves dry extract ratio E:D=1:4; Water plantain (Alisma palntago aquatica L.) rhizome dry extract ratio E:D=1:10; hydroxy-propyl methylcellulose (vegetarian capsule); anti-caking agents: dicalcium phosphate, magnesium stearate.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 1 cps * | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Karkadé (Hibiscus sabdariffa L.) flowers dry extract ratio E:D=1:4; Blackcurrant (Ribes nigrum L.) leaves dry extract ratio E:D=1:4; Water plantain (Alisma palntago aquatica L.) rhizome dry extract ratio E:D=1:10; hydroxy-propyl methylcellulose (vegetarian capsule); anti-caking agents: dicalcium phosphate, magnesium stearate.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -605,11 +611,11 @@
           },
           {
             "name": "Krill oil",
-            "form": "",
+            "form": "Antarctic krill lipid extract (Euphausia superba)",
             "category": "lipid",
             "amount": "200",
             "unit": "mg",
-            "sourceText": "Krill oil | 200"
+            "sourceText": "Krill oil | 200\nForm clarification from the linked product ingredient list: Antarctic krill lipid extract (Euphausia superba). Nutrient amount unchanged."
           },
           {
             "name": "EPA",
@@ -652,7 +658,8 @@
             "sourceText": "Oleic acid | 55,5"
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 2 capsules* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Fish oil, borage oil (Borago officinalis L.), krill oil (lipid extract of the crustacean Antarctic krill - Euphausia superba), animal gelatine, glycerol.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 2 capsules* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Fish oil, borage oil (Borago officinalis L.), krill oil (lipid extract of the crustacean Antarctic krill - Euphausia superba), animal gelatine, glycerol.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -661,26 +668,26 @@
         "name": "My Calmag",
         "brand": "Meetab",
         "formula": "Web label 2026-09-10 · Swiss store / English",
-        "serving": "1/2 medium scoop",
-        "source": "https://meetabstore.ch/en/for-stress/17-my-calmag.html",
+        "serving": "Powder: 1/2 scoop (1.2 g); full scoop = 2.4 g",
+        "source": "https://meetabstore.ch/en/for-stress/17-my-calmag.html\nhttps://meetab.it/it/per-lo-stress/11-integratore-magnesio-my-calmag.html",
         "reviewedOn": "2026-09-10",
         "verified": false,
         "ingredients": [
           {
             "name": "Magnesium",
-            "form": "",
+            "form": "Magnesium citrate",
             "category": "mineral",
             "amount": "91.8",
             "unit": "mg",
-            "sourceText": "Magnesium | 91,8"
+            "sourceText": "Magnesium | 91,8\nForm clarification from the linked product ingredient list: Magnesium citrate. Nutrient amount unchanged."
           },
           {
             "name": "Calcium",
-            "form": "",
+            "form": "Calcium citrate",
             "category": "mineral",
             "amount": "78.1",
             "unit": "mg",
-            "sourceText": "Calcium | 78,1"
+            "sourceText": "Calcium | 78,1\nForm clarification from the linked product ingredient list: Calcium citrate. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin D3",
@@ -691,7 +698,8 @@
             "sourceText": "Vitamin D3 (2000 ui) | 0,05"
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 1/2 scoop medium * | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Magnesium Citrate, Calcium Citrate, Vitamin D3 2.5%, Natural Lemon Flavour. Sweetener: Steviol glycosides.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 1/2 scoop medium * | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Magnesium Citrate, Calcium Citrate, Vitamin D3 2.5%, Natural Lemon Flavour. Sweetener: Steviol glycosides.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Swiss MY11 facts are per half scoop. Matching MY11 Italian manufacturer page states half scoop = 1,200 mg; full scoop 2.4 g is calculated by doubling. Confirm the market formulation and supplied scoop on your package."
       }
     },
     {
@@ -707,19 +715,19 @@
         "ingredients": [
           {
             "name": "Rhodiola rosea d.e. 3%",
-            "form": "",
+            "form": "Root dry extract; 3% rosavin",
             "category": "botanical",
             "amount": "400",
             "unit": "mg",
-            "sourceText": "Rhodiola rosea d.e. 3% | 400"
+            "sourceText": "Rhodiola rosea d.e. 3% | 400\nForm clarification from the linked product ingredient list: Root dry extract; 3% rosavin. Nutrient amount unchanged."
           },
           {
             "name": "Ashwagandha d.e. 2.5%",
-            "form": "",
+            "form": "Root dry extract; 2.5% withanolides",
             "category": "botanical",
             "amount": "350",
             "unit": "mg",
-            "sourceText": "Ashwagandha d.e. 2.5% | 350"
+            "sourceText": "Ashwagandha d.e. 2.5% | 350\nForm clarification from the linked product ingredient list: Root dry extract; 2.5% withanolides. Nutrient amount unchanged."
           },
           {
             "name": "Eleutherococcus d.e. 0.8%",
@@ -731,11 +739,11 @@
           },
           {
             "name": "Vitamin E",
-            "form": "",
+            "form": "D-alpha-tocopherol and natural mixed tocopherols",
             "category": "vitamin",
             "amount": "60",
             "unit": "mg",
-            "sourceText": "Vitamin E | 60"
+            "sourceText": "Vitamin E | 60\nForm clarification from the linked product ingredient list: D-alpha-tocopherol and natural mixed tocopherols. Nutrient amount unchanged."
           },
           {
             "name": "D-alpha-tocopherol",
@@ -795,11 +803,11 @@
           },
           {
             "name": "Choline Bitartrate",
-            "form": "",
+            "form": "Choline Bitartrate",
             "category": "other",
             "amount": "5",
             "unit": "mg",
-            "sourceText": "Choline Bitartrate | 5"
+            "sourceText": "Choline Bitartrate | 5\nChemical identity is stated in the ingredient name."
           },
           {
             "name": "Inositol",
@@ -874,7 +882,8 @@
             "sourceText": "Vitamin D3 (1000 IU) | 0,025"
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 1 tablet* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Rhodiola rosea (Rhodiola rosea L.) root d.e. titrated in rosavin 3%; Ashwagandha (Withania somnifera (L.) Dunal.) root d.e. titrated in withanolides 2.5%; Eleutherococcus (Siberian Ginseng) (Eleutherococcus senticosus Maxim.) root d.e. titrated in eleutheroside 0. 8%; Vitamin E (D-alpha-tocopherol, natural mixed tocopherols); bulking agent: microcrystalline cellulose, cellulose gel; anti-caking agents: silicon dioxide, hydroxypropyl cellulose; magnesium stearate; Vitamin B3 (Nicotinamide, Nicotinic acid); Vitamin B1; Vitamin D3; Vitamin B5; Choline bitartrate; Inositol; PABA; Vitamin B6 (Pyridoxal-5'-phosphate); Vitamin B2; Beta-carotene; Biotin; Folic acid (Methylfolate); Vitamin B12 (Methylcobalamin); glazing agents: shellac.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 1 tablet* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Rhodiola rosea (Rhodiola rosea L.) root d.e. titrated in rosavin 3%; Ashwagandha (Withania somnifera (L.) Dunal.) root d.e. titrated in withanolides 2.5%; Eleutherococcus (Siberian Ginseng) (Eleutherococcus senticosus Maxim.) root d.e. titrated in eleutheroside 0. 8%; Vitamin E (D-alpha-tocopherol, natural mixed tocopherols); bulking agent: microcrystalline cellulose, cellulose gel; anti-caking agents: silicon dioxide, hydroxypropyl cellulose; magnesium stearate; Vitamin B3 (Nicotinamide, Nicotinic acid); Vitamin B1; Vitamin D3; Vitamin B5; Choline bitartrate; Inositol; PABA; Vitamin B6 (Pyridoxal-5'-phosphate); Vitamin B2; Beta-carotene; Biotin; Folic acid (Methylfolate); Vitamin B12 (Methylcobalamin); glazing agents: shellac.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 tablet, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -890,11 +899,11 @@
         "ingredients": [
           {
             "name": "Scutellaria root d.e.",
-            "form": "",
+            "form": "Scutellaria baicalensis root dry extract; 30% baicalin",
             "category": "botanical",
             "amount": "300",
             "unit": "mg",
-            "sourceText": "Scutellaria root d.e. | 300"
+            "sourceText": "Scutellaria root d.e. | 300\nForm clarification from the linked product ingredient list: Scutellaria baicalensis root dry extract; 30% baicalin. Nutrient amount unchanged."
           },
           {
             "name": "Baicalin intake",
@@ -906,11 +915,11 @@
           },
           {
             "name": "Passion flower herb d.e. 3.5%",
-            "form": "",
+            "form": "Passiflora incarnata herb dry extract; 3.5% vitexin",
             "category": "botanical",
             "amount": "250",
             "unit": "mg",
-            "sourceText": "Passion flower herb d.e. 3.5%; | 250"
+            "sourceText": "Passion flower herb d.e. 3.5%; | 250\nForm clarification from the linked product ingredient list: Passiflora incarnata herb dry extract; 3.5% vitexin. Nutrient amount unchanged."
           },
           {
             "name": "Vitexin intake",
@@ -922,11 +931,11 @@
           },
           {
             "name": "Vitamin E",
-            "form": "",
+            "form": "D-alpha-tocopherol and natural mixed tocopherols",
             "category": "vitamin",
             "amount": "60",
             "unit": "mg",
-            "sourceText": "Vitamin E | 60"
+            "sourceText": "Vitamin E | 60\nForm clarification from the linked product ingredient list: D-alpha-tocopherol and natural mixed tocopherols. Nutrient amount unchanged."
           },
           {
             "name": "D-alpha-tocopherol",
@@ -954,11 +963,11 @@
           },
           {
             "name": "Vitamin B3",
-            "form": "",
+            "form": "Nicotinamide and nicotinic acid",
             "category": "vitamin",
             "amount": "35",
             "unit": "mg",
-            "sourceText": "Vitamin B3 | 35"
+            "sourceText": "Vitamin B3 | 35\nForm clarification from the linked product ingredient list: Nicotinamide and nicotinic acid. Nutrient amount unchanged."
           },
           {
             "name": "Nicotinamide",
@@ -1002,11 +1011,11 @@
           },
           {
             "name": "Choline bitartrate",
-            "form": "",
+            "form": "Choline bitartrate",
             "category": "other",
             "amount": "5",
             "unit": "mg",
-            "sourceText": "Choline bitartrate | 5"
+            "sourceText": "Choline bitartrate | 5\nChemical identity is stated in the ingredient name."
           },
           {
             "name": "Inositol",
@@ -1073,7 +1082,8 @@
             "sourceText": "Vitamin D3 | 0,025"
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 1 tablet* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Magnesium bislicinate; Scutellaria (Scutellaria baicalensis Georgi) root d.e. titrated 30% Baicalin; bulking agent: microcrystalline cellulose, cellulose gel; Passiflora (Passiflora incarnata L.) herb d.e. titrated 3.5% vitexin; Vitamin E (D-alpha-tocopherol, natural mixed tocopherols); anti-caking agents Silicon dioxide, hydroxypropylcellulose, magnesium stearate; Vitamin B3 (Nicotinamide, Nicotinic acid); Vitamin B1; Vitamin D3; Vitamin B5; Choline bitartrate; Inositol; PABA; Vitamin B6 (Pyridoxal-5'-phosphate); Vitamin B2; Beta-carotene; Biotin; Folic acid (Methylfolate); Vitamin B12 (Methylcobalamin); coating agents: Shellac; Acetic acid esters of monoglycerides- and glycerides.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 1 tablet* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Magnesium bislicinate; Scutellaria (Scutellaria baicalensis Georgi) root d.e. titrated 30% Baicalin; bulking agent: microcrystalline cellulose, cellulose gel; Passiflora (Passiflora incarnata L.) herb d.e. titrated 3.5% vitexin; Vitamin E (D-alpha-tocopherol, natural mixed tocopherols); anti-caking agents Silicon dioxide, hydroxypropylcellulose, magnesium stearate; Vitamin B3 (Nicotinamide, Nicotinic acid); Vitamin B1; Vitamin D3; Vitamin B5; Choline bitartrate; Inositol; PABA; Vitamin B6 (Pyridoxal-5'-phosphate); Vitamin B2; Beta-carotene; Biotin; Folic acid (Methylfolate); Vitamin B12 (Methylcobalamin); coating agents: Shellac; Acetic acid esters of monoglycerides- and glycerides.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 tablet, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred. The source spells the magnesium ingredient \"bislicinate\"; the chemical form remains unspecified pending package confirmation."
       }
     },
     {
@@ -1089,30 +1099,31 @@
         "ingredients": [
           {
             "name": "Magnesium",
-            "form": "",
+            "form": "Magnesium citrate",
             "category": "mineral",
             "amount": "91.8",
             "unit": "mg",
-            "sourceText": "Magnesium | 91,8"
+            "sourceText": "Magnesium | 91,8\nForm clarification from the linked product ingredient list: Magnesium citrate. Nutrient amount unchanged."
           },
           {
             "name": "Calcium",
-            "form": "",
+            "form": "Calcium citrate",
             "category": "mineral",
             "amount": "78.1",
             "unit": "mg",
-            "sourceText": "Calcium | 78,1"
+            "sourceText": "Calcium | 78,1\nForm clarification from the linked product ingredient list: Calcium citrate. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin D3",
-            "form": "2000 ui",
+            "form": "Cholecalciferol",
             "category": "vitamin",
             "amount": "0.05",
             "unit": "mg",
-            "sourceText": "Vitamin D3 (2000 ui) | 0,05"
+            "sourceText": "Vitamin D3 (2000 ui) | 0,05\nForm clarification from the linked product ingredient list: Cholecalciferol. Nutrient amount unchanged."
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 1 tablet* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Magnesium salts of citric acid; Calcium salts of citric acid; bulking agents: acacia gum, microcrystalline cellulose (cellulose gel); anti-caking agents: silicon dioxide, hydroxypropylcellulose, magnesium stearate; Vitamin D3 (cholecalciferol); natural lemon flavouring; coating agents: hydroxypropyl methylcellulose, microcrystalline cellulose (cellulose gel), stearic acid.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 1 tablet* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Magnesium salts of citric acid; Calcium salts of citric acid; bulking agents: acacia gum, microcrystalline cellulose (cellulose gel); anti-caking agents: silicon dioxide, hydroxypropylcellulose, magnesium stearate; Vitamin D3 (cholecalciferol); natural lemon flavouring; coating agents: hydroxypropyl methylcellulose, microcrystalline cellulose (cellulose gel), stearic acid.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Facts are per one tablet, not per scoop. Tablet and powder are separate product entries."
       }
     },
     {
@@ -1121,7 +1132,7 @@
         "name": "My Gastro",
         "brand": "Meetab",
         "formula": "Web label 2026-09-10 · Swiss store / English",
-        "serving": "1 scoop",
+        "serving": "Powder: 1 scoop (3 g)",
         "source": "https://meetabstore.ch/en/for-the-gut/11-my-gastro.html",
         "reviewedOn": "2026-09-10",
         "verified": false,
@@ -1143,7 +1154,8 @@
             "sourceText": "Fructo-oligosaccharides (FOS) | 120 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Medium analysis for 1 scoop * | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): L-Glutamine (Kyowa Quality®), Oligofructose (FOS)\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Medium analysis for 1 scoop * | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): L-Glutamine (Kyowa Quality®), Oligofructose (FOS)\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Source explicitly states 1 scoop contains 3 g."
       }
     },
     {
@@ -1206,7 +1218,8 @@
             "sourceText": "Listed in the store ingredient paragraph; no individual quantity disclosed."
           }
         ],
-        "otherIngredients": "REVIEW: Lb. casei LMG-S27763 is printed as \"1 mld CFU***\". The abbreviation is retained; numeric CFU is left unknown pending package verification.\n\nREVIEW: Lb. reuteri LMG S-27759 is printed as \"1 mld CFU***\". The abbreviation is retained; numeric CFU is left unknown pending package verification.\n\nREVIEW: Bb bifidum LMG-S27761 is printed as \"1 mld CFU***\". The abbreviation is retained; numeric CFU is left unknown pending package verification.\n\nREVIEW: Lb. acidophilus LMG-S27762 is printed as \"1 mld CFU***\". The abbreviation is retained; numeric CFU is left unknown pending package verification.\n\nREVIEW: Marketing prose mentions 60 billion CFU and 35 strains, but the facts table names four strains with 1 mld CFU each. Do not infer additional strains or assign the claimed total to these rows.\n\nLabel serving source: Component Quantity | for 1 cps **\n\nStore ingredient list (includes unquantified ingredients/excipients): Lyophilised kefir granules, L-glutamine, Lactobacillus casei (LMG-S27763), Lactobscillus reuteri (LMG S-27759), B. bifidum (LMG S-27761), Lactobacillus acidophilus (LMG S-27762).\nVegetable capsule: hydroxypropyl methyl cellulose, calcium carbonate.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "REVIEW: Lb. casei LMG-S27763 is printed as \"1 mld CFU***\". The abbreviation is retained; numeric CFU is left unknown pending package verification.\n\nREVIEW: Lb. reuteri LMG S-27759 is printed as \"1 mld CFU***\". The abbreviation is retained; numeric CFU is left unknown pending package verification.\n\nREVIEW: Bb bifidum LMG-S27761 is printed as \"1 mld CFU***\". The abbreviation is retained; numeric CFU is left unknown pending package verification.\n\nREVIEW: Lb. acidophilus LMG-S27762 is printed as \"1 mld CFU***\". The abbreviation is retained; numeric CFU is left unknown pending package verification.\n\nREVIEW: Marketing prose mentions 60 billion CFU and 35 strains, but the facts table names four strains with 1 mld CFU each. Do not infer additional strains or assign the claimed total to these rows.\n\nLabel serving source: Component Quantity | for 1 cps **\n\nStore ingredient list (includes unquantified ingredients/excipients): Lyophilised kefir granules, L-glutamine, Lactobacillus casei (LMG-S27763), Lactobscillus reuteri (LMG S-27759), B. bifidum (LMG S-27761), Lactobacillus acidophilus (LMG S-27762).\nVegetable capsule: hydroxypropyl methyl cellulose, calcium carbonate.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -1230,11 +1243,11 @@
           },
           {
             "name": "Vitamin B1",
-            "form": "",
+            "form": "Thiamine hydrochloride",
             "category": "vitamin",
             "amount": "25",
             "unit": "mg",
-            "sourceText": "Vitamin B1 | 25"
+            "sourceText": "Vitamin B1 | 25\nForm clarification from the linked product ingredient list: Thiamine hydrochloride. Nutrient amount unchanged."
           },
           {
             "name": "Fructo-oligosaccharides",
@@ -1245,7 +1258,8 @@
             "sourceText": "Fructo-oligosaccharides (FOS) | 15"
           }
         ],
-        "otherIngredients": "Label serving source: A nalysis for 1 cps * | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): L-Glutamine (Kyowa Quality®); hydroxy-propyl-methylcellulose (vegetable capsule); Vitamin B1 (thiamine hydrochloride); Fructo-oligosaccharides (FOS); anti-caking agents: dicalcium phosphate, magnesium stearate.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: A nalysis for 1 cps * | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): L-Glutamine (Kyowa Quality®); hydroxy-propyl-methylcellulose (vegetable capsule); Vitamin B1 (thiamine hydrochloride); Fructo-oligosaccharides (FOS); anti-caking agents: dicalcium phosphate, magnesium stearate.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -1261,11 +1275,11 @@
         "ingredients": [
           {
             "name": "Black garlic",
-            "form": "",
+            "form": "Allium sativum bulb dry extract; 0.1% S-allylcysteine; D:E=3:1",
             "category": "botanical",
             "amount": "1200",
             "unit": "mg",
-            "sourceText": "Black garlic | 1200 mg"
+            "sourceText": "Black garlic | 1200 mg\nForm clarification from the linked product ingredient list: Allium sativum bulb dry extract; 0.1% S-allylcysteine; D:E=3:1. Nutrient amount unchanged."
           },
           {
             "name": "S-allylcysteine intake",
@@ -1277,19 +1291,19 @@
           },
           {
             "name": "Cinnamon bark",
-            "form": "",
+            "form": "Cinnamomum zeylanicum bark dry extract; D:E=4:1",
             "category": "botanical",
             "amount": "937.5",
             "unit": "mg",
-            "sourceText": "Cinnamon bark | 937,5 mg"
+            "sourceText": "Cinnamon bark | 937,5 mg\nForm clarification from the linked product ingredient list: Cinnamomum zeylanicum bark dry extract; D:E=4:1. Nutrient amount unchanged."
           },
           {
             "name": "Olive leaves",
-            "form": "",
+            "form": "Olea europaea leaves dry extract; 6% oleuropein; D:E=4:1",
             "category": "botanical",
             "amount": "202.5",
             "unit": "mg",
-            "sourceText": "Olive leaves | 202,5 mg"
+            "sourceText": "Olive leaves | 202,5 mg\nForm clarification from the linked product ingredient list: Olea europaea leaves dry extract; 6% oleuropein; D:E=4:1. Nutrient amount unchanged."
           },
           {
             "name": "oleuropein intake",
@@ -1301,22 +1315,23 @@
           },
           {
             "name": "Origanum leaves",
-            "form": "",
+            "form": "Origanum vulgare leaves dry extract; D:E=4:1",
             "category": "botanical",
             "amount": "100",
             "unit": "mg",
-            "sourceText": "Origanum leaves | 100 mg"
+            "sourceText": "Origanum leaves | 100 mg\nForm clarification from the linked product ingredient list: Origanum vulgare leaves dry extract; D:E=4:1. Nutrient amount unchanged."
           },
           {
             "name": "Fennel fruits",
-            "form": "",
+            "form": "Foeniculum vulgare fruit dry extract; D:E=4:1",
             "category": "botanical",
             "amount": "100",
             "unit": "mg",
-            "sourceText": "Fennel fruits | 100 mg"
+            "sourceText": "Fennel fruits | 100 mg\nForm clarification from the linked product ingredient list: Foeniculum vulgare fruit dry extract; D:E=4:1. Nutrient amount unchanged."
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 2 tablets* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Black Garlic (Allium sativum L.) bulb d.e. titrated in S-allylcysteine (SAC) 0.1% (ratio D:E=3:1); Cinnamon (Cinnamomum zeylanicum Blume.) bark d. d. ratio D:E=4:1; Olive tree (Olea europaea L.) leaves d.e. titrated in oleuropein 6% (ratio D:E=4:1); bulking agent: microcrystalline cellulose, cellulose gel. Anti-caking agents: hydroxypropyl cellulose, silicon dioxide, magnesium stearate; Origanum (Origanum vulgare L.) leaves d.e. ratio D:E=4:1; Fennel (Foeniculum vulgare Mill.) fruits d.e. ratio D:E=4:1.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 2 tablets* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Black Garlic (Allium sativum L.) bulb d.e. titrated in S-allylcysteine (SAC) 0.1% (ratio D:E=3:1); Cinnamon (Cinnamomum zeylanicum Blume.) bark d. d. ratio D:E=4:1; Olive tree (Olea europaea L.) leaves d.e. titrated in oleuropein 6% (ratio D:E=4:1); bulking agent: microcrystalline cellulose, cellulose gel. Anti-caking agents: hydroxypropyl cellulose, silicon dioxide, magnesium stearate; Origanum (Origanum vulgare L.) leaves d.e. ratio D:E=4:1; Fennel (Foeniculum vulgare Mill.) fruits d.e. ratio D:E=4:1.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 tablets, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -1332,27 +1347,27 @@
         "ingredients": [
           {
             "name": "Sodium butyrate",
-            "form": "",
+            "form": "Sodium butyrate",
             "category": "mineral",
             "amount": "600",
             "unit": "mg",
-            "sourceText": "Sodium butyrate | 600"
+            "sourceText": "Sodium butyrate | 600\nChemical identity is stated in the ingredient name."
           },
           {
             "name": "Pomegranate d.e",
-            "form": "",
+            "form": "Punica granatum pericarp dry extract; 40% ellagic acid",
             "category": "botanical",
             "amount": "200",
             "unit": "mg",
-            "sourceText": "Pomegranate d.e | 200"
+            "sourceText": "Pomegranate d.e | 200\nForm clarification from the linked product ingredient list: Punica granatum pericarp dry extract; 40% ellagic acid. Nutrient amount unchanged."
           },
           {
             "name": "Postbiotic ferment mix",
-            "form": "",
+            "form": "Lyophilised postbiotic concentrate; variable proportions, not live-organism CFU",
             "category": "other",
             "amount": "200",
             "unit": "mg",
-            "sourceText": "Postbiotic ferment mix***\nLb. acidophilus LMG S-27762\nLb. casei LMG S-27763\nLb. reuteri LMG S-27759\nLb. plantarum LMG S-29299\nBb. bifidum LMG S-27761' | 200"
+            "sourceText": "Postbiotic ferment mix***\nLb. acidophilus LMG S-27762\nLb. casei LMG S-27763\nLb. reuteri LMG S-27759\nLb. plantarum LMG S-29299\nBb. bifidum LMG S-27761' | 200\nForm clarification from the linked product ingredient list: Lyophilised postbiotic concentrate; variable proportions, not live-organism CFU. Nutrient amount unchanged."
           },
           {
             "name": "Lb. acidophilus LMG S-27762",
@@ -1395,7 +1410,8 @@
             "sourceText": "Postbiotic ferment mix***\nLb. acidophilus LMG S-27762\nLb. casei LMG S-27763\nLb. reuteri LMG S-27759\nLb. plantarum LMG S-29299\nBb. bifidum LMG S-27761' | 200"
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 2 cps.* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Sodium butyrate, Pomegranate (Punica granatum L. gr.) pericarp d.e. tit. 40% in ac.ellagic; Postbiotics: lyophilised concentrate in varying proportions (Lb. acidophilus LMG S-27762, Lb. casei LMG S-27763, Lb. reuteri LMG S-27759, Lb. plantarum LMG S-29299, Bb. bifidum LMG S-27761); Coating agent: hydroxypropyl methyl cellulose; microcrystalline cellulose Anti-caking agent: silicon dioxide, magnesium stearate.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 2 cps.* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Sodium butyrate, Pomegranate (Punica granatum L. gr.) pericarp d.e. tit. 40% in ac.ellagic; Postbiotics: lyophilised concentrate in varying proportions (Lb. acidophilus LMG S-27762, Lb. casei LMG S-27763, Lb. reuteri LMG S-27759, Lb. plantarum LMG S-29299, Bb. bifidum LMG S-27761); Coating agent: hydroxypropyl methyl cellulose; microcrystalline cellulose Anti-caking agent: silicon dioxide, magnesium stearate.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -1419,19 +1435,19 @@
           },
           {
             "name": "Cinnamon dry extract",
-            "form": "",
+            "form": "Cinnamomum zeylanicum bark dry extract; D:E=4:1",
             "category": "botanical",
             "amount": "375",
             "unit": "mg",
-            "sourceText": "Cinnamon dry extract | 375"
+            "sourceText": "Cinnamon dry extract | 375\nForm clarification from the linked product ingredient list: Cinnamomum zeylanicum bark dry extract; D:E=4:1. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin C",
-            "form": "",
+            "form": "L-ascorbate and L-ascorbic acid; ascorbate cation not specified",
             "category": "vitamin",
             "amount": "300",
             "unit": "mg",
-            "sourceText": "Vitamin C | 300"
+            "sourceText": "Vitamin C | 300\nForm clarification from the linked product ingredient list: L-ascorbate and L-ascorbic acid; ascorbate cation not specified. Nutrient amount unchanged."
           },
           {
             "name": "L-Carnitine",
@@ -1451,11 +1467,11 @@
           },
           {
             "name": "Green tea dry extract",
-            "form": "",
+            "form": "Camellia sinensis leaves dry extract; 65% catechins, 40% EGCG",
             "category": "botanical",
             "amount": "125",
             "unit": "mg",
-            "sourceText": "Green tea dry extract | 125"
+            "sourceText": "Green tea dry extract | 125\nForm clarification from the linked product ingredient list: Camellia sinensis leaves dry extract; 65% catechins, 40% EGCG. Nutrient amount unchanged."
           },
           {
             "name": "epigallocatechin-3-gallate",
@@ -1475,43 +1491,43 @@
           },
           {
             "name": "Magnesium",
-            "form": "",
+            "form": "Magnesium citrate",
             "category": "mineral",
             "amount": "56.3",
             "unit": "mg",
-            "sourceText": "Magnesium | 56,3"
+            "sourceText": "Magnesium | 56,3\nForm clarification from the linked product ingredient list: Magnesium citrate. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin E",
-            "form": "",
+            "form": "D-alpha-tocopheryl and D-alpha-tocopheryl acetate (as printed)",
             "category": "vitamin",
             "amount": "37",
             "unit": "mg",
-            "sourceText": "Vitamin E | 37"
+            "sourceText": "Vitamin E | 37\nForm clarification from the linked product ingredient list: D-alpha-tocopheryl and D-alpha-tocopheryl acetate (as printed). Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B3",
-            "form": "",
+            "form": "Nicotinic acid and nicotinamide",
             "category": "vitamin",
             "amount": "22",
             "unit": "mg",
-            "sourceText": "Niacin | 22"
+            "sourceText": "Niacin | 22\nForm clarification from the linked product ingredient list: Nicotinic acid and nicotinamide. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B1",
-            "form": "",
+            "form": "Thiamine hydrochloride",
             "category": "vitamin",
             "amount": "16",
             "unit": "mg",
-            "sourceText": "Thiamin | 16"
+            "sourceText": "Thiamin | 16\nForm clarification from the linked product ingredient list: Thiamine hydrochloride. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B2",
-            "form": "",
+            "form": "Riboflavin",
             "category": "vitamin",
             "amount": "12.6",
             "unit": "mg",
-            "sourceText": "Riboflavin | 12,6"
+            "sourceText": "Riboflavin | 12,6\nForm clarification from the linked product ingredient list: Riboflavin. Nutrient amount unchanged."
           },
           {
             "name": "Beta-carotene",
@@ -1523,19 +1539,19 @@
           },
           {
             "name": "Vitamin B5",
-            "form": "",
+            "form": "Calcium D-pantothenate",
             "category": "vitamin",
             "amount": "3.1",
             "unit": "mg",
-            "sourceText": "Pantothenic Acid | 3,1"
+            "sourceText": "Pantothenic Acid | 3,1\nForm clarification from the linked product ingredient list: Calcium D-pantothenate. Nutrient amount unchanged."
           },
           {
             "name": "Choline",
-            "form": "",
+            "form": "Choline bitartrate",
             "category": "other",
             "amount": "3.1",
             "unit": "mg",
-            "sourceText": "Choline | 3,1"
+            "sourceText": "Choline | 3,1\nForm clarification from the linked product ingredient list: Choline bitartrate. Nutrient amount unchanged."
           },
           {
             "name": "Inositol",
@@ -1555,67 +1571,67 @@
           },
           {
             "name": "Vitamin B6",
-            "form": "",
+            "form": "Pyridoxal-5'-phosphate",
             "category": "vitamin",
             "amount": "3.1",
             "unit": "mg",
-            "sourceText": "Vitamin B6 | 3,1"
+            "sourceText": "Vitamin B6 | 3,1\nForm clarification from the linked product ingredient list: Pyridoxal-5'-phosphate. Nutrient amount unchanged."
           },
           {
             "name": "Chromium",
-            "form": "",
+            "form": "Chromium picolinate",
             "category": "mineral",
             "amount": "150",
             "unit": "mcg",
-            "sourceText": "Chromium | 150 mcg"
+            "sourceText": "Chromium | 150 mcg\nForm clarification from the linked product ingredient list: Chromium picolinate. Nutrient amount unchanged."
           },
           {
             "name": "Biotin",
-            "form": "",
+            "form": "D-biotin",
             "category": "vitamin",
             "amount": "125",
             "unit": "mcg",
-            "sourceText": "Biotin | 125 mcg"
+            "sourceText": "Biotin | 125 mcg\nForm clarification from the linked product ingredient list: D-biotin. Nutrient amount unchanged."
           },
           {
             "name": "Folic Acid",
-            "form": "",
+            "form": "L-calcium methylfolate",
             "category": "vitamin",
             "amount": "65",
             "unit": "mcg",
-            "sourceText": "Folic Acid | 65 mcg"
+            "sourceText": "Folic Acid | 65 mcg\nForm clarification from the linked product ingredient list: L-calcium methylfolate. Nutrient amount unchanged."
           },
           {
             "name": "Selenium",
-            "form": "",
+            "form": "L-selenomethionine",
             "category": "mineral",
             "amount": "37.5",
             "unit": "mcg",
-            "sourceText": "Selenium | 37,5 mcg"
+            "sourceText": "Selenium | 37,5 mcg\nForm clarification from the linked product ingredient list: L-selenomethionine. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin K",
-            "form": "",
+            "form": "Menaquinone; subtype not disclosed",
             "category": "vitamin",
             "amount": "34",
             "unit": "mcg",
-            "sourceText": "Vitamin K | 34 mcg"
+            "sourceText": "Vitamin K | 34 mcg\nForm clarification from the linked product ingredient list: Menaquinone; subtype not disclosed. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B12",
-            "form": "",
+            "form": "Methylcobalamin",
             "category": "vitamin",
             "amount": "24",
             "unit": "mcg",
-            "sourceText": "Vitamin B12 | 24 mcg"
+            "sourceText": "Vitamin B12 | 24 mcg\nForm clarification from the linked product ingredient list: Methylcobalamin. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin D3",
-            "form": "",
+            "form": "Cholecalciferol",
             "category": "vitamin",
             "amount": "19",
             "unit": "mcg",
-            "sourceText": "Vitamin D3 | 19 mcg"
+            "sourceText": "Vitamin D3 | 19 mcg\nForm clarification from the linked product ingredient list: Cholecalciferol. Nutrient amount unchanged."
           },
           {
             "name": "Amylase",
@@ -1674,7 +1690,8 @@
             "sourceText": "Listed in the store ingredient paragraph; no individual quantity disclosed."
           }
         ],
-        "otherIngredients": "REVIEW: My AntiOxidant and My Shape currently publish the same facts table and ingredient list. These remain separate, unverified products. Confirm the actual package before recording intake.\n\nLabel serving source: Analysis per 3 cps* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Coating agent: hydroxypropyl methylcellulose; concentrated purple carrot juice; Alpha Lipoic Acid; Cinnamon (Cinnamomum zeylanicum Blume) bark e.s. ratio D:E=4:1; L-Carnitine; L-Glutamine; Magnesium citrate; Potassium citrate; L-Ascorbate; L-Ascorbic acid; Green tea (Camellia sinensis (L.) Kuntze) leaves d.e. titrated at 65% catechins of which 40% epigallocatechin-3-gallate; Enzyme complexes from fermented plant substrates (mixture of digestive enzymes: Amylase , Protease, Glucosamylase, Lipase, Cellulase, Lactase, Pectinase); anti-caking agents Silicon dioxide, Magnesium stearate; Vitamin E (D-alpha-tocopheryl, D-alpha-tocopheryl acetate); Niacin (Nicotinic acid, Nicotinamide); Vitamin B1 (Thiamine hydrochloride); Vitamin k (Menaquinone); Vitamin D3 (Cholecalciferol); L-seleniomethionine; Vitamin B2 (Riboflavin); Beta-carotene; Choline Bitartrate; Inositol; Para-aminobenzoic acid (PABA); Vitamin B6 (Pyridoxal 5'-phosphate); Vitamin B5 (D-calcium pantothenate); Chromium Picolinate; D-Biotin; Folic acid (L-calcium methylfolate); Vitamin B12 (Methylcobalamin).\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "REVIEW: My AntiOxidant and My Shape currently publish the same facts table and ingredient list. These remain separate, unverified products. Confirm the actual package before recording intake.\n\nLabel serving source: Analysis per 3 cps* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Coating agent: hydroxypropyl methylcellulose; concentrated purple carrot juice; Alpha Lipoic Acid; Cinnamon (Cinnamomum zeylanicum Blume) bark e.s. ratio D:E=4:1; L-Carnitine; L-Glutamine; Magnesium citrate; Potassium citrate; L-Ascorbate; L-Ascorbic acid; Green tea (Camellia sinensis (L.) Kuntze) leaves d.e. titrated at 65% catechins of which 40% epigallocatechin-3-gallate; Enzyme complexes from fermented plant substrates (mixture of digestive enzymes: Amylase , Protease, Glucosamylase, Lipase, Cellulase, Lactase, Pectinase); anti-caking agents Silicon dioxide, Magnesium stearate; Vitamin E (D-alpha-tocopheryl, D-alpha-tocopheryl acetate); Niacin (Nicotinic acid, Nicotinamide); Vitamin B1 (Thiamine hydrochloride); Vitamin k (Menaquinone); Vitamin D3 (Cholecalciferol); L-seleniomethionine; Vitamin B2 (Riboflavin); Beta-carotene; Choline Bitartrate; Inositol; Para-aminobenzoic acid (PABA); Vitamin B6 (Pyridoxal 5'-phosphate); Vitamin B5 (D-calcium pantothenate); Chromium Picolinate; D-Biotin; Folic acid (L-calcium methylfolate); Vitamin B12 (Methylcobalamin).\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 3 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -1690,11 +1707,11 @@
         "ingredients": [
           {
             "name": "Vitamin C",
-            "form": "",
+            "form": "L-magnesium ascorbate and L-calcium ascorbate",
             "category": "vitamin",
             "amount": "250",
             "unit": "mg",
-            "sourceText": "Vitamin C | 250"
+            "sourceText": "Vitamin C | 250\nForm clarification from the linked product ingredient list: L-magnesium ascorbate and L-calcium ascorbate. Nutrient amount unchanged."
           },
           {
             "name": "L-Magnesium Absorbate",
@@ -1722,11 +1739,11 @@
           },
           {
             "name": "Vitamin E",
-            "form": "",
+            "form": "D-alpha-tocopherol acetate and natural mixed tocopherols",
             "category": "vitamin",
             "amount": "30",
             "unit": "mg",
-            "sourceText": "Vitamin E | 30"
+            "sourceText": "Vitamin E | 30\nForm clarification from the linked product ingredient list: D-alpha-tocopherol acetate and natural mixed tocopherols. Nutrient amount unchanged."
           },
           {
             "name": "D-Alpha-Tocopherol",
@@ -1762,11 +1779,11 @@
           },
           {
             "name": "Vitamin B3",
-            "form": "",
+            "form": "Nicotinamide and nicotinic acid",
             "category": "vitamin",
             "amount": "17.5",
             "unit": "mg",
-            "sourceText": "Vitamin B3 | 17,5"
+            "sourceText": "Vitamin B3 | 17,5\nForm clarification from the linked product ingredient list: Nicotinamide and nicotinic acid. Nutrient amount unchanged."
           },
           {
             "name": "Nicotinamide",
@@ -1786,11 +1803,11 @@
           },
           {
             "name": "Vitamin B1",
-            "form": "",
+            "form": "Thiamine hydrochloride",
             "category": "vitamin",
             "amount": "12.5",
             "unit": "mg",
-            "sourceText": "Vitamin B1 | 12,5"
+            "sourceText": "Vitamin B1 | 12,5\nForm clarification from the linked product ingredient list: Thiamine hydrochloride. Nutrient amount unchanged."
           },
           {
             "name": "Trace Mineral Mix",
@@ -1802,35 +1819,35 @@
           },
           {
             "name": "Zinc",
-            "form": "",
+            "form": "Zinc citrate",
             "category": "mineral",
             "amount": "6.25",
             "unit": "mg",
-            "sourceText": "Zinc | 6,25"
+            "sourceText": "Zinc | 6,25\nForm clarification from the linked product ingredient list: Zinc citrate. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B2",
-            "form": "",
+            "form": "Riboflavin",
             "category": "vitamin",
             "amount": "4.8",
             "unit": "mg",
-            "sourceText": "Vitamin B2 | 4,8"
+            "sourceText": "Vitamin B2 | 4,8\nForm clarification from the linked product ingredient list: Riboflavin. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B6",
-            "form": "",
+            "form": "Pyridoxal-5'-phosphate",
             "category": "vitamin",
             "amount": "4.5",
             "unit": "mg",
-            "sourceText": "Vitamin B6 | 4,5"
+            "sourceText": "Vitamin B6 | 4,5\nForm clarification from the linked product ingredient list: Pyridoxal-5'-phosphate. Nutrient amount unchanged."
           },
           {
             "name": "Manganese",
-            "form": "",
+            "form": "Manganese gluconate",
             "category": "mineral",
             "amount": "4",
             "unit": "mg",
-            "sourceText": "Manganese | 4"
+            "sourceText": "Manganese | 4\nForm clarification from the linked product ingredient list: Manganese gluconate. Nutrient amount unchanged."
           },
           {
             "name": "Beta-carotene",
@@ -1842,19 +1859,19 @@
           },
           {
             "name": "Vitamin B5",
-            "form": "",
+            "form": "Calcium D-pantothenate",
             "category": "vitamin",
             "amount": "2.5",
             "unit": "mg",
-            "sourceText": "Vitamin B5 | 2,5"
+            "sourceText": "Vitamin B5 | 2,5\nForm clarification from the linked product ingredient list: Calcium D-pantothenate. Nutrient amount unchanged."
           },
           {
             "name": "Choline Bitartrate",
-            "form": "",
+            "form": "Choline Bitartrate",
             "category": "other",
             "amount": "2.5",
             "unit": "mg",
-            "sourceText": "Choline Bitartrate | 2,5"
+            "sourceText": "Choline Bitartrate | 2,5\nChemical identity is stated in the ingredient name."
           },
           {
             "name": "Inositol",
@@ -1874,19 +1891,19 @@
           },
           {
             "name": "Boron",
-            "form": "",
+            "form": "Sodium borate",
             "category": "mineral",
             "amount": "2",
             "unit": "mg",
-            "sourceText": "Boron | 2"
+            "sourceText": "Boron | 2\nForm clarification from the linked product ingredient list: Sodium borate. Nutrient amount unchanged."
           },
           {
             "name": "Copper",
-            "form": "",
+            "form": "Copper gluconate",
             "category": "mineral",
             "amount": "0.9",
             "unit": "mg",
-            "sourceText": "Copper | 0,9"
+            "sourceText": "Copper | 0,9\nForm clarification from the linked product ingredient list: Copper gluconate. Nutrient amount unchanged."
           },
           {
             "name": "Folic Acid",
@@ -1906,19 +1923,19 @@
           },
           {
             "name": "Chromium",
-            "form": "",
+            "form": "Chromium picolinate",
             "category": "mineral",
             "amount": "0.1",
             "unit": "mg",
-            "sourceText": "Chromium | 0,1"
+            "sourceText": "Chromium | 0,1\nForm clarification from the linked product ingredient list: Chromium picolinate. Nutrient amount unchanged."
           },
           {
             "name": "Selenium",
-            "form": "",
+            "form": "L-selenomethionine",
             "category": "mineral",
             "amount": "0.04",
             "unit": "mg",
-            "sourceText": "Selenium | 0,04"
+            "sourceText": "Selenium | 0,04\nForm clarification from the linked product ingredient list: L-selenomethionine. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B12",
@@ -1938,19 +1955,19 @@
           },
           {
             "name": "Vitamin K2",
-            "form": "",
+            "form": "Menaquinone-7",
             "category": "vitamin",
             "amount": "0.0225",
             "unit": "mg",
-            "sourceText": "Vitamin K2 | 0,0225"
+            "sourceText": "Vitamin K2 | 0,0225\nForm clarification from the linked product ingredient list: Menaquinone-7. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin D3",
-            "form": "500IU",
+            "form": "Cholecalciferol",
             "category": "vitamin",
             "amount": "0.0125",
             "unit": "mg",
-            "sourceText": "Vitamin D3 (500IU) | 0,0125"
+            "sourceText": "Vitamin D3 (500IU) | 0,0125\nForm clarification from the linked product ingredient list: Cholecalciferol. Nutrient amount unchanged."
           },
           {
             "name": "Amylase",
@@ -2177,7 +2194,8 @@
             "sourceText": "Listed in the store ingredient paragraph; no individual quantity disclosed."
           }
         ],
-        "otherIngredients": "Label serving source: Average analysis 2 cps* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Vitamin C (L-magnesium ascorbate, L-calcium ascorbate); glazing agent: hydroxy-propyl-methylcellulose, safflower (vegetable capsule); free-form amino acid mix: L-Glutamine (Kyowa Quality®); L-Lysine, L-Proline, L-Glycine, N-Acetyl-L-Cysteine, L-Arginine, L-Leucine, L-Histidine, L-Isoleucine, L-Valine, L-Methionine, L-Tyrosine, L-Glutamic Acid, L-Phenylalanine, L-Serine, L-Threonine, L-Alanine, L-Aspartic Acid, L-Citrulline, L-Taurine, L-Tryptophan; anti-caking agents Silicon dioxide, magnesium stearate; Calcium carbonate; Vitamin E (D-alpha-tocopherol acetate, natural mixed tocopherols); Potassium citrate; Manganese gluconate; Magnesium citrate; Enzymix® (mixture of Digestive Enzymes: Amylase, Protease, Glucosamylase, Lipase, Cellulase, Lactase, Pectinase); red and blue fruit mix extract; Calcium phosphate; Zinc citrate; Niacin (nicotinamide and nicotinic acid); Vitamin B1 (thiamine hydrochloride); Vitamin K2 (menaquinone-7); Trace mineral mix (chloride, magnesium, sodium, potassium); L-Seleniomethionine; bulking agent Microcrystalline cellulose; Sodium borate; Copper gluconate; Vitamin D3 (cholecalciferol); Vitamin B2 (riboflavin); Vitamin B6 (Pyridoxal-5'-phosphate); Beta-carotene; Pantothenic acid (D-calcium pantothenate); Choline bitartrate; Inositol; PABA (para-aminobenzoic acid); Chromium picolinate; Folic acid (L-calcium methylfolate);\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Average analysis 2 cps* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Vitamin C (L-magnesium ascorbate, L-calcium ascorbate); glazing agent: hydroxy-propyl-methylcellulose, safflower (vegetable capsule); free-form amino acid mix: L-Glutamine (Kyowa Quality®); L-Lysine, L-Proline, L-Glycine, N-Acetyl-L-Cysteine, L-Arginine, L-Leucine, L-Histidine, L-Isoleucine, L-Valine, L-Methionine, L-Tyrosine, L-Glutamic Acid, L-Phenylalanine, L-Serine, L-Threonine, L-Alanine, L-Aspartic Acid, L-Citrulline, L-Taurine, L-Tryptophan; anti-caking agents Silicon dioxide, magnesium stearate; Calcium carbonate; Vitamin E (D-alpha-tocopherol acetate, natural mixed tocopherols); Potassium citrate; Manganese gluconate; Magnesium citrate; Enzymix® (mixture of Digestive Enzymes: Amylase, Protease, Glucosamylase, Lipase, Cellulase, Lactase, Pectinase); red and blue fruit mix extract; Calcium phosphate; Zinc citrate; Niacin (nicotinamide and nicotinic acid); Vitamin B1 (thiamine hydrochloride); Vitamin K2 (menaquinone-7); Trace mineral mix (chloride, magnesium, sodium, potassium); L-Seleniomethionine; bulking agent Microcrystalline cellulose; Sodium borate; Copper gluconate; Vitamin D3 (cholecalciferol); Vitamin B2 (riboflavin); Vitamin B6 (Pyridoxal-5'-phosphate); Beta-carotene; Pantothenic acid (D-calcium pantothenate); Choline bitartrate; Inositol; PABA (para-aminobenzoic acid); Chromium picolinate; Folic acid (L-calcium methylfolate);\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -2201,19 +2219,19 @@
           },
           {
             "name": "Cinnamon dry extract",
-            "form": "",
+            "form": "Cinnamomum zeylanicum bark dry extract; D:E=4:1",
             "category": "botanical",
             "amount": "375",
             "unit": "mg",
-            "sourceText": "Cinnamon dry extract | 375"
+            "sourceText": "Cinnamon dry extract | 375\nForm clarification from the linked product ingredient list: Cinnamomum zeylanicum bark dry extract; D:E=4:1. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin C",
-            "form": "",
+            "form": "L-ascorbate and L-ascorbic acid; ascorbate cation not specified",
             "category": "vitamin",
             "amount": "300",
             "unit": "mg",
-            "sourceText": "Vitamin C | 300"
+            "sourceText": "Vitamin C | 300\nForm clarification from the linked product ingredient list: L-ascorbate and L-ascorbic acid; ascorbate cation not specified. Nutrient amount unchanged."
           },
           {
             "name": "L-Carnitine",
@@ -2233,11 +2251,11 @@
           },
           {
             "name": "Green tea dry extract",
-            "form": "",
+            "form": "Camellia sinensis leaves dry extract; 65% catechins, 40% EGCG",
             "category": "botanical",
             "amount": "125",
             "unit": "mg",
-            "sourceText": "Green tea dry extract | 125"
+            "sourceText": "Green tea dry extract | 125\nForm clarification from the linked product ingredient list: Camellia sinensis leaves dry extract; 65% catechins, 40% EGCG. Nutrient amount unchanged."
           },
           {
             "name": "epigallocatechin-3-gallate",
@@ -2257,43 +2275,43 @@
           },
           {
             "name": "Magnesium",
-            "form": "",
+            "form": "Magnesium citrate",
             "category": "mineral",
             "amount": "56.3",
             "unit": "mg",
-            "sourceText": "Magnesium | 56,3"
+            "sourceText": "Magnesium | 56,3\nForm clarification from the linked product ingredient list: Magnesium citrate. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin E",
-            "form": "",
+            "form": "D-alpha-tocopheryl and D-alpha-tocopheryl acetate (as printed)",
             "category": "vitamin",
             "amount": "37",
             "unit": "mg",
-            "sourceText": "Vitamin E | 37"
+            "sourceText": "Vitamin E | 37\nForm clarification from the linked product ingredient list: D-alpha-tocopheryl and D-alpha-tocopheryl acetate (as printed). Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B3",
-            "form": "",
+            "form": "Nicotinic acid and nicotinamide",
             "category": "vitamin",
             "amount": "22",
             "unit": "mg",
-            "sourceText": "Niacin | 22"
+            "sourceText": "Niacin | 22\nForm clarification from the linked product ingredient list: Nicotinic acid and nicotinamide. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B1",
-            "form": "",
+            "form": "Thiamine hydrochloride",
             "category": "vitamin",
             "amount": "16",
             "unit": "mg",
-            "sourceText": "Thiamin | 16"
+            "sourceText": "Thiamin | 16\nForm clarification from the linked product ingredient list: Thiamine hydrochloride. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B2",
-            "form": "",
+            "form": "Riboflavin",
             "category": "vitamin",
             "amount": "12.6",
             "unit": "mg",
-            "sourceText": "Riboflavin | 12,6"
+            "sourceText": "Riboflavin | 12,6\nForm clarification from the linked product ingredient list: Riboflavin. Nutrient amount unchanged."
           },
           {
             "name": "Beta-carotene",
@@ -2305,19 +2323,19 @@
           },
           {
             "name": "Vitamin B5",
-            "form": "",
+            "form": "Calcium D-pantothenate",
             "category": "vitamin",
             "amount": "3.1",
             "unit": "mg",
-            "sourceText": "Pantothenic Acid | 3,1"
+            "sourceText": "Pantothenic Acid | 3,1\nForm clarification from the linked product ingredient list: Calcium D-pantothenate. Nutrient amount unchanged."
           },
           {
             "name": "Choline",
-            "form": "",
+            "form": "Choline bitartrate",
             "category": "other",
             "amount": "3.1",
             "unit": "mg",
-            "sourceText": "Choline | 3,1"
+            "sourceText": "Choline | 3,1\nForm clarification from the linked product ingredient list: Choline bitartrate. Nutrient amount unchanged."
           },
           {
             "name": "Inositol",
@@ -2337,67 +2355,67 @@
           },
           {
             "name": "Vitamin B6",
-            "form": "",
+            "form": "Pyridoxal-5'-phosphate",
             "category": "vitamin",
             "amount": "3.1",
             "unit": "mg",
-            "sourceText": "Vitamin B6 | 3,1"
+            "sourceText": "Vitamin B6 | 3,1\nForm clarification from the linked product ingredient list: Pyridoxal-5'-phosphate. Nutrient amount unchanged."
           },
           {
             "name": "Chromium",
-            "form": "",
+            "form": "Chromium picolinate",
             "category": "mineral",
             "amount": "150",
             "unit": "mcg",
-            "sourceText": "Chromium | 150 mcg"
+            "sourceText": "Chromium | 150 mcg\nForm clarification from the linked product ingredient list: Chromium picolinate. Nutrient amount unchanged."
           },
           {
             "name": "Biotin",
-            "form": "",
+            "form": "D-biotin",
             "category": "vitamin",
             "amount": "125",
             "unit": "mcg",
-            "sourceText": "Biotin | 125 mcg"
+            "sourceText": "Biotin | 125 mcg\nForm clarification from the linked product ingredient list: D-biotin. Nutrient amount unchanged."
           },
           {
             "name": "Folic Acid",
-            "form": "",
+            "form": "L-calcium methylfolate",
             "category": "vitamin",
             "amount": "65",
             "unit": "mcg",
-            "sourceText": "Folic Acid | 65 mcg"
+            "sourceText": "Folic Acid | 65 mcg\nForm clarification from the linked product ingredient list: L-calcium methylfolate. Nutrient amount unchanged."
           },
           {
             "name": "Selenium",
-            "form": "",
+            "form": "L-selenomethionine",
             "category": "mineral",
             "amount": "37.5",
             "unit": "mcg",
-            "sourceText": "Selenium | 37,5 mcg"
+            "sourceText": "Selenium | 37,5 mcg\nForm clarification from the linked product ingredient list: L-selenomethionine. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin K",
-            "form": "",
+            "form": "Menaquinone; subtype not disclosed",
             "category": "vitamin",
             "amount": "34",
             "unit": "mcg",
-            "sourceText": "Vitamin K | 34 mcg"
+            "sourceText": "Vitamin K | 34 mcg\nForm clarification from the linked product ingredient list: Menaquinone; subtype not disclosed. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B12",
-            "form": "",
+            "form": "Methylcobalamin",
             "category": "vitamin",
             "amount": "24",
             "unit": "mcg",
-            "sourceText": "Vitamin B12 | 24 mcg"
+            "sourceText": "Vitamin B12 | 24 mcg\nForm clarification from the linked product ingredient list: Methylcobalamin. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin D3",
-            "form": "",
+            "form": "Cholecalciferol",
             "category": "vitamin",
             "amount": "19",
             "unit": "mcg",
-            "sourceText": "Vitamin D3 | 19 mcg"
+            "sourceText": "Vitamin D3 | 19 mcg\nForm clarification from the linked product ingredient list: Cholecalciferol. Nutrient amount unchanged."
           },
           {
             "name": "Amylase",
@@ -2456,7 +2474,8 @@
             "sourceText": "Listed in the store ingredient paragraph; no individual quantity disclosed."
           }
         ],
-        "otherIngredients": "REVIEW: My AntiOxidant and My Shape currently publish the same facts table and ingredient list. These remain separate, unverified products. Confirm the actual package before recording intake.\n\nLabel serving source: Analysis per 3 cps* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Coating agent: hydroxypropyl methylcellulose; concentrated purple carrot juice; Alpha Lipoic Acid; Cinnamon (Cinnamomum zeylanicum Blume) bark e.s. ratio D:E=4:1; L-Carnitine; L-Glutamine; Magnesium citrate; Potassium citrate; L-Ascorbate; L-Ascorbic acid; Green tea (Camellia sinensis (L.) Kuntze) leaves d.e. titrated at 65% catechins of which 40% epigallocatechin-3-gallate; Enzyme complexes from fermented plant substrates (mixture of digestive enzymes: Amylase , Protease, Glucosamylase, Lipase, Cellulase, Lactase, Pectinase); anti-caking agents Silicon dioxide, Magnesium stearate; Vitamin E (D-alpha-tocopheryl, D-alpha-tocopheryl acetate); Niacin (Nicotinic acid, Nicotinamide); Vitamin B1 (Thiamine hydrochloride); Vitamin k (Menaquinone); Vitamin D3 (Cholecalciferol); L-seleniomethionine; Vitamin B2 (Riboflavin); Beta-carotene; Choline Bitartrate; Inositol; Para-aminobenzoic acid (PABA); Vitamin B6 (Pyridoxal 5'-phosphate); Vitamin B5 (D-calcium pantothenate); Chromium Picolinate; D-Biotin; Folic acid (L-calcium methylfolate); Vitamin B12 (Methylcobalamin).\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "REVIEW: My AntiOxidant and My Shape currently publish the same facts table and ingredient list. These remain separate, unverified products. Confirm the actual package before recording intake.\n\nLabel serving source: Analysis per 3 cps* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Coating agent: hydroxypropyl methylcellulose; concentrated purple carrot juice; Alpha Lipoic Acid; Cinnamon (Cinnamomum zeylanicum Blume) bark e.s. ratio D:E=4:1; L-Carnitine; L-Glutamine; Magnesium citrate; Potassium citrate; L-Ascorbate; L-Ascorbic acid; Green tea (Camellia sinensis (L.) Kuntze) leaves d.e. titrated at 65% catechins of which 40% epigallocatechin-3-gallate; Enzyme complexes from fermented plant substrates (mixture of digestive enzymes: Amylase , Protease, Glucosamylase, Lipase, Cellulase, Lactase, Pectinase); anti-caking agents Silicon dioxide, Magnesium stearate; Vitamin E (D-alpha-tocopheryl, D-alpha-tocopheryl acetate); Niacin (Nicotinic acid, Nicotinamide); Vitamin B1 (Thiamine hydrochloride); Vitamin k (Menaquinone); Vitamin D3 (Cholecalciferol); L-seleniomethionine; Vitamin B2 (Riboflavin); Beta-carotene; Choline Bitartrate; Inositol; Para-aminobenzoic acid (PABA); Vitamin B6 (Pyridoxal 5'-phosphate); Vitamin B5 (D-calcium pantothenate); Chromium Picolinate; D-Biotin; Folic acid (L-calcium methylfolate); Vitamin B12 (Methylcobalamin).\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 3 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -2472,11 +2491,11 @@
         "ingredients": [
           {
             "name": "Turmeric rhizome d.e.",
-            "form": "",
+            "form": "Curcuma longa rhizome dry extract; 95% curcuminoids",
             "category": "botanical",
             "amount": "500",
             "unit": "mg",
-            "sourceText": "Turmeric rhizome d.e. | 500"
+            "sourceText": "Turmeric rhizome d.e. | 500\nForm clarification from the linked product ingredient list: Curcuma longa rhizome dry extract; 95% curcuminoids. Nutrient amount unchanged."
           },
           {
             "name": "curcuminoids",
@@ -2504,11 +2523,11 @@
           },
           {
             "name": "Black pepper fruit d.e.",
-            "form": "",
+            "form": "Piper nigrum fruit extract; 98% piperine",
             "category": "botanical",
             "amount": "5",
             "unit": "mg",
-            "sourceText": "Black pepper fruit d.e. | 5"
+            "sourceText": "Black pepper fruit d.e. | 5\nForm clarification from the linked product ingredient list: Piper nigrum fruit extract; 98% piperine. Nutrient amount unchanged."
           },
           {
             "name": "piperine",
@@ -2519,7 +2538,8 @@
             "sourceText": "- of which piperine | 4,9"
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 2 capsules * | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Turmeric (Curcuma longa L.) rhizome dry extract titrated in curcuminoids 95%, Soya lecithin, Quercetin, Anti-caking agents: Microcrystalline cellulose, Silica dioxide, Black pepper (piper nigrum) fruit titrated in piperine 98%.\nPlant based capsule: Hydroxypropyl methyl cellulose.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 2 capsules * | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Turmeric (Curcuma longa L.) rhizome dry extract titrated in curcuminoids 95%, Soya lecithin, Quercetin, Anti-caking agents: Microcrystalline cellulose, Silica dioxide, Black pepper (piper nigrum) fruit titrated in piperine 98%.\nPlant based capsule: Hydroxypropyl methyl cellulose.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -2542,7 +2562,8 @@
             "sourceText": "Ubiquinol (Kaneka Ubiquinol™) | 50"
           }
         ],
-        "otherIngredients": "Label serving source: Analysis for 1 cps* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): vegetable oil, gelatine (capsule), Ubiquinol (Kaneka Ubiquinol™). Emulsifiers: hydroxypropylcellulose, glycerol, SOY lecithin (no-GMO). Anti-caking agent: beeswax.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Analysis for 1 cps* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): vegetable oil, gelatine (capsule), Ubiquinol (Kaneka Ubiquinol™). Emulsifiers: hydroxypropylcellulose, glycerol, SOY lecithin (no-GMO). Anti-caking agent: beeswax.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -2558,19 +2579,19 @@
         "ingredients": [
           {
             "name": "Vitamin C",
-            "form": "",
+            "form": "L-ascorbic acid",
             "category": "vitamin",
             "amount": "250",
             "unit": "mg",
-            "sourceText": "Vitamin C | 250"
+            "sourceText": "Vitamin C | 250\nForm clarification from the linked product ingredient list: L-ascorbic acid. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin E",
-            "form": "",
+            "form": "D-alpha-tocopherol acetate and natural mixed tocopherols",
             "category": "vitamin",
             "amount": "60",
             "unit": "mg",
-            "sourceText": "Vitamin E | 60"
+            "sourceText": "Vitamin E | 60\nForm clarification from the linked product ingredient list: D-alpha-tocopherol acetate and natural mixed tocopherols. Nutrient amount unchanged."
           },
           {
             "name": "Enzimix",
@@ -2598,11 +2619,11 @@
           },
           {
             "name": "Vitamin B3",
-            "form": "",
+            "form": "Nicotinamide and nicotinic acid",
             "category": "vitamin",
             "amount": "35",
             "unit": "mg",
-            "sourceText": "Vitamin B3 | 35"
+            "sourceText": "Vitamin B3 | 35\nForm clarification from the linked product ingredient list: Nicotinamide and nicotinic acid. Nutrient amount unchanged."
           },
           {
             "name": "Nicotinamide",
@@ -2622,19 +2643,19 @@
           },
           {
             "name": "Potassium",
-            "form": "",
+            "form": "Potassium citrate; trace-mineral contribution not separated",
             "category": "mineral",
             "amount": "25",
             "unit": "mg",
-            "sourceText": "Potassium | 25"
+            "sourceText": "Potassium | 25\nForm clarification from the linked product ingredient list: Potassium citrate; trace-mineral contribution not separated. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B1",
-            "form": "",
+            "form": "Thiamine hydrochloride",
             "category": "vitamin",
             "amount": "25",
             "unit": "mg",
-            "sourceText": "Vitamin B1 | 25"
+            "sourceText": "Vitamin B1 | 25\nForm clarification from the linked product ingredient list: Thiamine hydrochloride. Nutrient amount unchanged."
           },
           {
             "name": "L-Lysine",
@@ -2662,11 +2683,11 @@
           },
           {
             "name": "Zinc",
-            "form": "",
+            "form": "Zinc citrate",
             "category": "mineral",
             "amount": "12.5",
             "unit": "mg",
-            "sourceText": "Zinc | 12,5"
+            "sourceText": "Zinc | 12,5\nForm clarification from the linked product ingredient list: Zinc citrate. Nutrient amount unchanged."
           },
           {
             "name": "L-Glycine",
@@ -2686,27 +2707,27 @@
           },
           {
             "name": "Vitamin B2",
-            "form": "",
+            "form": "Riboflavin",
             "category": "vitamin",
             "amount": "9.6",
             "unit": "mg",
-            "sourceText": "Vitamin B2 | 9,6"
+            "sourceText": "Vitamin B2 | 9,6\nForm clarification from the linked product ingredient list: Riboflavin. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B6",
-            "form": "",
+            "form": "Pyridoxal-5'-phosphate",
             "category": "vitamin",
             "amount": "9",
             "unit": "mg",
-            "sourceText": "Vitamin B6 | 9"
+            "sourceText": "Vitamin B6 | 9\nForm clarification from the linked product ingredient list: Pyridoxal-5'-phosphate. Nutrient amount unchanged."
           },
           {
             "name": "Manganese",
-            "form": "",
+            "form": "Manganese gluconate",
             "category": "mineral",
             "amount": "8",
             "unit": "mg",
-            "sourceText": "Manganese | 8"
+            "sourceText": "Manganese | 8\nForm clarification from the linked product ingredient list: Manganese gluconate. Nutrient amount unchanged."
           },
           {
             "name": "Beta-carotene",
@@ -2718,19 +2739,19 @@
           },
           {
             "name": "Vitamin B5",
-            "form": "",
+            "form": "Calcium D-pantothenate",
             "category": "vitamin",
             "amount": "5",
             "unit": "mg",
-            "sourceText": "Vitamin B5 | 5"
+            "sourceText": "Vitamin B5 | 5\nForm clarification from the linked product ingredient list: Calcium D-pantothenate. Nutrient amount unchanged."
           },
           {
             "name": "Choline Bitartrate",
-            "form": "",
+            "form": "Choline Bitartrate",
             "category": "other",
             "amount": "5",
             "unit": "mg",
-            "sourceText": "Choline Bitartrate | 5"
+            "sourceText": "Choline Bitartrate | 5\nChemical identity is stated in the ingredient name."
           },
           {
             "name": "Inositol",
@@ -2806,11 +2827,11 @@
           },
           {
             "name": "Boron",
-            "form": "",
+            "form": "Sodium borate",
             "category": "mineral",
             "amount": "3",
             "unit": "mg",
-            "sourceText": "Boron | 3"
+            "sourceText": "Boron | 3\nForm clarification from the linked product ingredient list: Sodium borate. Nutrient amount unchanged."
           },
           {
             "name": "L-Glutamic Acid",
@@ -2886,11 +2907,11 @@
           },
           {
             "name": "Copper",
-            "form": "",
+            "form": "Copper gluconate",
             "category": "mineral",
             "amount": "1.8",
             "unit": "mg",
-            "sourceText": "Copper | 1,8"
+            "sourceText": "Copper | 1,8\nForm clarification from the linked product ingredient list: Copper gluconate. Nutrient amount unchanged."
           },
           {
             "name": "Folic Acid",
@@ -2910,51 +2931,51 @@
           },
           {
             "name": "Chromium",
-            "form": "",
+            "form": "Chromium picolinate",
             "category": "mineral",
             "amount": "0.2",
             "unit": "mg",
-            "sourceText": "Chromium | 0,2"
+            "sourceText": "Chromium | 0,2\nForm clarification from the linked product ingredient list: Chromium picolinate. Nutrient amount unchanged."
           },
           {
             "name": "Selenium",
-            "form": "",
+            "form": "L-selenomethionine",
             "category": "mineral",
             "amount": "0.08",
             "unit": "mg",
-            "sourceText": "Selenium | 0,08"
+            "sourceText": "Selenium | 0,08\nForm clarification from the linked product ingredient list: L-selenomethionine. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin B12",
-            "form": "",
+            "form": "Methylcobalamin",
             "category": "vitamin",
             "amount": "0.06",
             "unit": "mg",
-            "sourceText": "Vitamin B12 | 0,06"
+            "sourceText": "Vitamin B12 | 0,06\nForm clarification from the linked product ingredient list: Methylcobalamin. Nutrient amount unchanged."
           },
           {
             "name": "Sodium Molybdate",
-            "form": "",
+            "form": "Sodium Molybdate",
             "category": "mineral",
             "amount": "0.05",
             "unit": "mg",
-            "sourceText": "Sodium Molybdate | 0,05"
+            "sourceText": "Sodium Molybdate | 0,05\nChemical identity is stated in the ingredient name."
           },
           {
             "name": "Vitamin K2",
-            "form": "Mena Q7",
+            "form": "Menaquinone-7",
             "category": "vitamin",
             "amount": "0.045",
             "unit": "mg",
-            "sourceText": "Vitamin K2 (Mena Q7) | 0,045"
+            "sourceText": "Vitamin K2 (Mena Q7) | 0,045\nForm clarification from the linked product ingredient list: Menaquinone-7. Nutrient amount unchanged."
           },
           {
             "name": "Vitamin D3",
-            "form": "",
+            "form": "Cholecalciferol",
             "category": "vitamin",
             "amount": "0.025",
             "unit": "mg",
-            "sourceText": "Vitamin D3 | 0,025"
+            "sourceText": "Vitamin D3 | 0,025\nForm clarification from the linked product ingredient list: Cholecalciferol. Nutrient amount unchanged."
           },
           {
             "name": "Amylase",
@@ -3013,7 +3034,8 @@
             "sourceText": "Listed in the store ingredient paragraph; no individual quantity disclosed."
           }
         ],
-        "otherIngredients": "Label serving source: Average analysis for 1 tablet* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Vitamin C (L-ascorbic acid); free-form amino acid mix: L-Glutamine (Kyowa Quality®); L-Lysine, L-Proline, L-Glycine, N-Acetyl-L-Cysteine, L-Arginine, L-Leucine, L-Histidine, L-Isoleucine, L-Valine, L-Methionine, L-Tyrosine, L-Glutamic Acid, L-Phenylalanine, L-Serine, L-Threonine, L-Alanine, L-Aspartic Acid, L-Citrulline, L-Taurine, L-Tryptophan; Calcium carbonate; Vitamin E (D-alpha-tocopherol acetate, natural mixed tocopherols); Potassium citrate; Manganese gluconate; Magnesium citrate; Enzymix® (mixture of digestive enzymes: Amylase, Protease, Glucosamylase, Lipase, Cellulase, Lactase, Pectinase); red and blue fruit mix extract; Calcium phosphate; Zinc citrate; Niacin (nicotinamide and nicotinic acid); Vitamin B1 (thiamine hydrochloride); Vitamin K2 (menaquinone-7); Trace mineral mix (chloride, magnesium, sodium, potassium); L-Seleniomethionine; Sodium borate; Copper gluconate; Vitamin D3 (cholecalciferol); Vitamin B2 (riboflavin); Vitamin B6 (pyridoxal-5'-phosphate); beta-carotene; pantothenic acid (calcium D-pantothenate); choline bitartrate; Inositol; PABA (para-aminobenzoic acid); Chromium picolinate; Vitamin B12 (Methylcobalamin); Sodium molybdate; Folic acid (L-methylfolate); Biotin; bulking agent Microcrystalline cellulose (cellulose gel); anti-caking agents: hydroxypropyl cellulose, silicon dioxide, magnesium stearate; coating agent: shellac.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Average analysis for 1 tablet* | mg | NVR**\n\nStore ingredient list (includes unquantified ingredients/excipients): Vitamin C (L-ascorbic acid); free-form amino acid mix: L-Glutamine (Kyowa Quality®); L-Lysine, L-Proline, L-Glycine, N-Acetyl-L-Cysteine, L-Arginine, L-Leucine, L-Histidine, L-Isoleucine, L-Valine, L-Methionine, L-Tyrosine, L-Glutamic Acid, L-Phenylalanine, L-Serine, L-Threonine, L-Alanine, L-Aspartic Acid, L-Citrulline, L-Taurine, L-Tryptophan; Calcium carbonate; Vitamin E (D-alpha-tocopherol acetate, natural mixed tocopherols); Potassium citrate; Manganese gluconate; Magnesium citrate; Enzymix® (mixture of digestive enzymes: Amylase, Protease, Glucosamylase, Lipase, Cellulase, Lactase, Pectinase); red and blue fruit mix extract; Calcium phosphate; Zinc citrate; Niacin (nicotinamide and nicotinic acid); Vitamin B1 (thiamine hydrochloride); Vitamin K2 (menaquinone-7); Trace mineral mix (chloride, magnesium, sodium, potassium); L-Seleniomethionine; Sodium borate; Copper gluconate; Vitamin D3 (cholecalciferol); Vitamin B2 (riboflavin); Vitamin B6 (pyridoxal-5'-phosphate); beta-carotene; pantothenic acid (calcium D-pantothenate); choline bitartrate; Inositol; PABA (para-aminobenzoic acid); Chromium picolinate; Vitamin B12 (Methylcobalamin); Sodium molybdate; Folic acid (L-methylfolate); Biotin; bulking agent Microcrystalline cellulose (cellulose gel); anti-caking agents: hydroxypropyl cellulose, silicon dioxide, magnesium stearate; coating agent: shellac.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 tablet, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3188,7 +3210,8 @@
             "sourceText": "• L-tryptophan 20 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (2 κάψουλες )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (2 κάψουλες )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3211,7 +3234,8 @@
             "sourceText": "Acetyl L-carnitine (as HCl) 500 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3234,7 +3258,8 @@
             "sourceText": "Chasteberry fruit extract (agnus-castus L.) 150 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3289,7 +3314,8 @@
             "sourceText": "UC- II® 40 mg"
           }
         ],
-        "otherIngredients": "Contains glucosamine from crustaceans, not to be consumed by people allergic to crustaceans.\n\nLabel serving source: Διατροφικές πληροφορίες - Aνά δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Contains glucosamine from crustaceans, not to be consumed by people allergic to crustaceans.\n\nLabel serving source: Διατροφικές πληροφορίες - Aνά δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3352,7 +3378,8 @@
             "sourceText": "L-carnitine 85 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές Πληροφορίες - Ανά 2 Κάψουλες\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές Πληροφορίες - Ανά 2 Κάψουλες\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3375,7 +3402,8 @@
             "sourceText": "Ashwagandha (Withania somnifera) root extract (as KSM-66®) - 1000 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες Ανά ημερήσια δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες Ανά ημερήσια δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3486,7 +3514,8 @@
             "sourceText": "PABA (para-aminobenzoic acid) - 50 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά ημερήσια δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά ημερήσια δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3509,7 +3538,8 @@
             "sourceText": "Thiamine (Vitamin Β1) - 100mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες ανά 1 κάψουλα\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες ανά 1 κάψουλα\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3540,7 +3570,8 @@
             "sourceText": "Alfalfa (Medicago sativa) powder 100 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3628,11 +3659,11 @@
           },
           {
             "name": "Choline bitartrate",
-            "form": "",
+            "form": "Choline bitartrate",
             "category": "other",
             "amount": "5",
             "unit": "mg",
-            "sourceText": "Choline bitartrate - 5 mg"
+            "sourceText": "Choline bitartrate - 5 mg\nChemical identity is stated in the ingredient name."
           },
           {
             "name": "Copper",
@@ -3779,7 +3810,8 @@
             "sourceText": "Boron (as sodium borate) - 3 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3810,7 +3842,8 @@
             "sourceText": "Berberine Phytosome 275 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές Πληροφορίες - Ανά Μερίδα (1 Κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές Πληροφορίες - Ανά Μερίδα (1 Κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3819,7 +3852,7 @@
         "name": "Clear Omega 3",
         "brand": "Natural Doctor",
         "formula": "Web label 2026-09-10 · Greece",
-        "serving": "3 capsules",
+        "serving": "3 softgel capsules",
         "source": "https://naturaldoctor.gr/el/catalogue/clear-omega-3-14/\nhttps://naturaldoctor.gr/en/catalogue/clear-omega-3-14/",
         "reviewedOn": "2026-09-10",
         "verified": false,
@@ -3865,7 +3898,8 @@
             "sourceText": "• Vitamin E (as D-a-tocopherol) 15 IU"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Α νά ημερήσια δόση (3 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Α νά ημερήσια δόση (3 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "The English facts panel specifies three softgel capsules per label serving."
       }
     },
     {
@@ -3874,7 +3908,7 @@
         "name": "Collagen Peptides+",
         "brand": "Natural Doctor",
         "formula": "Web label 2026-09-10 · Greece",
-        "serving": "2 scoops (10 g powder)",
+        "serving": "Powder: 2 scoops (10 g); 1 scoop = 5 g",
         "source": "https://naturaldoctor.gr/el/catalogue/collagen-peptides-plus-80/\nhttps://naturaldoctor.gr/en/catalogue/collagen-peptides-plus-80/",
         "reviewedOn": "2026-09-10",
         "verified": false,
@@ -3888,7 +3922,8 @@
             "sourceText": "Hydrolysed collagen type I & III - 10.000 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - ανά 2 μεζούρες 10γρ. σκόνη\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - ανά 2 μεζούρες 10γρ. σκόνη\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Source specifies 2 scoops = 10 g powder. Single-scoop weight 5 g is calculated by dividing that label weight by two."
       }
     },
     {
@@ -3927,7 +3962,8 @@
             "sourceText": "Magnesium (as bisglycinate) 56 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -3936,21 +3972,22 @@
         "name": "Creatine Monohydrate Powder",
         "brand": "Natural Doctor",
         "formula": "Web label 2026-09-10 · Greece",
-        "serving": "1 scoop (5 g powder)",
+        "serving": "Powder: 1 scoop (5 g)",
         "source": "https://naturaldoctor.gr/el/catalogue/creatine-monohydrate-powder-105/\nhttps://naturaldoctor.gr/en/catalogue/creatine-monohydrate-powder-105/",
         "reviewedOn": "2026-09-10",
         "verified": false,
         "ingredients": [
           {
             "name": "Creatine monohydrate",
-            "form": "",
+            "form": "Creatine monohydrate",
             "category": "other",
             "amount": "",
             "unit": "mg",
-            "sourceText": "Nutritional information – per 1 scoop (5 g) of powder; ingredient identity from product name."
+            "sourceText": "Nutritional information – per 1 scoop (5 g) of powder; ingredient identity from product name.\nChemical identity is stated in the ingredient name."
           }
         ],
-        "otherIngredients": "REVIEW: 5 g is the powder serving weight; no separate active-ingredient quantity is published in the facts section. Check the package.\n\nLabel serving source: Διατροφικές πληροφορίες - ανά 1 μεζούρα 5γρ. σκόνη\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "REVIEW: 5 g is the powder serving weight; no separate active-ingredient quantity is published in the facts section. Check the package.\n\nLabel serving source: Διατροφικές πληροφορίες - ανά 1 μεζούρα 5γρ. σκόνη\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Source specifies 1 scoop = 5 g powder. This is serving weight, not a separately verified active-creatine quantity."
       }
     },
     {
@@ -3966,14 +4003,15 @@
         "ingredients": [
           {
             "name": "Creatine",
-            "form": "",
+            "form": "Creatine monohydrate (identity stated in product name)",
             "category": "other",
             "amount": "3000",
             "unit": "mg",
-            "sourceText": "• Creatine 3000 mg"
+            "sourceText": "• Creatine 3000 mg\nForm clarification from the linked product ingredient list / product name: Creatine monohydrate (identity stated in product name). Nutrient amount unchanged."
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (6 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (6 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 6 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -4004,7 +4042,8 @@
             "sourceText": "Chios Mastic Gum (Chios Mastiha) in powder - 300 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (6 κάψουλες )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (6 κάψουλες )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 6 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -4067,7 +4106,8 @@
             "sourceText": "Αmylase (27 x10³ U/mg) 100 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -4106,7 +4146,8 @@
             "sourceText": "γ-linolenic acid (Omega-6 fatty acid) 270 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (3 κάψουλες )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (3 κάψουλες )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 3 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -4146,11 +4187,11 @@
           },
           {
             "name": "L-carnitine-L-tartrate",
-            "form": "",
+            "form": "L-carnitine-L-tartrate",
             "category": "amino-acid",
             "amount": "100",
             "unit": "mg",
-            "sourceText": "L-carnitine-L-tartrate 100 mg"
+            "sourceText": "L-carnitine-L-tartrate 100 mg\nChemical identity is stated in the ingredient name."
           },
           {
             "name": "Gingko biloba leaf extract",
@@ -4225,7 +4266,8 @@
             "sourceText": "Maca (Lepidium meyenii) root extract 100mg"
           }
         ],
-        "otherIngredients": "REVIEW: Duplicate, conflicting Panax ginseng quantities in English (80 mg and 40 mg).\n\nREVIEW: Vitamin D3 units disagree between Greek and English pages. Check the package.\n\nLabel serving source: Διατροφικές πληροφορίες - Ανά δόση (2 κάψουλες )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "REVIEW: Duplicate, conflicting Panax ginseng quantities in English (80 mg and 40 mg).\n\nREVIEW: Vitamin D3 units disagree between Greek and English pages. Check the package.\n\nLabel serving source: Διατροφικές πληροφορίες - Ανά δόση (2 κάψουλες )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -4272,7 +4314,8 @@
             "sourceText": "Inulin (40%) 120 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -4295,7 +4338,8 @@
             "sourceText": "L-glutamine 700 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -4430,7 +4474,8 @@
             "sourceText": "PABA (p-amino benzoic acid) 1,25 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -4645,7 +4690,8 @@
             "sourceText": "β-carotene (from Dunaliella Salina algae) 600 μg\nREVIEW: Greek/English units disagree or are malformed. Quantity withheld."
           }
         ],
-        "otherIngredients": "REVIEW: Biotin has conflicting or malformed units between language pages.\n\nREVIEW: Zinc chemical form differs between language pages.\n\nREVIEW: Iodine chemical form differs between language pages.\n\nREVIEW: Chromium has conflicting or malformed units between language pages.\n\nREVIEW: Beta-carotene has conflicting or malformed units between language pages.\n\nLabel serving source: Διατροφικές πληροφορίες - Ανά δόση (3 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "REVIEW: Biotin has conflicting or malformed units between language pages.\n\nREVIEW: Zinc chemical form differs between language pages.\n\nREVIEW: Iodine chemical form differs between language pages.\n\nREVIEW: Chromium has conflicting or malformed units between language pages.\n\nREVIEW: Beta-carotene has conflicting or malformed units between language pages.\n\nLabel serving source: Διατροφικές πληροφορίες - Ανά δόση (3 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 3 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -4716,7 +4762,8 @@
             "sourceText": "Vitamin B12 (as methylcobalamin) 15 μg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -4755,7 +4802,8 @@
             "sourceText": "Choline (as choline L-bitartrate) 82,5 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -4795,11 +4843,11 @@
           },
           {
             "name": "L-carnitine-L-tartrate",
-            "form": "",
+            "form": "L-carnitine-L-tartrate",
             "category": "amino-acid",
             "amount": "100",
             "unit": "mg",
-            "sourceText": "L-carnitine-L-tartrate 100 mg"
+            "sourceText": "L-carnitine-L-tartrate 100 mg\nChemical identity is stated in the ingredient name."
           },
           {
             "name": "Gingko biloba leaf extract",
@@ -4858,7 +4906,8 @@
             "sourceText": "Vitamin D3 (as cholecalciferol) 25 mg (= 1000 IU)\nREVIEW: Greek page says 25 mcg (=1000 IU); English says 25 mg (=1000 IU). Quantity withheld."
           }
         ],
-        "otherIngredients": "REVIEW: Vitamin D3 units disagree between Greek and English pages. Check the package.\n\nLabel serving source: Διατροφικές πληροφορίες - Ανά δόση (2 κάψουλες )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "REVIEW: Vitamin D3 units disagree between Greek and English pages. Check the package.\n\nLabel serving source: Διατροφικές πληροφορίες - Ανά δόση (2 κάψουλες )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5001,7 +5050,8 @@
             "sourceText": "Zinc (as zinc bisglycinate) 5 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες- Aνά δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες- Aνά δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5024,7 +5074,8 @@
             "sourceText": "Iron (as iron bisglycinate*) 25mg"
           }
         ],
-        "otherIngredients": "*Ferrochel\n\nLabel serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "*Ferrochel\n\nLabel serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5033,7 +5084,7 @@
         "name": "Keto MCT C8 oil",
         "brand": "Natural Doctor",
         "formula": "Web label 2026-09-10 · Greece",
-        "serving": "15 mL",
+        "serving": "Liquid oil: 15 mL (3 × 5 mL)",
         "source": "https://naturaldoctor.gr/el/catalogue/keto-mct-c8-oil-66/\nhttps://naturaldoctor.gr/en/catalogue/keto-mct-c8-oil-66/",
         "reviewedOn": "2026-09-10",
         "verified": false,
@@ -5047,7 +5098,8 @@
             "sourceText": "Medium chain triglyceride oil (palm free), standardized to 99% caprylic acid 14 g"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση ( 3x5 = 15 ml)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση ( 3x5 = 15 ml)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Facts specify 15 mL oil. The 14 g ingredient mass is not 14 mL, and the separate per-100-g panel is not the serving basis."
       }
     },
     {
@@ -5070,7 +5122,8 @@
             "sourceText": "L-arginine (base) 1000 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5086,14 +5139,15 @@
         "ingredients": [
           {
             "name": "Nicotinamide riboside chloride",
-            "form": "",
+            "form": "Nicotinamide riboside chloride",
             "category": "other",
             "amount": "250",
             "unit": "mg",
-            "sourceText": "Nicotinamide riboside chloride 250mg"
+            "sourceText": "Nicotinamide riboside chloride 250mg\nChemical identity is stated in the ingredient name."
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5109,14 +5163,15 @@
         "ingredients": [
           {
             "name": "Nicotinamide mononucleotide",
-            "form": "",
+            "form": "Nicotinamide mononucleotide",
             "category": "other",
             "amount": "250",
             "unit": "mg",
-            "sourceText": "Nicotinamide mononucleotide 250mg"
+            "sourceText": "Nicotinamide mononucleotide 250mg\nChemical identity is stated in the ingredient name."
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5139,7 +5194,8 @@
             "sourceText": "Ν-acetyl-L-cysteine (NAC) - 300 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5162,7 +5218,8 @@
             "sourceText": "Fermented soybean extract 100 mg standardised to nattokinase (20000 FU/g)\nActivity is 20,000 FU/g of extract, not 20,000 FU per serving."
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5193,7 +5250,8 @@
             "sourceText": "Mixed Tocopherols (providing a-Alpha, d-Beta, d-Gamma, d-Delta Tocopherols) 270 mg\nREVIEW: Greek Vitamin E total 280 mg, English 270 mg alpha-TE plus 270 mg mixed tocopherols. Package verification required."
           }
         ],
-        "otherIngredients": "REVIEW: Greek/English Vitamin E amounts and tocopherol breakdown conflict; both mass amounts withheld.\n\nIngredients: Vitapherole® E-1300 (as natural D-alpha tocopherol in a sunflower carrier), Vitapherole® T-90 (as mixture of natural tocopherols in a sunflower carrier), soft gel capsule shell (bovine gelatin, glycerol, purified water).\n\nLabel serving source: Διατροφικές πληροφορίες ανά ημερήσια δόση μία (1) κάψουλα\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "REVIEW: Greek/English Vitamin E amounts and tocopherol breakdown conflict; both mass amounts withheld.\n\nIngredients: Vitapherole® E-1300 (as natural D-alpha tocopherol in a sunflower carrier), Vitapherole® T-90 (as mixture of natural tocopherols in a sunflower carrier), soft gel capsule shell (bovine gelatin, glycerol, purified water).\n\nLabel serving source: Διατροφικές πληροφορίες ανά ημερήσια δόση μία (1) κάψουλα\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5272,7 +5330,8 @@
             "sourceText": "Iodine (as potassium iodide) 78 μg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Aνά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Aνά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5295,7 +5354,8 @@
             "sourceText": "Niacin/Vitamin B3 (as nicotinamide) 500 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5318,7 +5378,8 @@
             "sourceText": "Magnesium (as magnesium bisglycinate, magnesium citrate, magnesium malate) -127 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5445,7 +5506,8 @@
             "sourceText": "Streptococcus thermophilus"
           }
         ],
-        "otherIngredients": "REVIEW: The two language pages place 140 mg beside different bacterial strains. No strain mass is inferred; the blend reports 40 billion live organisms, not a separately specified CFU basis.\n\nLabel serving source: Διατροφικές πληροφορίες - Aνά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "REVIEW: The two language pages place 140 mg beside different bacterial strains. No strain mass is inferred; the blend reports 40 billion live organisms, not a separately specified CFU basis.\n\nLabel serving source: Διατροφικές πληροφορίες - Aνά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5454,7 +5516,7 @@
         "name": "Pure D3",
         "brand": "Natural Doctor",
         "formula": "Web label 2026-09-10 · Greece",
-        "serving": "1 drop",
+        "serving": "Liquid: 1 drop (mL per drop not disclosed)",
         "source": "https://naturaldoctor.gr/el/catalogue/pure-d3-25/\nhttps://naturaldoctor.gr/en/catalogue/pure-d3-25/",
         "reviewedOn": "2026-09-10",
         "verified": false,
@@ -5468,7 +5530,8 @@
             "sourceText": "Vitamin D3 (as cholecalciferol) 2000 IU"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Aνά μία σταγόνα\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Aνά μία σταγόνα\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Facts are per one drop. The source does not specify mL per drop; bottle volume is not a drop-size measurement. Use the supplied dropper; do not infer drops per mL."
       }
     },
     {
@@ -5539,7 +5602,8 @@
             "sourceText": "Vitamin B6 (as Pyridoxine HCl) 2 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - ανά δόση (4 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - ανά δόση (4 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 4 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5586,7 +5650,8 @@
             "sourceText": "Vitamin D3 (as cholecalciferol) 2000 IU"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Α νά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Α νά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -5610,11 +5675,11 @@
           },
           {
             "name": "Magnesium",
-            "form": "",
+            "form": "Magnesium bisglycinate and magnesium citrate; nutrient contributions shown separately",
             "category": "mineral",
             "amount": "58",
             "unit": "mg",
-            "sourceText": "Magnesium 58 mg"
+            "sourceText": "Magnesium 58 mg\nForm clarification from the linked product ingredient list: Magnesium bisglycinate and magnesium citrate; nutrient contributions shown separately. Nutrient amount unchanged."
           },
           {
             "name": "magnesium bisglycinate",
@@ -5810,11 +5875,11 @@
           },
           {
             "name": "Vitamin E",
-            "form": "",
+            "form": "D-alpha-tocopherol and natural mixed tocopherols",
             "category": "vitamin",
             "amount": "12",
             "unit": "mg",
-            "sourceText": "Vitamin Ε 12 mg"
+            "sourceText": "Vitamin Ε 12 mg\nForm clarification from the linked product ingredient list: D-alpha-tocopherol and natural mixed tocopherols. Nutrient amount unchanged."
           },
           {
             "name": "D-alpha-tocopherol",
@@ -5866,11 +5931,11 @@
           },
           {
             "name": "Vitamin B3",
-            "form": "",
+            "form": "Nicotinamide and nicotinic acid",
             "category": "vitamin",
             "amount": "7",
             "unit": "mg",
-            "sourceText": "Vitamin Β3 7 mg"
+            "sourceText": "Vitamin Β3 7 mg\nForm clarification from the linked product ingredient list: Nicotinamide and nicotinic acid. Nutrient amount unchanged."
           },
           {
             "name": "Nicotinamide",
@@ -5962,11 +6027,11 @@
           },
           {
             "name": "Choline bitartrate",
-            "form": "",
+            "form": "Choline bitartrate",
             "category": "other",
             "amount": "1",
             "unit": "mg",
-            "sourceText": "Bitartrate choline 1 mg"
+            "sourceText": "Bitartrate choline 1 mg\nChemical identity is stated in the ingredient name."
           },
           {
             "name": "Inositol",
@@ -6065,7 +6130,8 @@
             "sourceText": "Vitamin Β12 (hydroxycobalamin) 0.0066 mg"
           }
         ],
-        "otherIngredients": "REVIEW: Beta-carotene is labelled 1.4 mg with an RE qualifier; mass versus retinol-equivalent basis is unclear. Quantity withheld.\n\nLabel serving source: Διατροφικές πληροφορίες - Aνά δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "REVIEW: Beta-carotene is labelled 1.4 mg with an RE qualifier; mass versus retinol-equivalent basis is unclear. Quantity withheld.\n\nLabel serving source: Διατροφικές πληροφορίες - Aνά δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -6088,7 +6154,8 @@
             "sourceText": "Selenium (as L-selenomethionine) 200 μg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα )\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -6135,7 +6202,8 @@
             "sourceText": "Grape (Vitis vinifera) seed extract 150mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (6 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (6 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 6 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -6158,7 +6226,8 @@
             "sourceText": "L-glutathione (reduced form) (as Setria®) -1000 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -6237,7 +6306,8 @@
             "sourceText": "Griffonia simplicifolia seed extract [standardized to contain 20% 5-HTP] 25 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -6260,7 +6330,8 @@
             "sourceText": "Taurine 2000 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (4 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (4 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 4 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -6307,7 +6378,8 @@
             "sourceText": "Ginger (Zingiber officinale) root powder - 50 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -6346,7 +6418,8 @@
             "sourceText": "L-Lysine 176 mg"
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (2 κάψουλες)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 2 capsules, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     },
     {
@@ -6362,14 +6435,15 @@
         "ingredients": [
           {
             "name": "Zinc",
-            "form": "",
+            "form": "Zinc picolinate (identity stated in product name)",
             "category": "mineral",
             "amount": "22",
             "unit": "mg",
-            "sourceText": "Zinc - 22mg"
+            "sourceText": "Zinc - 22mg\nForm clarification from the linked product ingredient list / product name: Zinc picolinate (identity stated in product name). Nutrient amount unchanged."
           }
         ],
-        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation."
+        "otherIngredients": "Label serving source: Διατροφικές πληροφορίες - Ανά δόση (1 κάψουλα)\n\nOnly ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.\n\nWeb transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.",
+        "servingNotes": "Nutrition values apply to 1 capsule, not automatically to one capsule/tablet or the prescribed daily dose. Unit weight is not required for counting intact capsules/tablets; no powder-weight conversion is inferred."
       }
     }
   ]

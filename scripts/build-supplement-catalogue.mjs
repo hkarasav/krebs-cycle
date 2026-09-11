@@ -1,6 +1,7 @@
 // Deterministic transcription of the public labels collected into ignored work/.
 // Never use this output without reviewing parsing failures and label disagreements.
 import { readFile, writeFile } from 'node:fs/promises';
+import { clarifyCatalogue, clarificationVersion } from './supplement-label-clarifications.mjs';
 const source = JSON.parse(await readFile('work/supplement-labels/sources.json', 'utf8'));
 const version = '2026-09-10';
 const latin = s => s.replace(/[ΑΒΕΚΝΙ]/g, c => ({Α:'A',Β:'B',Ε:'E',Κ:'K',Ν:'N',Ι:'I'}[c]));
@@ -107,5 +108,7 @@ const products=source.products.map(p=>{
   return {key:(nd?'nd-':'mt-')+id,data:{name:p.name,brand:p.brand,formula:'Web label '+version+' · '+(nd?'Greece':'Swiss store / English'),serving,source:[p.url,p.englishUrl].filter(Boolean).join('\n'),reviewedOn:version,verified:false,ingredients,otherIngredients:[...new Set(notes),'Label serving source: '+header,nd?'Only ingredients published in the facts section are transcribed. Check the physical label for complete excipients/allergens.':'Store ingredient list (includes unquantified ingredients/excipients): '+p.ingredientsText,'Web transcription only; not package-verified. Parent/blend totals and named components overlap: do not add them together. No dosage, interaction or allergy-safety recommendation.'].join('\n\n')}};
 });
 if(warnings.length)throw new Error('Unparsed label lines:\n'+warnings.join('\n'));
-await writeFile('work/supplement-labels/catalogue.json',JSON.stringify({version,listingSources:source.listings,products},null,2)+'\n');
+const formsClarified = clarifyCatalogue(products);
+await writeFile('work/supplement-labels/catalogue.json',JSON.stringify({version,clarificationVersion,listingSources:source.listings,products},null,2)+'\n');
+console.log({formsClarified});
 console.log(JSON.stringify({products:products.length,ingredients:products.reduce((n,p)=>n+p.data.ingredients.length,0),unknown:products.flatMap(p=>p.data.ingredients).filter(i=>!i.amount).length,reviewProducts:products.filter(p=>p.data.otherIngredients.includes('REVIEW:')).map(p=>p.data.name)},null,2));

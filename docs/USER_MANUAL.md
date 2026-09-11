@@ -1,8 +1,8 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.29
+**Manual version:** 1.31
 
-**Last reviewed:** 10 September 2026
+**Last reviewed:** 11 September 2026
 
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
@@ -656,6 +656,12 @@ If an earlier “improved” result now says **Range needed for classification**
 
 The timeline is showing fictional data, either because demonstration mode is active or fewer than two real examinations are saved. Save and load real examinations before creating a clinical handoff. No saved examination is changed by this safeguard.
 
+### I cannot reach the bottom of an examination section
+
+In **Review current examination** / **Enter laboratory results**, sections **1**, **2** and **3** share one scrollable examination panel. Expand a section, then scroll inside the panel with the mouse wheel, trackpad or touch to reach its remaining fields, measurements and Save button. You can also focus the panel with Tab and use Page Down/Page Up. The page behind the dialog stays locked while the dialog is open. The same scrolling works with several sections expanded, enlarged text and short windows.
+
+The examination has a dedicated visible blue scroll handle on its right edge, with up/down buttons. Drag the handle down or press the down button to move through the whole form to the Save button, even if your browser hides its native scrollbar. The handle follows mouse-wheel scrolling and adjusts when sections expand or collapse. Keyboard users can Tab to **Examination scroll position** and use the arrow keys, Home or End. These controls only move the view; they do not change or save examination data. Only section 2 can be open, or all three sections can be open together. If you are still seeing an older layout after an update, finish or save any unsaved work before reloading the page.
+
 ### My examination will not save because of measurement fields
 
 Read the correction message above the examination form. Replace non-numeric text in result, range, target, or reported-limit fields with the numerical value printed by the laboratory. Both `1.5` and `1,5` are accepted. If the report uses a non-numeric state such as below detection limit, select the matching **Result state** and enter only the numerical reported limit, when one is supplied. Confirm that each completed low endpoint is less than or equal to its high endpoint, then save again.
@@ -714,7 +720,18 @@ Opening **Treatment & response** automatically imports the 10 September 2026 sto
 
 These are web-label transcriptions, not package-verified formulas. Confirm the exact product, serving and formulation before use. Open **Original source / transcription notes** beside an ingredient and read **Other ingredients, allergens and label cautions**. Conflicting quantities, ambiguous units and undisclosed blend-component amounts stay blank, not zero. Published percentage daily values are not used to reconstruct doses. Eleven products have explicit review notes. Ingredient names and source notes retain their source language; controls are bilingual. Excipients and other unquantified ingredients retained in the source paragraph are not automatically included in numerical exposure totals. The catalogue is not an allergy or interaction checker.
 
-The import does not add prescriptions or treatment periods. Existing entries and saved cycle snapshots are not overwritten. Products you edit or delete are not reset or restored when you reload this catalogue version. Manually created entries are kept separately even if they describe the same product; review duplicates before selecting a formula. This is a dated one-time import, not live synchronisation with either store. No examination or treatment data is sent to the stores.
+The import does not add prescriptions or treatment periods. The form-and-serving clarification updates previously imported, **unedited** products once. Products you edit or delete are not reset or restored. Manually created entries are kept separately even if they describe the same product; review duplicates before selecting a formula. Saved cycle snapshots remain unchanged, including their original serving descriptions. This is a dated catalogue with a one-time correction, not live synchronisation with either store. No examination or treatment data is sent to the stores.
+
+### Understand forms and label servings
+
+The catalogue list displays each product's serving, and the treatment editor repeats it beside the intake fields. **Serving explanation / source** records the basis and any uncertainty; it is saved with new treatment snapshots and shown in reports. **One label serving** is the denominator for ingredient amounts, not necessarily one pill or the doctor's daily prescription. For example, two capsules may equal one serving. Powder serving weights include the whole powder, not just the active nutrients. Magnesium amount means labelled magnesium, not an equal mass of magnesium citrate.
+
+- **My Calmag powder:** magnesium citrate and calcium citrate; half scoop is 1.2 g, with a full scoop calculated as 2.4 g. This weight comes from the [Italian manufacturer page for MY11](https://meetab.it/it/per-lo-stress/11-integratore-magnesio-my-calmag.html), whose nutrient panel matches the Swiss page. Confirm the market formulation and supplied scoop on the package.
+- **My Calmag Tablets:** one tablet per label serving; not interchangeable with a scoop. Magnesium and calcium are citrate salts.
+- **My Immuno powder:** half scoop is 1.5 g, calculated from the stated full scoop of 3 g. **My Gastro powder:** one scoop is 3 g.
+- Other products retain their explicit capsule, tablet, sachet, scoop, drop or mL basis. A missing drop volume is not guessed from bottle size. Intact tablets/capsules are counted without inventing their gram weight.
+
+130 form details were added from the published ingredient lists or explicit chemical names. A blank chemical-form field means the source does not establish it; it does not make forms interchangeable. Conflicting spelling, such as the My Relax magnesium entry, remains unresolved. Do not assume a salt from an ingredient's usual commercial form. If an edited product still has old details, check and correct your private copy against its linked label; automatic correction deliberately preserves your edits. A historical cycle continues to show its saved formula, not the corrected live catalogue.
 
 To add a missing product or correct your private copy:
 
