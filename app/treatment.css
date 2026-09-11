@@ -19,6 +19,15 @@
 .treatment-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 16px; }
 .treatment-record { display: block; width: 100%; text-align: left; margin-top: 12px; overflow-wrap: anywhere; }
 .treatment-record small { display: block; font-size: .85rem; color: var(--ink-soft); }
+.treatment-record-product { display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: center; gap: 12px; }
+.supplement-photo-thumb { display: grid; place-items: center; width: 68px; height: 80px; border-radius: 8px; background: #fff; overflow: hidden; }
+.supplement-photo-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.supplement-photo { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin: 0 0 24px; }
+.supplement-photo-frame { width: 240px; max-width: 100%; height: 240px; display: grid; place-items: center; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+.supplement-photo-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.supplement-photo figcaption { flex: 1 1 200px; font-size: .875rem; color: var(--ink-soft); }
+.supplement-photo figcaption a { color: var(--blue); text-decoration: underline; }
+.supplement-photo-missing { padding: 6px; font-size: .8rem; line-height: 1.4; color: #465160; text-align: center; }
 .treatment-entry { background: var(--paper); padding: 16px; border: 1px solid var(--line); border-radius: 8px; margin: 16px 0; }
 .treatment-notice { padding: 16px 20px; border-left: 3px solid var(--amber); background: var(--amber-soft); }
 .treatment-preserve { white-space: pre-wrap; }

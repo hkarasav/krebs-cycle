@@ -45,6 +45,36 @@ test('treatment workflow is documented in both manuals and linked from the explo
   assert.ok(el.includes('Διευκρίνιση μερίδας / πηγή'));
 });
 
+test('supplement photos are sourced, local, identity-matched and documented in both languages', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../data/supplement-photos.json', import.meta.url), 'utf8'));
+  const catalogue = JSON.parse(await readFile(new URL('../data/store-supplements.json', import.meta.url), 'utf8'));
+  const component = await readFile(new URL('../app/components/SupplementPhoto.tsx', import.meta.url), 'utf8');
+  const workspace = await readFile(new URL('../app/components/TreatmentWorkspace.tsx', import.meta.url), 'utf8');
+  const en = await readFile(new URL('../docs/USER_MANUAL.md', import.meta.url), 'utf8');
+  const el = await readFile(new URL('../docs/USER_MANUAL_EL.md', import.meta.url), 'utf8');
+  assert.equal(manifest.photos.length + manifest.missing.length, catalogue.products.length);
+  assert.deepEqual(manifest.missing.map(p => p.key), ['nd-84']);
+  assert.equal(new Set(manifest.photos.map(p => p.key)).size, manifest.photos.length);
+  for (const photo of manifest.photos) {
+    const product = catalogue.products.find(p => p.key === photo.key);
+    assert.ok(product, photo.key);
+    for (const field of ['name', 'brand', 'formula']) assert.equal(photo[field], product.data[field]);
+    assert.equal(photo.catalogueSource, product.data.source);
+    assert.equal(photo.sourcePage, product.data.source.match(/https:\/\/\S+/)[0]);
+    assert.match(photo.src, /^\/supplement-photos\/(nd|mt)-\d+\.(png|jpg|webp)$/);
+    assert.ok(['naturaldoctor.gr', 'www.naturaldoctor.gr', 'meetabstore.ch', 'www.meetabstore.ch'].includes(new URL(photo.imageSourceUrl).hostname));
+    const bytes = await readFile(new URL('../public' + photo.src, import.meta.url));
+    assert.ok(bytes.length > 1000 && bytes.length < 5_000_000, photo.key);
+  }
+  assert.ok(component.includes('loading="lazy"'));
+  assert.ok(component.includes('onError='));
+  assert.ok(component.includes('Photo unavailable'));
+  assert.ok(workspace.includes('<SupplementPhoto product={p} />'));
+  assert.ok(en.includes('### Product photographs'));
+  assert.ok(el.includes('### Φωτογραφίες προϊόντων'));
+  assert.ok(en.includes('not image files'));
+});
+
 test("ships the MitoTrace explorer instead of the starter preview", async () => {
   const [
     component,
@@ -306,7 +336,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.31/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.32/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -385,7 +415,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.31/);
+  assert.match(userManual, /Manual version:\*\* 1\.32/);
   assert.match(userManual, /Context recorded/);
   assert.match(userManual, /Matching/);
   assert.match(userManual, /only domains recorded at both selected examinations/);

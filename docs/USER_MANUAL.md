@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.31
+**Manual version:** 1.32
 
 **Last reviewed:** 11 September 2026
 
@@ -713,6 +713,16 @@ The button remains unavailable until the current examination has at least one ab
 ## Treatment & response
 
 Open **Treatment & response** from the main navigation. The workflow is **baseline examination → doctor-prescribed supplements and diet → reported actual intake → follow-up examination and report → next cycle**. Both English and Greek are supported. This is treatment documentation and descriptive follow-up, not a diagnostic or automated prescribing system.
+
+### Product photographs
+
+The 11 September 2026 collection includes **72 photos: 51 Natural Doctor and 21 Meetab**. Natural Doctor **Nattokinase 2.000 FU** remains without a photo because its official image link returned an access error; no substitute is used.
+
+In **Catalogue**, each matched shop product has a thumbnail. Select it to see a larger product photo, the official source-page link and the image retrieval date. Photos are stored with MitoTrace rather than loaded from the shops when you view your library. Opening a source link takes you to that external website. The images remain the property of their respective owners.
+
+Photo references are added once to matching existing catalogue records without changing ingredients, quantities, verification status or historical treatment snapshots. Deleted products are not restored. If the product name, brand, formulation or source no longer matches the imported entry, its photo is withheld. New manually entered products and catalogue entries without a matched photo show **Photo unavailable**; a failed image also shows this fallback. No similar-looking package is substituted. Historical snapshots are not retrofitted with current photos.
+
+Photos are identification aids, not proof of a formulation, serving size, ingredient amount or medical suitability. Packaging can change; always check the physical label. **Export saved records** includes photo references, not image files. Photos are not included in the text follow-up report. This is a collected image set, not live synchronisation with the shops.
 
 ### Build the persistent supplement catalogue
 

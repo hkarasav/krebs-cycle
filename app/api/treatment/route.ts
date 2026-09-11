@@ -2,6 +2,7 @@ import { getD1 } from '../../../db';
 import { validateSupplement, validatePlan, validatePlanDates, TREATMENT_ERRORS, type TreatmentPlan, type Supplement } from '../../../lib/treatment';
 import { normalizeMeasurementsForStorage, type DatasetPayload } from '../../../lib/metabolism';
 import catalogue from '../../../data/store-supplements.json';
+import { supplementPhotos, supplementPhotoVersion } from '../../../lib/supplement-photos';
 
 type Row = { id: string; kind: 'product' | 'plan'; payload_json: string; revision: number };
 function identity(request: Request) {
@@ -46,6 +47,27 @@ export async function GET(request: Request) {
     return json({ records: rows.slice(0, 100).map(decode), next: rows.length > 100 ? rows[99].id : null });
   } catch { return json({ error: 'unavailable' }, 503); }
 }
+
+async function importProductPhotos(ownerKey: string) {
+  if (!supplementPhotos.length) return 0;
+  const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ownerKey)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const marker = `catalogue:${supplementPhotoVersion}:${digest}`;
+  const db = getD1();
+  if (await db.prepare('SELECT id FROM treatment_records WHERE id = ? AND owner_key = ?').bind(marker, ownerKey).first()) return 0;
+  // Add only image metadata, never replace ingredients, edits, deleted products
+  // or historical plan snapshots. Exact identity guards prevent false matches.
+  const statements = supplementPhotos.map(photo => db.prepare(`UPDATE treatment_records
+    SET payload_json = json_set(payload_json, '$.photoKey', ?), revision = revision + 1
+    WHERE id = ? AND owner_key = ? AND kind = 'product'
+    AND json_extract(payload_json, '$.photoKey') IS NULL
+    AND json_extract(payload_json, '$.name') = ? AND json_extract(payload_json, '$.brand') = ?
+    AND json_extract(payload_json, '$.formula') = ? AND json_extract(payload_json, '$.source') = ?
+    AND NOT EXISTS (SELECT 1 FROM treatment_records WHERE id = ? AND owner_key = ?)`)
+    .bind(photo.key, `store:${photo.key}:${digest}`, ownerKey, photo.name, photo.brand, photo.formula, photo.catalogueSource, marker, ownerKey));
+  statements.push(db.prepare("INSERT OR IGNORE INTO treatment_records (id, owner_key, kind, payload_json, revision) VALUES (?, ?, 'catalogue-import', ?, 1)").bind(marker, ownerKey, JSON.stringify({ version: supplementPhotoVersion })));
+  const result = await db.batch(statements);
+  return result.slice(0, -1).reduce((count, r) => count + (r.meta.changes || 0), 0);
+}
 export async function POST(request: Request) {
   const owner = identity(request); if (!owner) return json({ error: 'signin' }, 401);
   // Reject cross-origin browser writes without disclosing account records.
@@ -53,7 +75,12 @@ export async function POST(request: Request) {
   try {
     const text = await request.text(); if (text.length > 200_000) return json({ error: 'large' }, 413);
     let body; try { body = JSON.parse(text); } catch { return json({ error: 'invalid' }, 400); }
-    if (body?.action === 'import-catalogue') return await importCatalogue(owner.key);
+    if (body?.action === 'import-catalogue') {
+      const imported = await importCatalogue(owner.key);
+      const photosAdded = await importProductPhotos(owner.key);
+      const counts = await imported.json() as { imported: number; clarified: number };
+      return json({ ...counts, photosAdded });
+    }
     if (!body || typeof body !== 'object' || !['product','plan'].includes(body.kind) || typeof body.id !== 'string' || body.id.length > 100 || !body.id || !Number.isInteger(body.revision) || body.revision < 0) return json({ error: 'invalid' }, 400);
     const db = getD1();
     const existing = await db.prepare('SELECT id, kind, payload_json, revision FROM treatment_records WHERE owner_key = ? AND id = ?').bind(owner.key, body.id).first<Row>();

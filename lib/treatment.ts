@@ -1,11 +1,12 @@
 import { METABOLITES, measuredNumericValue, measurementStatus, parseLocalizedNumber, type DatasetPayload } from './metabolism';
 import { comparisonQuality, historyContextIssues } from './longitudinal';
 import { validSampleDate } from './examination-validation';
+import { getSupplementPhoto } from './supplement-photos';
 
 export const INGREDIENT_CATEGORIES = ['vitamin', 'mineral', 'lipid', 'amino-acid', 'botanical', 'other'] as const;
 export const INGREDIENT_UNITS = ['mg', 'g', 'mcg', 'IU', 'CFU', 'mL', 'other'] as const;
 export type Ingredient = { name: string; form: string; category: typeof INGREDIENT_CATEGORIES[number]; amount: string; unit: typeof INGREDIENT_UNITS[number]; sourceText?: string };
-export type Supplement = { name: string; brand: string; formula: string; serving: string; servingNotes?: string; source: string; reviewedOn: string; verified: boolean; ingredients: Ingredient[]; otherIngredients: string };
+export type Supplement = { name: string; brand: string; formula: string; serving: string; servingNotes?: string; source: string; reviewedOn: string; verified: boolean; ingredients: Ingredient[]; otherIngredients: string; photoKey?: string };
 export type TreatmentEntry = { lineId: string; productId: string; product?: Supplement; prescribed: string; actual: string; daysPerWeek: string; start: string; end: string; notes: string };
 export type TreatmentPlan = { name: string; baselineId: string; followupId: string; clinician: string; diet: string; dietActual: string; events: string; entries: TreatmentEntry[]; baseline?: DatasetPayload; followup?: DatasetPayload };
 export type TreatmentRecord<T = Supplement | TreatmentPlan> = { id: string; kind: 'product' | 'plan'; revision: number; data: T };
@@ -42,6 +43,10 @@ export function validateSupplement(value: unknown): Supplement {
     }) };
   const keys = result.ingredients.map(i => JSON.stringify([keyText(i.name), keyText(i.form), i.category, ['mg','g','mcg'].includes(i.unit) ? 'mass' : i.unit]));
   if (new Set(keys).size !== keys.length) fail('invalid');
+  if (p.photoKey !== undefined) {
+    const photoKey = str(p.photoKey, false, 100);
+    if (getSupplementPhoto({ ...result, photoKey })) result.photoKey = photoKey;
+  }
   return result;
 }
 export function validatePlan(value: unknown): TreatmentPlan {

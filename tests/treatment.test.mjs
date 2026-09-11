@@ -23,6 +23,7 @@ const vite = await createServer({ appType: 'custom', configFile: false, logLevel
 const logic = await vite.ssrLoadModule('/lib/treatment.ts');
 const api = await vite.ssrLoadModule('/app/api/treatment/route.ts');
 const catalogue = JSON.parse(await readFile(new URL('../data/store-supplements.json', import.meta.url), 'utf8'));
+const photos = await vite.ssrLoadModule('/lib/supplement-photos.ts');
 after(async () => { await vite.close(); sqlite.close(); delete globalThis.__treatmentTestD1; });
 const product = () => ({ name:'Label A', brand:'Test manufacturer', formula:'2026 label', serving:'2 capsules', source:'Synthetic test label', reviewedOn:'2026-09-10', verified:true, otherIngredients:'', ingredients:[{name:'Vitamin C',form:'ascorbic acid',category:'vitamin',amount:'100',unit:'mg'}] });
 const context = {specimenType:'blood',laboratoryMethod:'LC-MS',collectionKind:'fasting',collectionTime:'08:00',fastingHours:'8',exercise:'none',recentIllness:'none',medicationContext:'none'};
@@ -116,7 +117,7 @@ test('label clarification updates old untouched imports but preserves edits, del
   insert.run('historical-cycle',owner,'plan',snapshot,1);
   let response=await api.POST(request('POST',{action:'import-catalogue'},owner));assert.equal(response.status,200);assert.equal((await response.json()).clarified,1);
   let records=(await (await api.GET(request('GET',null,owner))).json()).records;
-  assert.equal(records.length,3);assert.equal(records.find(r=>r.id===id).revision,2);
+  assert.equal(records.length,3);assert.equal(records.find(r=>r.id===id).revision,3);
   assert.equal(records.find(r=>r.id===id).data.ingredients.find(i=>i.name==='Magnesium').form,'Magnesium citrate');
   assert.equal(records.find(r=>r.id===editedId).data.name,'My manually corrected label');
   assert.equal(records.find(r=>r.id==='historical-cycle').data.entries[0].product.serving,'1/2 medium scoop');
@@ -129,11 +130,46 @@ test('one-time catalogue import is private, hides bookkeeping, and never overwri
   let records=(await (await api.GET(request('GET',null,owner))).json()).records;assert.equal(records.length,73);assert.ok(records.every(r=>r.kind==='product'));
   const changed=records[0],removed=records[1]; changed.data.name='My package correction';
   assert.equal((await api.POST(request('POST',changed,owner))).status,200);
-  assert.equal((await api.DELETE(request('DELETE',null,owner,'?id='+removed.id+'&revision=1'))).status,200);
+  assert.equal((await api.DELETE(request('DELETE',null,owner,'?id='+removed.id+'&revision='+removed.revision))).status,200);
   response=await api.POST(request('POST',{action:'import-catalogue'},owner));assert.equal((await response.json()).imported,0);
   records=(await (await api.GET(request('GET',null,owner))).json()).records;assert.equal(records.length,72);assert.equal(records.find(r=>r.id===changed.id).data.name,'My package correction');assert.ok(!records.some(r=>r.id===removed.id));
   assert.deepEqual((await (await api.GET(request('GET',null,'catalogue-other'))).json()).records,[]);
   response=await api.POST(request('POST',{action:'import-catalogue'},'catalogue-other'));assert.equal((await response.json()).imported,73);
   const other=(await (await api.GET(request('GET',null,'catalogue-other'))).json()).records;assert.ok(!other.some(r=>r.id===changed.id));
   response=await api.POST(new Request('https://example.test/api/treatment',{method:'POST',body:JSON.stringify({action:'import-catalogue'})}));assert.equal(response.status,401);
+});
+
+test('photo backfill adds only metadata, preserves edits and snapshots, and does not resurrect deletions', async () => {
+  const owner = 'photo-owner', digest = createHash('sha256').update(owner).digest('hex');
+  const original = structuredClone(catalogue.products.find(p => p.key === 'mt-17').data);
+  const id = 'store:mt-17:' + digest;
+  const changed = { ...original, ingredients: original.ingredients.map(i => ({ ...i, amount: '123' })) };
+  const insert = sqlite.prepare('INSERT INTO treatment_records (id,owner_key,kind,payload_json,revision) VALUES (?,?,?,?,?)');
+  insert.run('catalogue:' + catalogue.version + ':' + digest, owner, 'catalogue-import', '{}', 1);
+  insert.run('catalogue:' + catalogue.clarificationVersion + ':' + digest, owner, 'catalogue-import', '{}', 1);
+  insert.run(id, owner, 'product', JSON.stringify(changed), 8);
+  insert.run('store:mt-30:' + digest, owner, 'product', JSON.stringify({ ...original, name: 'Different package' }), 4);
+  const historical = JSON.stringify({ ...plan(), entries: [{ ...entry(), product: original }] });
+  insert.run('photo-historical', owner, 'plan', historical, 1);
+  const result = await (await api.POST(request('POST', { action: 'import-catalogue' }, owner))).json();
+  assert.equal(result.photosAdded, 1);
+  const row = sqlite.prepare('SELECT payload_json,revision FROM treatment_records WHERE id = ?').get(id);
+  assert.equal(row.revision, 9);
+  assert.deepEqual(JSON.parse(row.payload_json), { ...changed, photoKey: 'mt-17' });
+  assert.equal(sqlite.prepare('SELECT payload_json FROM treatment_records WHERE id = ?').get('photo-historical').payload_json, historical);
+  assert.equal(JSON.parse(sqlite.prepare('SELECT payload_json FROM treatment_records WHERE id = ?').get('store:mt-30:' + digest).payload_json).photoKey, undefined);
+  assert.equal((await (await api.POST(request('POST', { action: 'import-catalogue' }, owner))).json()).photosAdded, 0);
+  assert.equal((await (await api.GET(request('GET', null, owner))).json()).records.length, 3);
+});
+
+test('photo validation only retains exact product matches and never changes clinical content', () => {
+  const p = { ...catalogue.products.find(p => p.key === 'mt-17').data, photoKey: 'mt-17' };
+  assert.equal(logic.validateSupplement(p).photoKey, 'mt-17');
+  assert.equal(photos.getSupplementPhoto(p).key, 'mt-17');
+  for (const field of ['name', 'brand', 'formula', 'source']) {
+    assert.equal(logic.validateSupplement({ ...p, [field]: 'Changed identity' }).photoKey, undefined);
+    assert.equal(photos.getSupplementPhoto({ ...p, [field]: 'Changed identity' }), undefined);
+  }
+  assert.equal(logic.validateSupplement({ ...p, photoKey: 'https://tracker.test/image' }).photoKey, undefined);
+  assert.equal(logic.validateSupplement({ ...p, photoKey: 'nd-25' }).photoKey, undefined);
 });
