@@ -48,6 +48,43 @@ test("incomplete and invalid combination inputs never establish a pair", () => {
   d.measurements.epa.value = "2";
   assert.equal(buildMarkerCombinationGuide(d)[0].state, "absent");
 });
+
+test("combination rules require the bound for their requested direction", () => {
+  const d = pairDataset();
+  delete d.measurements.epa.low;
+  assert.equal(buildMarkerCombinationGuide(d)[0].state, "incomplete");
+  d.measurements.epa.low = "2";
+  delete d.measurements.epa.high;
+  assert.equal(buildMarkerCombinationGuide(d)[0].state, "matched");
+  d.measurements.lactate = {value:"5",unit:"mmol/L",low:"1",high:""};
+  d.measurements.pyruvate = {value:"5",unit:"mmol/L",low:"1",high:"4"};
+  assert.equal(buildMarkerCombinationGuide(d)[2].state, "incomplete");
+  d.measurements.lactate.high = "4";
+  d.measurements.lactate.low = "";
+  assert.equal(buildMarkerCombinationGuide(d)[2].state, "matched");
+});
+
+test("individual EPA/DHA cards and briefs share combination context safeguards", () => {
+  const d = pairDataset();
+  for (const context of [{}, {specimenType:"Urine",laboratoryMethod:"GC-MS"}, {specimenType:"Plasma",laboratoryMethod:" "}]) {
+    d.sampleContext = context;
+    for (const basis of ["lab", "doctor"]) {
+      d.measurements.epa.doctorLow = "2";
+      d.measurements.dha.doctorLow = "2";
+      const items = buildFoodDiscussionGuide(d, basis);
+      assert.equal(items.length, 2);
+      for (const item of items) {
+        assert.equal(item.tier, "context-first");
+        assert.deepEqual(item.foodOptions, [{label:COMBINATION_COPY.withheld}]);
+      }
+      const brief = buildFoodDiscussionBrief(d,basis,items,"unrestricted",[],"2026-09-12");
+      assert.match(brief, /Food examples withheld/);
+      assert.doesNotMatch(brief, /sources such as salmon|Replace a processed-meat/);
+    }
+  }
+  d.sampleContext = {specimenType:"Serum",laboratoryMethod:"Test"};
+  assert.ok(buildFoodDiscussionGuide(d,"lab").every(x=>x.tier==="food-options"));
+});
 test("combination food examples require blood context and obey food-fit filters", () => {
   const d = pairDataset();
   const item = buildMarkerCombinationGuide(d)[0];

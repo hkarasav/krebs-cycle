@@ -1,7 +1,7 @@
 import { getMetaboliteInterpretation } from "./interpretations";
 import { historyContextIssues } from "./longitudinal";
 import { validSampleDate } from "./examination-validation";
-import { buildMarkerCombinationGuide, COMBINATION_COPY } from "./marker-combinations";
+import { buildMarkerCombinationGuide, COMBINATION_COPY, hasOmega3FoodContext } from "./marker-combinations";
 import {
   METABOLITES,
   measurementStatus,
@@ -390,7 +390,10 @@ export function buildFoodDiscussionGuide(
     const status = measurementStatus(measurement, basis);
     if (status !== "high" && status !== "low") return [];
     const interpretation = getMetaboliteInterpretation(definition);
-    const targeted = targetedRule(definition.id, status);
+    let targeted = targetedRule(definition.id, status);
+    if (targeted && ["epa", "dha"].includes(definition.id) && !hasOmega3FoodContext(dataset)) {
+      targeted = { ...targeted, tier: "context-first", foodOptions: [{ label: COMBINATION_COPY.withheld }] };
+    }
     const history = metaboliteHistory(dataset, isDemo ? [] : datasets, definition.id, basis);
     const contextChecks = buildFoodContextChecks(dataset, definition.id, basis, history.history);
     const fallback: TargetedRule = {

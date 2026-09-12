@@ -44,6 +44,23 @@ test('mass conversion and repeated ingredients preserve unknown amounts and sepa
   p.entries[1].product.ingredients[0].unit='IU';assert.equal(logic.ingredientExposure(p).totals.length,2);
   p.entries[1].product.ingredients[0].unit='mg';p.entries[1].product.ingredients[0].form='different form';assert.equal(logic.ingredientExposure(p).totals.length,2);
 });
+
+test('known zero intake remains zero despite unknown label amounts or frequency', () => {
+  for (const unit of ['mg','IU','other']) {
+    const p=plan();p.entries[0].actual='0';p.entries[0].product.ingredients[0].amount='';p.entries[0].product.ingredients[0].unit=unit;
+    const r=logic.ingredientExposure(p);
+    assert.equal(r.totals[0].total,0);assert.equal(r.totals[0].unknown,false);assert.equal(r.unknownEntries,0);
+    p.entries[0].actual='';p.entries[0].daysPerWeek='0';
+    assert.equal(logic.ingredientExposure(p).totals[0].unknown,false);
+    assert.equal(logic.ingredientExposure(p).unknownEntries,0);
+    p.entries[0].daysPerWeek='7';
+    assert.equal(logic.ingredientExposure(p).totals[0].unknown,true);
+  }
+  const p=plan();const stopped={...entry(),lineId:'stopped',productId:'stopped',actual:'0',product:product()};
+  stopped.product.ingredients[0].amount='';p.entries.push(stopped);
+  let r=logic.ingredientExposure(p);assert.equal(r.totals[0].total,1000);assert.equal(r.totals[0].unknown,false);
+  p.entries[0].actual='';r=logic.ingredientExposure(p);assert.equal(r.totals[0].unknown,true);
+});
 test('validation rejects negative doses, overlapping periods, impossible dates and reversed examinations', () => {
   const p=plan();p.entries[0].actual='-1';assert.throws(()=>logic.validatePlan(p),/number/);
   p.entries[0].actual='0';assert.equal(logic.validatePlan(p).entries[0].actual,'0');

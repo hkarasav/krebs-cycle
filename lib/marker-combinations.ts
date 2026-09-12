@@ -73,6 +73,11 @@ export const MARKER_COMBINATION_RULES: Rule[] = [
   },
 ];
 
+export function hasOmega3FoodContext(dataset: DatasetPayload) {
+  const sample = dataset.sampleContext;
+  return ["blood", "serum", "plasma", "whole blood", "red blood cells"].includes(sample?.specimenType?.trim().toLowerCase() ?? "") && Boolean(sample?.laboratoryMethod?.trim());
+}
+
 export function buildMarkerCombinationGuide(dataset: DatasetPayload) {
   return MARKER_COMBINATION_RULES.map(rule => {
     const observations = rule.requires.map(([id, expected]) => {
@@ -81,6 +86,7 @@ export function buildMarkerCombinationGuide(dataset: DatasetPayload) {
       const low = parseLocalizedNumber(bounds[0]);
       const high = parseLocalizedNumber(bounds[1]);
       const valid = Boolean(m?.unit?.trim()) && bounds.some(s => s.trim()) &&
+        (expected === "low" ? low !== null : high !== null) &&
         bounds.every(s => !s.trim() || parseLocalizedNumber(s) !== null) &&
         !(low !== null && high !== null && low > high);
       const status = valid ? measurementStatus(m, "lab") : "unscored";
@@ -91,8 +97,7 @@ export function buildMarkerCombinationGuide(dataset: DatasetPayload) {
     });
     const state: "incomplete" | "matched" | "absent" = observations.some(o => o.status === "unscored") ? "incomplete" :
       observations.every(o => o.status === o.expected) ? "matched" : "absent";
-    const sample = dataset.sampleContext;
-    const bloodContext = ["blood", "serum", "plasma", "whole blood", "red blood cells"].includes(sample?.specimenType?.trim().toLowerCase() ?? "") && Boolean(sample?.laboratoryMethod?.trim());
+    const bloodContext = hasOmega3FoodContext(dataset);
     return { ...rule, state, observations, tier: "food-options" as const,
       foodOptions: state === "matched" && bloodContext ? rule.foodOptions : [],
       foodWithheld: state === "matched" && rule.foodOptions.length > 0 && !bloodContext };

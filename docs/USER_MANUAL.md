@@ -1,8 +1,8 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.33
+**Manual version:** 1.34
 
-**Last reviewed:** 11 September 2026
+**Last reviewed:** 12 September 2026
 
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
@@ -402,6 +402,10 @@ Each expanded card shows:
 
 ### Reviewing marker combinations
 
+A low-direction combination requires a recorded lower laboratory limit for each low-direction marker; a high-direction marker requires an upper limit. The opposite limit alone cannot establish absence of the combination: the result is **Cannot assess: incomplete results**. A valid one-sided range is sufficient when it contains the required limit.
+
+Individual EPA/DHA food cards use the same blood-specimen and laboratory-method safeguard as the combination card. With unknown context or a urine specimen, they show **Context first** and withhold food examples, including in downloads and when doctor targets are selected. Record accurate context from the original report; do not change it merely to unlock foods.
+
 The **Marker combinations** section below **Food fit settings** reviews four pairs in the selected examination: low EPA + low DHA; high oxalate + low citrate; high lactate + high pyruvate; and high methylmalonate + low 5-MTHF. Expand a card to see each value, laboratory range and required direction. Status is **Combination observed**, **Combination not observed**, or **Cannot assess: incomplete results**. All required results must be numerical with units and valid laboratory ranges. A missing or non-quantified result is not normal or zero.
 
 These cards always use **laboratory ranges**, even with **Doctor target** selected. They never combine different visits and are independent of the individual-card search and filters. A co-occurrence is not a diagnosis, validated risk score or evidence of impaired Krebs-cycle efficiency. No match does not exclude disease; combinations outside this four-rule registry are not evaluated.
@@ -604,6 +608,8 @@ Check required label information, valid dates, non-negative amounts and actual d
 Save the cycle after linking follow-up to generate a report. Unsaved changes hide the previous report. If another tab changed the record, the app prevents overwriting it: copy any edits you need to keep, select **Reload library**, reopen the record and reconcile your changes. Storage errors retain the open editor's input; retry without navigating away.
 
 ### A treatment report does not calculate a numerical change
+
+For supplement ingredient totals, an explicitly recorded **0 actual servings** or **0 actual days/week** means zero intake for that period, even if the label quantity is unknown. This period does not mark the ingredient total incomplete or hide a known daily average. Other periods with genuinely unknown intake or ingredient amounts remain incomplete. Missing product formulas cannot produce ingredient-specific rows.
 
 Missing or different specimen type, method or applicable urine normalisation prevents numerical comparison, as do missing/different units or non-numerical detection states. Missing or changed laboratory limits prevent range-transition conclusions. Review the examination context with the laboratory or clinician; do not fill unknown details with guesses. Saved snapshots are deliberately not rewritten when source records change. Start a new cycle with corrected examinations when needed.
 

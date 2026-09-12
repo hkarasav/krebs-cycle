@@ -81,15 +81,19 @@ export function ingredientExposure(plan: TreatmentPlan) {
   for (const e of plan.entries) {
     const days = Math.max(0, Math.min(e.end ? day(e.end) : last, last) - Math.max(day(e.start), first) + 1);
     if (!days) continue;
-    const taken = amount(e.actual); if (taken === null || !e.product) unknownEntries++;
+    const taken = amount(e.actual), frequency = amount(e.daysPerWeek);
+    const noneTaken = taken === 0 || frequency === 0;
+    if (!noneTaken && (taken === null || !e.product)) unknownEntries++;
     for (const i of e.product?.ingredients ?? []) {
       const mass = ['g','mg','mcg'].includes(i.unit); const unit = mass ? 'mg' : i.unit;
       // Unknown forms and unspecified units cannot safely be merged across products.
       const key = JSON.stringify([keyText(i.name), keyText(i.form), i.category, unit, !i.form.trim() || unit === 'other' ? e.productId : '']);
       const row = totals.get(key) ?? { name: i.name, form: i.form, category: i.category, unit, total: 0, products: [], unknown: false, unverified: false };
       const a = amount(i.amount);
-      if (taken === null || a === null || unit === 'other') row.unknown = true;
-      else row.total += a * (i.unit === 'g' ? 1000 : i.unit === 'mcg' ? 0.001 : 1) * taken * Number(e.daysPerWeek.replace(',', '.')) / 7 * days;
+      if (!noneTaken) {
+        if (taken === null || frequency === null || a === null || unit === 'other') row.unknown = true;
+        else row.total += a * (i.unit === 'g' ? 1000 : i.unit === 'mcg' ? 0.001 : 1) * taken * frequency / 7 * days;
+      }
       row.unverified ||= !e.product?.verified;
       if (!row.products.includes(e.product!.name)) row.products.push(e.product!.name);
       totals.set(key, row);
