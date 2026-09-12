@@ -336,7 +336,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.32/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.33/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -415,7 +415,11 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.32/);
+  assert.match(userManual, /Manual version:\*\* 1\.33/);
+  assert.match(userManual, /Reviewing marker combinations/);
+  assert.match(userManual, /always use \*\*laboratory ranges\*\*/);
+  assert.match(userManual, /not a diagnosis, validated risk score/);
+  assert.match(foodPlanner, /buildMarkerCombinationGuide\(dataset\)/);
   assert.match(userManual, /Context recorded/);
   assert.match(userManual, /Matching/);
   assert.match(userManual, /only domains recorded at both selected examinations/);

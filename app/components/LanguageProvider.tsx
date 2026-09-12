@@ -1,7 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { GREEK_TRANSLATIONS } from "../../lib/greek-translations.generated";
+import { GREEK_TRANSLATIONS as BASE_GREEK_TRANSLATIONS } from "../../lib/greek-translations.generated";
+import { COMBINATION_TRANSLATIONS } from "../../lib/marker-combinations";
+const GREEK_TRANSLATIONS = { ...BASE_GREEK_TRANSLATIONS, ...COMBINATION_TRANSLATIONS };
 
 export type Language = "en" | "el";
 const LANGUAGE_KEY = "mitotrace-language";

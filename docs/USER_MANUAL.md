@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.32
+**Manual version:** 1.33
 
 **Last reviewed:** 11 September 2026
 
@@ -387,7 +387,7 @@ Bar height is relative within that metabolite only. Do not compare the height of
 
 ## 13. Using the food discussion planner
 
-The **Food guide** reviews every numerical result that is above or below the currently selected laboratory range or clinician target. It does not generate guidance for values without a usable selected range.
+The **Food guide** individual-marker cards review every numerical result that is above or below the currently selected laboratory range or clinician target. They do not generate guidance for values without a usable selected range. The separate **Marker combinations** review always uses laboratory ranges, as described below.
 
 Each expanded card shows:
 
@@ -399,6 +399,25 @@ Each expanded card shows:
 - a safety boundary; and
 - the authoritative evidence source or sources used; and
 - the date the curated evidence registry was reviewed.
+
+### Reviewing marker combinations
+
+The **Marker combinations** section below **Food fit settings** reviews four pairs in the selected examination: low EPA + low DHA; high oxalate + low citrate; high lactate + high pyruvate; and high methylmalonate + low 5-MTHF. Expand a card to see each value, laboratory range and required direction. Status is **Combination observed**, **Combination not observed**, or **Cannot assess: incomplete results**. All required results must be numerical with units and valid laboratory ranges. A missing or non-quantified result is not normal or zero.
+
+These cards always use **laboratory ranges**, even with **Doctor target** selected. They never combine different visits and are independent of the individual-card search and filters. A co-occurrence is not a diagnosis, validated risk score or evidence of impaired Krebs-cycle efficiency. No match does not exclude disease; combinations outside this four-rule registry are not evaluated.
+
+Matched cards explain **Evidence applicability**, **Before applying the evidence**, **Dietary discussion**, and **Research and guidance**:
+
+- EPA/DHA: general adult seafood guidance, not a dose to normalise laboratory values. Tagged food examples require a recorded blood specimen and method and follow Food fit settings. An unspecified/mixed specimen needs source-report review. No Omega-3 Index is calculated.
+- Oxalate/citrate: stone-prevention discussion only after a clinician reviews stone history and appropriate 24-hour urine testing. Spot organic-acid values cannot establish stone risk. Do not remove calcium or prescribe fluids/citrate from the panel.
+- Lactate/pyruvate: clinical and collection review, not a diet or vitamin prescription. No ratio is calculated and blood evidence is not applied diagnostically to urine.
+- Methylmalonate/5-MTHF: a safety prompt to review B12 and folate, not a validated combined deficiency test. Confirm appropriate blood tests and kidney/absorption context; do not self-treat with high-dose folate alone.
+
+Registry v1 was reviewed **11 September 2026**, using selected research and guidance within **2006–2026**, including the 2015 Mitochondrial Medicine Society consensus, 2018 AHA advisory, 2024 NICE B12 guideline, current EAU guidance and NIH fact sheets. It is not a systematic review of all studies or a clinically validated recommendation engine. Sources support the stated discussion and limitations, not the app's pair-matching algorithm. Existing individual-marker cards retain their separate review date.
+
+The downloaded discussion brief includes all four combination statuses and the matched explanations, filtered examples and citations, even if an individual-card filter is active. It can be downloaded when a lab-based combination is present even if the selected doctor targets produce no individual flags. Data stay in the existing browser workflow; no results are sent to a research or AI service. This review does not link a later change causally to a supplement or replace the Treatment & response report.
+
+If a combination cannot be assessed, verify both original results, units and laboratory limits. If food examples are withheld, verify the examination's specimen and method rather than selecting a different specimen merely to unlock suggestions. A critical laboratory alert or severe acute illness needs immediate medical attention; do not wait four or five months for the next dataset.
 
 ### How the complete timeline is used
 
@@ -696,7 +715,7 @@ The corresponding detail is blank in the current examination, or there is no sec
 
 ### Download discussion brief is unavailable
 
-The button remains unavailable until the current examination has at least one above- or below-range numerical result with a usable selected range. Record the result and its laboratory interval or clinician target, then review the food guide again.
+The button remains unavailable until the current examination has at least one above- or below-range numerical result with a usable selected range, or one observed laboratory-based marker combination. Record the results and their ranges, then review the food guide again.
 
 ### Export comparison CSV is unavailable
 

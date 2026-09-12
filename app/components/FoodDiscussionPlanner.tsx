@@ -10,6 +10,7 @@ import {
   type FoodHistoryKind,
 } from "../../lib/food-guidance";
 import type { DatasetPayload, RangeBasis } from "../../lib/metabolism";
+import { buildMarkerCombinationGuide, COMBINATION_COPY } from "../../lib/marker-combinations";
 import { createReportTranslation, matchesLocalizedSearch, useLanguage } from "./LanguageProvider";
 
 const FOOD_FIT_KEY = "mitotrace-food-fit";
@@ -51,6 +52,7 @@ export default function FoodDiscussionPlanner({
     () => buildFoodDiscussionGuide(dataset, rangeBasis, datasets, isDemo),
     [dataset, datasets, rangeBasis, isDemo],
   );
+  const combinations = useMemo(() => buildMarkerCombinationGuide(dataset), [dataset]);
   const compatibleOptions = useMemo(
     () => new Map(items.map((item) => [
       item.metaboliteId,
@@ -286,16 +288,53 @@ export default function FoodDiscussionPlanner({
         </div>
       </details>
 
+      <section className="marker-combinations" aria-labelledby="marker-combinations-title">
+        <h3 id="marker-combinations-title">{COMBINATION_COPY.heading}</h3>
+        <p>{COMBINATION_COPY.boundary}</p>
+        <p>{COMBINATION_COPY.scope}</p>
+        <div className="food-guidance-grid">
+          {combinations.map(combination => (
+            <details className="food-guidance-card tier-context-first" key={combination.id}>
+              <summary>
+                <div><strong>{combination.title}</strong><small>{COMBINATION_COPY[combination.state]}</small></div>
+              </summary>
+              <div className="food-guidance-body">
+                <ul>{combination.observations.map(observation => (
+                  <li key={observation.id}>
+                    <strong>{observation.name}</strong>: {observation.value || COMBINATION_COPY.unavailable}
+                    {observation.range && <> · {COMBINATION_COPY.lab}: {observation.range} · {observation.status}</>}
+                    <br />{COMBINATION_COPY.required}: {observation.expected}
+                  </li>
+                ))}</ul>
+                {combination.state === "matched" && <>
+                  <p>{combination.meaning}</p>
+                  <section><h4>{COMBINATION_COPY.applicability}</h4><p>{combination.evidence}</p></section>
+                  <section><h4>{COMBINATION_COPY.context}</h4><p>{combination.verify}</p></section>
+                  <section><h4>{COMBINATION_COPY.diet}</h4><p>{combination.foodWithheld ? COMBINATION_COPY.withheld : combination.diet}</p>
+                    <ul>{compatibleFoodOptions(combination, dietaryPattern, foodExclusions).map(option => <li key={option.label}>{option.label}</li>)}</ul>
+                  </section>
+                </>}
+                <section className="food-evidence-sources"><h4>{COMBINATION_COPY.source}</h4>
+                  {combination.sources.map(source => <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>)}
+                </section>
+              </div>
+            </details>
+          ))}
+        </div>
+        <p>{COMBINATION_COPY.noDiagnosis}</p>
+        <small>{COMBINATION_COPY.reviewed}</small>
+      </section>
+
       <div className="food-brief-actions">
         <div>
           <strong>Prepare for a clinical food discussion</strong>
-          <span>Includes every flagged card, its history, current Food fit filters, verification questions, safety notes and evidence links.</span>
+          <span>{COMBINATION_COPY.brief}</span>
           <small>Downloaded text files are not encrypted and may contain sensitive health information.</small>
         </div>
         <button
           className="button secondary compact"
           type="button"
-          disabled={!items.length}
+          disabled={!items.length && !combinations.some(combination => combination.state === "matched")}
           onClick={downloadDiscussionBrief}
         >
           Download discussion brief

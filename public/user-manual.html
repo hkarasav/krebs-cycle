@@ -69,7 +69,7 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.32</p>
+<p><strong>Manual version:</strong> 1.33</p>
 <p><strong>Last reviewed:</strong> 11 September 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
@@ -358,7 +358,7 @@
 </ul>
 <p>Bar height is relative within that metabolite only. Do not compare the height of one metabolite’s bars with another metabolite’s bars.</p>
 <h2 id="using-the-food-discussion-planner">13. Using the food discussion planner</h2>
-<p>The <strong>Food guide</strong> reviews every numerical result that is above or below the currently selected laboratory range or clinician target. It does not generate guidance for values without a usable selected range.</p>
+<p>The <strong>Food guide</strong> individual-marker cards review every numerical result that is above or below the currently selected laboratory range or clinician target. They do not generate guidance for values without a usable selected range. The separate <strong>Marker combinations</strong> review always uses laboratory ranges, as described below.</p>
 <p>Each expanded card shows:</p>
 <ul>
 <li>the metabolite, recorded value, selected range, and status;</li>
@@ -370,6 +370,19 @@
 <li>the authoritative evidence source or sources used; and</li>
 <li>the date the curated evidence registry was reviewed.</li>
 </ul>
+<h3 id="reviewing-marker-combinations">Reviewing marker combinations</h3>
+<p>The <strong>Marker combinations</strong> section below <strong>Food fit settings</strong> reviews four pairs in the selected examination: low EPA + low DHA; high oxalate + low citrate; high lactate + high pyruvate; and high methylmalonate + low 5-MTHF. Expand a card to see each value, laboratory range and required direction. Status is <strong>Combination observed</strong>, <strong>Combination not observed</strong>, or <strong>Cannot assess: incomplete results</strong>. All required results must be numerical with units and valid laboratory ranges. A missing or non-quantified result is not normal or zero.</p>
+<p>These cards always use <strong>laboratory ranges</strong>, even with <strong>Doctor target</strong> selected. They never combine different visits and are independent of the individual-card search and filters. A co-occurrence is not a diagnosis, validated risk score or evidence of impaired Krebs-cycle efficiency. No match does not exclude disease; combinations outside this four-rule registry are not evaluated.</p>
+<p>Matched cards explain <strong>Evidence applicability</strong>, <strong>Before applying the evidence</strong>, <strong>Dietary discussion</strong>, and <strong>Research and guidance</strong>:</p>
+<ul>
+<li>EPA/DHA: general adult seafood guidance, not a dose to normalise laboratory values. Tagged food examples require a recorded blood specimen and method and follow Food fit settings. An unspecified/mixed specimen needs source-report review. No Omega-3 Index is calculated.</li>
+<li>Oxalate/citrate: stone-prevention discussion only after a clinician reviews stone history and appropriate 24-hour urine testing. Spot organic-acid values cannot establish stone risk. Do not remove calcium or prescribe fluids/citrate from the panel.</li>
+<li>Lactate/pyruvate: clinical and collection review, not a diet or vitamin prescription. No ratio is calculated and blood evidence is not applied diagnostically to urine.</li>
+<li>Methylmalonate/5-MTHF: a safety prompt to review B12 and folate, not a validated combined deficiency test. Confirm appropriate blood tests and kidney/absorption context; do not self-treat with high-dose folate alone.</li>
+</ul>
+<p>Registry v1 was reviewed <strong>11 September 2026</strong>, using selected research and guidance within <strong>2006–2026</strong>, including the 2015 Mitochondrial Medicine Society consensus, 2018 AHA advisory, 2024 NICE B12 guideline, current EAU guidance and NIH fact sheets. It is not a systematic review of all studies or a clinically validated recommendation engine. Sources support the stated discussion and limitations, not the app's pair-matching algorithm. Existing individual-marker cards retain their separate review date.</p>
+<p>The downloaded discussion brief includes all four combination statuses and the matched explanations, filtered examples and citations, even if an individual-card filter is active. It can be downloaded when a lab-based combination is present even if the selected doctor targets produce no individual flags. Data stay in the existing browser workflow; no results are sent to a research or AI service. This review does not link a later change causally to a supplement or replace the Treatment &amp; response report.</p>
+<p>If a combination cannot be assessed, verify both original results, units and laboratory limits. If food examples are withheld, verify the examination's specimen and method rather than selecting a different specimen merely to unlock suggestions. A critical laboratory alert or severe acute illness needs immediate medical attention; do not wait four or five months for the next dataset.</p>
 <h3 id="how-the-complete-timeline-is-used">How the complete timeline is used</h3>
 <p>For each flagged metabolite in the current examination, MitoTrace reviews its scored history through the selected examination date, using the current examination and earlier dated saved examinations. Future, same-day, and undated saved examinations are excluded because they cannot establish an earlier visit. If the current examination has no date, only its own result is used. Loading an older examination therefore cannot use a future result as its predecessor.</p>
 <p>In demonstration mode, saved personal examinations are excluded from the food guide. The guide displays a fictional-data notice and downloaded demo briefs are labelled <strong>FICTIONAL DEMONSTRATION</strong>.</p>
@@ -600,7 +613,7 @@
 <h3 id="a-context-readiness-item-says-clarify">A context-readiness item says Clarify</h3>
 <p>The corresponding detail is blank in the current examination, or there is no second scored result for <strong>Repeated measurement</strong>. Open the examination editor and record only information supported by the laboratory report or known visit context. Use an explicit <code>None</code> or <code>No change</code> only when it is accurate. Do not invent a unit, method, range, medicine history, supplement history, or collection condition to increase the count.</p>
 <h3 id="download-discussion-brief-is-unavailable">Download discussion brief is unavailable</h3>
-<p>The button remains unavailable until the current examination has at least one above- or below-range numerical result with a usable selected range. Record the result and its laboratory interval or clinician target, then review the food guide again.</p>
+<p>The button remains unavailable until the current examination has at least one above- or below-range numerical result with a usable selected range, or one observed laboratory-based marker combination. Record the results and their ranges, then review the food guide again.</p>
 <h3 id="export-comparison-csv-is-unavailable">Export comparison CSV is unavailable</h3>
 <ul>
 <li>Save at least two examinations; the illustrative demonstration timeline cannot be exported as personal data.</li>

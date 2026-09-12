@@ -18,6 +18,78 @@ const { validSampleDate, examinationValidationIssues, outcomeValue } = await vit
 const { handoffMeasurementLines } = await vite.ssrLoadModule("/lib/clinician-handoff.ts");
 after(() => vite.close());
 
+const { buildMarkerCombinationGuide, COMBINATION_COPY, COMBINATION_TRANSLATIONS } = await vite.ssrLoadModule("/lib/marker-combinations.ts");
+const { compatibleFoodOptions } = await vite.ssrLoadModule("/lib/food-guidance.ts");
+const { translateUiText } = await vite.ssrLoadModule("/app/components/LanguageProvider.tsx");
+const pairDataset = () => ({ name: "Test", sampleDate: "2026-09-11", labName: "Test", notes: "",
+  sampleContext: { specimenType: "Plasma", laboratoryMethod: "Test method" },
+  measurements: Object.fromEntries(["epa", "dha"].map(id => [id, { value: "1", unit: "%", low: "2", high: "4", doctorLow: "0", doctorHigh: "5" }])) });
+test("marker combinations use only same-examination lab flags, not doctor targets", () => {
+  const d = pairDataset();
+  const omega = buildMarkerCombinationGuide(d)[0];
+  assert.equal(omega.state, "matched");
+  assert.equal(omega.foodOptions.length, 2);
+  assert.equal(buildFoodDiscussionGuide(d, "doctor").length, 0);
+  d.measurements.dha.value = "3";
+  d.measurements.dha.doctorLow = "4";
+  assert.equal(buildMarkerCombinationGuide(d)[0].state, "absent");
+  delete d.measurements.dha;
+  assert.equal(buildMarkerCombinationGuide(d)[0].state, "incomplete");
+});
+test("incomplete and invalid combination inputs never establish a pair", () => {
+  for (const change of [ { unit: "" }, { value: "NaN" }, { value: "" }, { low: "5", high: "2" },
+    { low: "", high: "" }, { low: "bad" }, { detectionState: "below-detection-limit" },
+    { detectionState: "not-detected" }, { detectionState: "above-reportable-range" } ]) {
+    const d = pairDataset(); Object.assign(d.measurements.dha, change);
+    assert.equal(buildMarkerCombinationGuide(d)[0].state, "incomplete", JSON.stringify(change));
+  }
+  const d = pairDataset(); d.measurements.epa.value = "1,5";
+  assert.equal(buildMarkerCombinationGuide(d)[0].state, "matched");
+  d.measurements.epa.value = "2";
+  assert.equal(buildMarkerCombinationGuide(d)[0].state, "absent");
+});
+test("combination food examples require blood context and obey food-fit filters", () => {
+  const d = pairDataset();
+  const item = buildMarkerCombinationGuide(d)[0];
+  assert.equal(compatibleFoodOptions(item, "vegan", []).some(x => x.contains?.includes("fish")), false);
+  assert.equal(compatibleFoodOptions(item, "unrestricted", ["fish"]).some(x => x.contains?.includes("fish")), false);
+  for (const sampleContext of [{}, { specimenType: "Urine", laboratoryMethod: "GC-MS" }, { specimenType: "Plasma" }]) {
+    d.sampleContext = sampleContext;
+    const result = buildMarkerCombinationGuide(d)[0];
+    assert.equal(result.state, "matched");
+    assert.equal(result.foodWithheld, true);
+    assert.equal(result.foodOptions.length, 0);
+  }
+});
+test("clinical-review pairs do not generate diets or ratios", () => {
+  const d = pairDataset();
+  for (const [id, value] of [["oxalate", "5"], ["citrate", "1"], ["lactate", "5"], ["pyruvate", "5"], ["methylmalonate", "5"], ["5-mthf", "1"]]) {
+    d.measurements[id] = { value, unit: "test-unit", low: "2", high: "4" };
+  }
+  const results = buildMarkerCombinationGuide(d);
+  assert.equal(results.filter(x => x.state === "matched").length, 4);
+  assert.ok(results.slice(1).every(x => x.foodOptions.length === 0));
+  assert.match(results[1].evidence, /spot organic-acid panel/i);
+  assert.match(results[2].evidence, /No ratio is calculated/);
+  assert.match(results[3].evidence, /Neither validates/);
+});
+test("brief includes combination evidence with doctor targets and preserves demo boundary", () => {
+  const d = pairDataset();
+  const brief = buildFoodDiscussionBrief(d, "doctor", [], "vegan", [], "2026-09-11", true);
+  assert.match(brief, /FICTIONAL DEMONSTRATION/);
+  assert.match(brief, /Marker combinations/);
+  assert.match(brief, /AHA · 2018/);
+  assert.match(brief, /laboratory ranges only/);
+  assert.match(brief, /Cannot assess: incomplete results/);
+  assert.doesNotMatch(brief, /Replace a processed-meat meal/);
+});
+test("all new combination explanations are translated into Greek", () => {
+  for (const [english, greek] of Object.entries(COMBINATION_TRANSLATIONS)) {
+    assert.equal(translateUiText(english), greek, english);
+  }
+  assert.equal(translateUiText(COMBINATION_COPY.heading), "Συνδυασμοί δεικτών");
+});
+
 test("CSV identity preserves distinct Greek names and canonically equivalent spelling", () => {
   const file = (a, b) => `Dataset,Sample date,Metabolite,Value,Unit\n${a},2026-09-01,Citrate,12,mmol/L\n${b},2026-09-01,Malate,8,mmol/L`;
   assert.throws(() => importDatasetCsv(file("Επίσκεψη Ι", "Επίσκεψη ΙΙ")), /multiple examinations/);

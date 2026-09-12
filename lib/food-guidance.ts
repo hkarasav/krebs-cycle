@@ -1,6 +1,7 @@
 import { getMetaboliteInterpretation } from "./interpretations";
 import { historyContextIssues } from "./longitudinal";
 import { validSampleDate } from "./examination-validation";
+import { buildMarkerCombinationGuide, COMBINATION_COPY } from "./marker-combinations";
 import {
   METABOLITES,
   measurementStatus,
@@ -433,7 +434,7 @@ export function buildFoodDiscussionGuide(
 }
 
 export function compatibleFoodOptions(
-  item: FoodDiscussionItem,
+  item: Pick<FoodDiscussionItem, "tier" | "foodOptions">,
   pattern: DietaryPattern,
   exclusions: FoodExclusion[],
 ) {
@@ -470,6 +471,23 @@ export function buildFoodDiscussionBrief(
     "This brief organises recorded laboratory values and curated educational food options. It does not diagnose a deficiency, prescribe a diet, calculate nutrient or supplement doses, assess allergy safety, or replace clinical care.",
     "",
   ];
+
+  lines.push(COMBINATION_COPY.heading, COMBINATION_COPY.boundary, COMBINATION_COPY.scope);
+  for (const combination of buildMarkerCombinationGuide(dataset)) {
+    lines.push("", combination.title, COMBINATION_COPY[combination.state]);
+    for (const observation of combination.observations) {
+      lines.push(`${observation.name}: ${observation.value ? recorded(observation.value) : COMBINATION_COPY.unavailable}; ${COMBINATION_COPY.lab}: ${observation.range ? recorded(observation.range) : "—"}; ${COMBINATION_COPY.required}: ${observation.expected}`);
+    }
+    if (combination.state !== "matched") continue;
+    lines.push(combination.meaning, COMBINATION_COPY.applicability, combination.evidence,
+      COMBINATION_COPY.context, combination.verify, COMBINATION_COPY.diet,
+      combination.foodWithheld ? COMBINATION_COPY.withheld : combination.diet);
+    const options = compatibleFoodOptions(combination, pattern, exclusions);
+    lines.push(...options.map(option => `- ${option.label}`));
+    if (combination.foodOptions.length && !options.length) lines.push("No curated food example remains after the current Food fit settings. Do not substitute automatically.");
+    lines.push(COMBINATION_COPY.source, ...combination.sources.map(source => `${source.label}: ${source.url}`));
+  }
+  lines.push(COMBINATION_COPY.noDiagnosis, COMBINATION_COPY.reviewed, "");
 
   items.forEach((item, index) => {
     const options = compatibleFoodOptions(item, pattern, exclusions);
