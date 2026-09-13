@@ -1,8 +1,10 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.35
+**Manual version:** 1.36
 
 **Last reviewed:** 13 September 2026
+
+Comparison safety: Missing or different specimen type, laboratory method, or applicable urine normalisation suppresses numerical changes and range-transition classifications in the dashboard, comparison CSV and clinician report. Original examination values remain available. Matching units alone are insufficient. With compatible context, missing or changed selected range endpoints allow numerical changes but require range review instead of improvement or newly-outside claims. This applies independently to Laboratory range and Doctor target; equivalent decimal formatting is accepted. Regenerate previously downloaded reports to apply these corrections.
 
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
@@ -320,7 +322,7 @@ The review checks laboratory, specimen type, laboratory method, collection type 
 - **Moved into range:** Outside the selected range at the starting examination and inside it later.
 - **Newly outside range:** Inside initially and outside later.
 - **Persistent patterns:** Outside the selected range at both examinations.
-- **Range needed for classification:** Both numerical values and matching units are present, but at least one examination lacks the selected range. The numerical change remains visible without claiming improvement, persistence, or a newly outside result.
+- **Range review needed for classification:** Both numerical values and matching units are present, but the selected range is missing or differs between examinations. The numerical change remains visible without claiming improvement, persistence, or a newly outside result.
 - **Comparable outcome change:** Change in the average patient-reported score using only domains recorded at both selected examinations. The card states how many shared domains were compared. Lower pain or headache scores count as improvement. If no scored domain is shared, MitoTrace displays a dash instead of comparing unrelated outcomes.
 
 ### Filtering measured changes
@@ -337,7 +339,7 @@ Percentage changes are shown only when both numerical results have explicitly re
 2. Select **Export comparison CSV**.
 3. Store or share the downloaded file using an appropriately protected location or channel.
 
-The comparison export includes every metabolite with a measured numerical result in both selected examinations and explicitly recorded matching units. Missing selected ranges produce the classification `range-needed`, not an improvement or newly outside claim. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.
+The comparison export includes every metabolite with a measured numerical result in both selected examinations and explicitly recorded matching units. Missing or changed selected ranges produce the classification `range-needed`, not an improvement or newly outside claim. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.
 
 The button is unavailable while MitoTrace is showing demonstration data or when the selected examinations have no same-unit numerical metabolite results in common. The CSV describes measurements and comparison context; it does not provide a diagnosis or establish causation.
 
@@ -679,7 +681,7 @@ This file combines all saved examinations for external review and portability. T
 - Use the data-quality centre and comparison-quality reasons.
 - Choose two distinct saved examinations; a record compared with itself cannot demonstrate persistence.
 
-If an earlier “improved” result now says **Range needed for classification**, one examination lacks the selected range. Enter only a range supported by the laboratory or clinician; the app no longer treats an unclassified result as within range. If the headline warns about specimen, method or normalisation differences despite a high matching percentage, review that difference before interpreting numerical changes. Previously downloaded reports are unchanged; regenerate them to use these corrections.
+If an earlier “improved” result now says **Range review needed for classification**, the selected range is missing or differs between examinations. Enter only a range supported by the laboratory or clinician; the app no longer treats an unclassified result as within range. If the headline warns about specimen, method or normalisation differences despite a high matching percentage, review that difference before interpreting numerical changes. Previously downloaded reports are unchanged; regenerate them to use these corrections.
 
 ### Clinician report is unavailable
 

@@ -547,7 +547,7 @@ export default function LongitudinalDashboard({
     ];
     if (reportSections.comparison) {
       lines.push(...handoffMeasurementLines(earlier, later, rangeBasis, recorded));
-      lines.push("MEASURED CHANGES", ...changes.map((item) => `${item.name}: ${item.percent === null ? displayNumber(item.delta) : `${item.percent >= 0 ? "+" : ""}${displayNumber(item.percent)}%`} · ${item.classification.replace("new", "newly outside").replace("range-needed", "range needed for classification")}`), "");
+      lines.push("MEASURED CHANGES", ...changes.map((item) => `${item.name}: ${item.percent === null ? displayNumber(item.delta) : `${item.percent >= 0 ? "+" : ""}${displayNumber(item.percent)}%`} · ${item.classification.replace("new", "newly outside").replace("range-needed", "range review needed for classification")}`), "");
     }
     if (reportSections.context) {
       const field = (value: string | undefined) => value ? recorded(value) : "Not recorded";
@@ -753,7 +753,7 @@ export default function LongitudinalDashboard({
                   <option value="new">Newly outside range</option>
                   <option value="persistent">Persistent</option>
                   <option value="changed">Changed within same status</option>
-                  <option value="range-needed">Range needed for classification</option>
+                  <option value="range-needed">Range review needed for classification</option>
                 </select>
               </label>
             </div>
@@ -765,7 +765,7 @@ export default function LongitudinalDashboard({
                   <button className="change-name-button" onClick={() => focusTrajectoryMetabolite(item.id)} title="Show this metabolite in the trajectory">
                     {item.name}<span aria-hidden="true">↓</span>
                   </button>
-                  <small>{item.classification.replace("new", "newly outside").replace("range-needed", "range needed for classification")}</small>
+                  <small>{item.classification.replace("new", "newly outside").replace("range-needed", "range review needed for classification")}</small>
                 </div>
                 <div className="change-track" aria-hidden="true">
                   <i style={{ width: `${Math.max(4, (Math.abs(item.percent ?? 0) / maxChange) * 100)}%` }} />

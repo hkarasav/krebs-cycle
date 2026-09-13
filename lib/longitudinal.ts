@@ -218,6 +218,7 @@ export function metaboliteChanges(
   rangeBasis: RangeBasis = "lab",
 ) {
   if (!earlier || !later || sameExamination(earlier, later)) return [] as MetaboliteChange[];
+  if (historyContextIssues(earlier, later).length) return [] as MetaboliteChange[];
   return METABOLITES.flatMap((definition) => {
     const a = earlier.measurements[definition.id];
     const b = later.measurements[definition.id];
@@ -231,8 +232,10 @@ export function metaboliteChanges(
     const laterStatus = measurementStatus(b, rangeBasis);
     const wasOutside = earlierStatus === "high" || earlierStatus === "low";
     const isOutside = laterStatus === "high" || laterStatus === "low";
+    const rangeKeys = rangeBasis === "doctor" ? ["doctorLow", "doctorHigh"] as const : ["low", "high"] as const;
+    const rangesMatch = rangeKeys.every(key => parseLocalizedNumber(a[key]) === parseLocalizedNumber(b[key]));
     const classification =
-      earlierStatus === "unscored" || laterStatus === "unscored"
+      !rangesMatch || earlierStatus === "unscored" || laterStatus === "unscored"
         ? "range-needed"
         : wasOutside && laterStatus === "normal"
         ? "improved"

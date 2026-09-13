@@ -11,10 +11,34 @@ const vite = await createServer({
 const {
   comparableOutcomeChange,
   comparisonQuality,
+  metaboliteChanges,
 } = await vite.ssrLoadModule("/lib/longitudinal.ts");
 
 after(async () => {
   await vite.close();
+});
+
+test("comparison with changed limits requires review for both range bases", () => {
+  const a = examination({ id: 'a', measurements: { citrate: { value: '150', unit: 'mg/L', low: '0', high: '100', doctorLow: '0', doctorHigh: '100' } } });
+  for (const basis of ['lab', 'doctor']) {
+    const key = basis === 'lab' ? 'high' : 'doctorHigh';
+    const b = examination({ id: 'b', measurements: { citrate: { ...a.measurements.citrate, [key]: '200' } } });
+    assert.equal(metaboliteChanges(a, b, basis)[0].classification, 'range-needed');
+    assert.equal(metaboliteChanges(a, b, basis)[0].delta, 0);
+    b.measurements.citrate[key] = '100,0';
+    b.measurements.citrate.value = '75';
+    assert.equal(metaboliteChanges(a, b, basis)[0].classification, 'improved');
+    b.measurements.citrate[key] = '';
+    assert.equal(metaboliteChanges(a, b, basis)[0].classification, 'range-needed');
+  }
+});
+
+test("comparison suppresses numerical changes for incompatible or missing context", () => {
+  const a = examination({ id: 'a', measurements: { citrate: { value: '150', unit: 'mg/L', low: '0', high: '100' } } });
+  for (const context of [{specimenType: 'urine'}, {specimenType: ''}, {laboratoryMethod: 'GC-MS'}, {laboratoryMethod: ''}, {urineNormalization: 'creatinine'}]) {
+    const b = examination({ id: 'b', measurements: { citrate: { ...a.measurements.citrate, value: '75' } }, sampleContext: { ...a.sampleContext, ...context } });
+    assert.deepEqual(metaboliteChanges(a, b), []);
+  }
 });
 
 function examination(overrides = {}) {

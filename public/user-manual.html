@@ -69,8 +69,9 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.35</p>
+<p><strong>Manual version:</strong> 1.36</p>
 <p><strong>Last reviewed:</strong> 13 September 2026</p>
+<p>Comparison safety: Missing or different specimen type, laboratory method, or applicable urine normalisation suppresses numerical changes and range-transition classifications in the dashboard, comparison CSV and clinician report. Original examination values remain available. Matching units alone are insufficient. With compatible context, missing or changed selected range endpoints allow numerical changes but require range review instead of improvement or newly-outside claims. This applies independently to Laboratory range and Doctor target; equivalent decimal formatting is accepted. Regenerate previously downloaded reports to apply these corrections.</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
 <p>MitoTrace is a private educational tool for recording metabolomics laboratory results and following them across repeated examinations. It brings together:</p>
@@ -310,7 +311,7 @@
 <li><strong>Moved into range:</strong> Outside the selected range at the starting examination and inside it later.</li>
 <li><strong>Newly outside range:</strong> Inside initially and outside later.</li>
 <li><strong>Persistent patterns:</strong> Outside the selected range at both examinations.</li>
-<li><strong>Range needed for classification:</strong> Both numerical values and matching units are present, but at least one examination lacks the selected range. The numerical change remains visible without claiming improvement, persistence, or a newly outside result.</li>
+<li><strong>Range review needed for classification:</strong> Both numerical values and matching units are present, but the selected range is missing or differs between examinations. The numerical change remains visible without claiming improvement, persistence, or a newly outside result.</li>
 <li><strong>Comparable outcome change:</strong> Change in the average patient-reported score using only domains recorded at both selected examinations. The card states how many shared domains were compared. Lower pain or headache scores count as improvement. If no scored domain is shared, MitoTrace displays a dash instead of comparing unrelated outcomes.</li>
 </ul>
 <h3 id="filtering-measured-changes">Filtering measured changes</h3>
@@ -323,7 +324,7 @@
 <li>Select <strong>Export comparison CSV</strong>.</li>
 <li>Store or share the downloaded file using an appropriately protected location or channel.</li>
 </ol>
-<p>The comparison export includes every metabolite with a measured numerical result in both selected examinations and explicitly recorded matching units. Missing selected ranges produce the classification <code>range-needed</code>, not an improvement or newly outside claim. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.</p>
+<p>The comparison export includes every metabolite with a measured numerical result in both selected examinations and explicitly recorded matching units. Missing or changed selected ranges produce the classification <code>range-needed</code>, not an improvement or newly outside claim. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.</p>
 <p>The button is unavailable while MitoTrace is showing demonstration data or when the selected examinations have no same-unit numerical metabolite results in common. The CSV describes measurements and comparison context; it does not provide a diagnosis or establish causation.</p>
 <h2 id="individual-outcome-trajectories">11. Individual outcome trajectories</h2>
 <p>The outcomes panel charts each recorded outcome separately across examinations:</p>
@@ -591,7 +592,7 @@
 <li>Use the data-quality centre and comparison-quality reasons.</li>
 <li>Choose two distinct saved examinations; a record compared with itself cannot demonstrate persistence.</li>
 </ul>
-<p>If an earlier “improved” result now says <strong>Range needed for classification</strong>, one examination lacks the selected range. Enter only a range supported by the laboratory or clinician; the app no longer treats an unclassified result as within range. If the headline warns about specimen, method or normalisation differences despite a high matching percentage, review that difference before interpreting numerical changes. Previously downloaded reports are unchanged; regenerate them to use these corrections.</p>
+<p>If an earlier “improved” result now says <strong>Range review needed for classification</strong>, the selected range is missing or differs between examinations. Enter only a range supported by the laboratory or clinician; the app no longer treats an unclassified result as within range. If the headline warns about specimen, method or normalisation differences despite a high matching percentage, review that difference before interpreting numerical changes. Previously downloaded reports are unchanged; regenerate them to use these corrections.</p>
 <h3 id="clinician-report-is-unavailable">Clinician report is unavailable</h3>
 <p>The timeline is showing fictional data, either because demonstration mode is active or fewer than two real examinations are saved. Save and load real examinations before creating a clinical handoff. No saved examination is changed by this safeguard.</p>
 <h3 id="i-cannot-reach-the-bottom-of-an-examination-section">I cannot reach the bottom of an examination section</h3>
