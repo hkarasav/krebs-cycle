@@ -1,8 +1,12 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.36
+**Manual version:** 1.37
 
 **Last reviewed:** 13 September 2026
+
+Trajectory safeguards: Bar heights require matching, recorded specimen type, laboratory method and applicable urine normalisation across the numerical results shown, as well as matching units. Otherwise heights are hidden with an explanation; original values and individual range statuses remain visible. Visits without numerical results do not determine chart comparability. These charts do not establish clinical improvement.
+
+Saved supplement selectors show the retained snapshot name, brand and formula, marked **Saved formula**, even if the catalogue product is renamed, edited or deleted. Serving details and exposure calculations use that same snapshot. Selecting a different product uses its current catalogue data; this does not rewrite historical records.
 
 Comparison safety: Missing or different specimen type, laboratory method, or applicable urine normalisation suppresses numerical changes and range-transition classifications in the dashboard, comparison CSV and clinician report. Original examination values remain available. Matching units alone are insufficient. With compatible context, missing or changed selected range endpoints allow numerical changes but require range review instead of improvement or newly-outside claims. This applies independently to Laboratory range and Doctor target; equivalent decimal formatting is accepted. Regenerate previously downloaded reports to apply these corrections.
 

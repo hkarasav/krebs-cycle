@@ -144,7 +144,7 @@ test("core interface, safety copy and multiline downloads translate", () => {
 
 test("the Greek manual retains the medical and privacy boundaries", async () => {
   const greek = await readFile(new URL("../docs/USER_MANUAL_EL.md", import.meta.url), "utf8");
-  assert.match(greek, /\*\*Έκδοση εγχειριδίου:\*\* 1\.36/);
+  assert.match(greek, /\*\*Έκδοση εγχειριδίου:\*\* 1\.37/);
   assert.match(greek, /\*\*Τελευταίος έλεγχος:\*\* 13 Σεπτεμβρίου 2026/);
   assert.match(greek, /δεν υπολογίζει τη μεταβολική ροή/);
   assert.match(greek, /δεν στέλνει περιεχόμενο εξέτασης/);

@@ -21,6 +21,15 @@ globalThis.__treatmentTestD1 = { prepare(sql) {
 } };
 const vite = await createServer({ appType: 'custom', configFile: false, logLevel: 'silent', server: { middlewareMode: true }, plugins: [{name:'test-treatment-db', enforce:'pre', resolveId(source, importer) { if (source === '../../../db' && importer?.replaceAll('\\','/').endsWith('/api/treatment/route.ts')) return '\0treatment-test-db'; }, load(id) { if (id === '\0treatment-test-db') return 'export function getD1() { return globalThis.__treatmentTestD1; }'; }}] });
 const logic = await vite.ssrLoadModule('/lib/treatment.ts');
+test('product choices preserve snapshot identity after catalogue edits or deletion', () => {
+  const snapshot = { name: 'Original', brand: 'Old brand', formula: 'Old formula' };
+  const current = { id: 'p', kind: 'product', revision: 2, data: { name: 'Renamed', brand: 'New brand', formula: 'New formula' } };
+  const entry = { productId: 'p', product: snapshot };
+  assert.equal(logic.treatmentProductChoices([current], entry)[0].data, snapshot);
+  assert.equal(logic.treatmentProductChoices([], entry)[0].data, snapshot);
+  assert.equal(logic.treatmentProductChoices([current], { productId: 'p' })[0].data, current.data);
+  assert.equal(current.data.name, 'Renamed');
+});
 const api = await vite.ssrLoadModule('/app/api/treatment/route.ts');
 const catalogue = JSON.parse(await readFile(new URL('../data/store-supplements.json', import.meta.url), 'utf8'));
 const photos = await vite.ssrLoadModule('/lib/supplement-photos.ts');

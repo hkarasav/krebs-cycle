@@ -11,6 +11,21 @@ const { metaboliteChanges, comparisonQuality } = await vite.ssrLoadModule("/lib/
 const { buildFoodDiscussionGuide, buildFoodDiscussionBrief } = await vite.ssrLoadModule("/lib/food-guidance.ts");
 const { CYCLE_NODES, CYCLE_STEPS, stepStatus } = await vite.ssrLoadModule("/lib/cycle.ts");
 const { default: Dashboard } = await vite.ssrLoadModule("/app/components/LongitudinalDashboard.tsx");
+test('trajectory heights require matching recorded sample context, while values remain visible', () => {
+  const a = { id: 'a', name: 'A', sampleDate: '2026-01-01', labName: 'Lab', notes: '', sampleContext: { specimenType: 'Serum', laboratoryMethod: 'LC-MS' }, measurements: { citrate: { value: '150', unit: 'mg/L', low: '0', high: '100' } } };
+  for (const context of [{ specimenType: 'Urine' }, { laboratoryMethod: '' }, { urineNormalization: 'creatinine' }, {}]) {
+    const b = { ...a, id: 'b', sampleDate: '2026-05-01', sampleContext: { ...a.sampleContext, ...context }, measurements: { citrate: { ...a.measurements.citrate, value: '75' } } };
+    const html = renderToStaticMarkup(createElement(Dashboard, { datasets: [a,b], current: a, isDemo: false, rangeBasis: 'lab', onLoad() {}, onEdit() {} }));
+    const start = html.indexOf('id="trajectory-citrate"');
+    const card = html.slice(start, html.indexOf('</article>', start));
+    assert.match(card, /<b>150<\/b>/);
+    assert.match(card, /<b>75<\/b>/);
+    if (Object.keys(context).length) {
+      assert.match(card, /Sample context missing or different/);
+      assert.doesNotMatch(card, /height:50%|height:100%/);
+    } else assert.match(card, /height:50%/);
+  }
+});
 const { MeasurementDrawer } = await vite.ssrLoadModule("/app/components/KrebsExplorer.tsx");
 const { importDatasetCsv, inspectDatasetCsv } = await vite.ssrLoadModule("/lib/csv.ts");
 const { createLatestRequest } = await vite.ssrLoadModule("/lib/latest-request.ts");

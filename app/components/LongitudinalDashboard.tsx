@@ -9,6 +9,7 @@ import { createReportTranslation, useLanguage } from "./LanguageProvider";
 import {
   comparableOutcomeChange,
   comparisonQuality,
+  historyContextIssues,
   displayNumber,
   metaboliteChanges,
   normalizeLongitudinalDataset,
@@ -936,6 +937,9 @@ export default function LongitudinalDashboard({
               ),
             );
             const unitsMatch = units.length <= 1 && !units.includes("");
+            const measuredVisits = timeline.filter(item => measuredNumericValue(item.measurements[id]) !== null);
+            const contextMatches = measuredVisits.every(item => !historyContextIssues(measuredVisits[0], item).length);
+            const barsComparable = unitsMatch && contextMatches;
             const maximum = Math.max(...values.map((value) => value ?? 0), 1);
             const recordedCount = values.filter((value) => value !== null).length;
             return (
@@ -946,14 +950,14 @@ export default function LongitudinalDashboard({
                   <MetaboliteTooltip definition={definition} compact />
                 </div>
                 <div
-                  className={`trend-bars ${unitsMatch ? "" : "units-mixed"}`}
-                  aria-label={`${definition.name} trend${unitsMatch ? "" : "; units differ between examinations"}`}
+                  className={`trend-bars ${barsComparable ? "" : "units-mixed"}`}
+                  aria-label={`${definition.name} trend${barsComparable ? "" : "; bar heights hidden"}`}
                 >
                   {timeline.map((item, index) => {
                     const value = values[index];
                     const status = measurementStatus(item.measurements[id], rangeBasis);
                     const barHeight =
-                      value === null || !unitsMatch
+                      value === null || !barsComparable
                         ? 4
                         : Math.max(8, (value / maximum) * 100);
                     return (
@@ -984,7 +988,9 @@ export default function LongitudinalDashboard({
                 </div>
                 <small className="trend-unit">
                   {unitsMatch
-                    ? `${recordedCount} of ${timeline.length} recorded · ${units[0] || "unit not recorded"}`
+                    ? contextMatches
+                      ? `${recordedCount} of ${timeline.length} recorded · ${units[0] || "unit not recorded"}`
+                      : "Sample context missing or different · bar heights hidden"
                     : `${recordedCount} of ${timeline.length} recorded · units missing or different · bar heights hidden`}
                 </small>
               </article>

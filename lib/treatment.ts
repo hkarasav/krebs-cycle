@@ -17,6 +17,12 @@ export function treatmentExaminationChoices(datasets: DatasetPayload[], currentI
   if (!choices.some(d => d.id === currentId)) choices.push(snapshot);
   return choices;
 }
+export function treatmentProductChoices(products: TreatmentRecord<Supplement>[], entry: TreatmentEntry) {
+  if (!entry.product) return [...products];
+  const choices = products.map(p => p.id === entry.productId ? { ...p, data: entry.product! } : p);
+  if (!choices.some(p => p.id === entry.productId)) choices.push({ id: entry.productId, kind: 'product', revision: 0, data: entry.product });
+  return choices;
+}
 export const TREATMENT_ERRORS: Record<string, [string, string]> = {
   invalid: ['Review required fields, ingredient categories and units.', 'Ελέγξτε τα υποχρεωτικά πεδία, τις κατηγορίες και τις μονάδες συστατικών.'],
   number: ['Amounts must be non-negative numbers. Blank means unknown, not zero.', 'Οι ποσότητες πρέπει να είναι μη αρνητικοί αριθμοί. Το κενό σημαίνει άγνωστο, όχι μηδέν.'],
