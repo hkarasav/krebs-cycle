@@ -1,8 +1,8 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.34
+**Manual version:** 1.35
 
-**Last reviewed:** 12 September 2026
+**Last reviewed:** 13 September 2026
 
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
@@ -253,6 +253,8 @@ If the laboratory changes its export format, return to **Automatic detection**, 
 ## 9. Saved datasets and version history
 
 Select **Saved** to open the dataset library.
+
+If another tab changes the library during loading, a changed record count or incomplete unique-record count triggers a fresh load from the beginning, up to three attempts. Failed attempts are not merged. If the inconsistency persists, loading reports an error instead of accepting a known-incomplete library. Finish edits in other tabs, then reload. This protects both the main library and treatment examination choices; it is not an atomic snapshot of all simultaneous edits.
 
 MitoTrace loads the private library in bounded pages until every saved examination has been retrieved. Search, sorting, the longitudinal timeline, food-history review, and complete-timeline export then use the complete loaded library rather than only the first page.
 
@@ -608,6 +610,8 @@ Check required label information, valid dates, non-negative amounts and actual d
 Save the cycle after linking follow-up to generate a report. Unsaved changes hide the previous report. If another tab changed the record, the app prevents overwriting it: copy any edits you need to keep, select **Reload library**, reopen the record and reconcile your changes. Storage errors retain the open editor's input; retry without navigating away.
 
 ### A treatment report does not calculate a numerical change
+
+In a saved treatment cycle, the selected examination's name and date come from the retained snapshot, matching the report even if the source examination was later renamed, redated or deleted. Choosing a different examination shows its current library details without the snapshot-retained label until saved. No historical examination data is rewritten by this display correction.
 
 For supplement ingredient totals, an explicitly recorded **0 actual servings** or **0 actual days/week** means zero intake for that period, even if the label quantity is unknown. This period does not mark the ingredient total incomplete or hide a known daily average. Other periods with genuinely unknown intake or ingredient amounts remain incomplete. Missing product formulas cannot produce ingredient-specific rows.
 

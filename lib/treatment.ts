@@ -10,6 +10,13 @@ export type Supplement = { name: string; brand: string; formula: string; serving
 export type TreatmentEntry = { lineId: string; productId: string; product?: Supplement; prescribed: string; actual: string; daysPerWeek: string; start: string; end: string; notes: string };
 export type TreatmentPlan = { name: string; baselineId: string; followupId: string; clinician: string; diet: string; dietActual: string; events: string; entries: TreatmentEntry[]; baseline?: DatasetPayload; followup?: DatasetPayload };
 export type TreatmentRecord<T = Supplement | TreatmentPlan> = { id: string; kind: 'product' | 'plan'; revision: number; data: T };
+
+export function treatmentExaminationChoices(datasets: DatasetPayload[], currentId: string, snapshot?: DatasetPayload) {
+  if (!snapshot || snapshot.id !== currentId) return [...datasets];
+  const choices = datasets.map(d => d.id === currentId ? snapshot : d);
+  if (!choices.some(d => d.id === currentId)) choices.push(snapshot);
+  return choices;
+}
 export const TREATMENT_ERRORS: Record<string, [string, string]> = {
   invalid: ['Review required fields, ingredient categories and units.', 'Ελέγξτε τα υποχρεωτικά πεδία, τις κατηγορίες και τις μονάδες συστατικών.'],
   number: ['Amounts must be non-negative numbers. Blank means unknown, not zero.', 'Οι ποσότητες πρέπει να είναι μη αρνητικοί αριθμοί. Το κενό σημαίνει άγνωστο, όχι μηδέν.'],

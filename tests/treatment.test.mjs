@@ -37,6 +37,18 @@ test('exposure uses label servings and clips to days strictly between samples', 
   const p=plan(); p.entries[0].start='2026-01-06';p.entries[0].end='2026-01-07';p.entries[0].actual='0,5';
   assert.equal(logic.ingredientExposure(p).totals[0].total,100);
 });
+
+test('examination selectors label retained snapshots rather than changed live records', () => {
+  const snapshot=exam('a','2026-01-01');snapshot.name='Original';
+  const live=exam('a','2026-02-01');live.name='Corrected';
+  const other=exam('b','2026-03-01');const datasets=[live,other];
+  const choices=logic.treatmentExaminationChoices(datasets,'a',snapshot);
+  assert.equal(choices[0].name,'Original');assert.equal(choices[0].sampleDate,'2026-01-01');
+  assert.equal(datasets[0].name,'Corrected');
+  assert.deepEqual(logic.treatmentExaminationChoices([other],'a',snapshot),[other,snapshot]);
+  assert.deepEqual(logic.treatmentExaminationChoices(datasets,'b',snapshot),datasets);
+  assert.deepEqual(logic.treatmentExaminationChoices(datasets,'a'),datasets);
+});
 test('mass conversion and repeated ingredients preserve unknown amounts and separate IU/forms', () => {
   const p=plan(); const second={...entry(),lineId:'line2',productId:'prod2',product:product()};second.product.ingredients[0].amount='0.1';second.product.ingredients[0].unit='g';second.product.name='Label B';p.entries.push(second);
   let r=logic.ingredientExposure(p);assert.equal(r.totals.length,1);assert.equal(r.totals[0].total,2000);assert.equal(r.totals[0].products.length,2);

@@ -69,8 +69,8 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.34</p>
-<p><strong>Last reviewed:</strong> 12 September 2026</p>
+<p><strong>Manual version:</strong> 1.35</p>
+<p><strong>Last reviewed:</strong> 13 September 2026</p>
 <p><strong>Application:</strong> <a href="https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/">MitoTrace Longitudinal</a></p>
 <h2 id="what-mitotrace-is">1. What MitoTrace is</h2>
 <p>MitoTrace is a private educational tool for recording metabolomics laboratory results and following them across repeated examinations. It brings together:</p>
@@ -262,6 +262,7 @@
 <p>If the laboratory changes its export format, return to <strong>Automatic detection</strong>, correct the assignments, and save a new profile. Obsolete profiles can be deleted from the import assistant.</p>
 <h2 id="saved-datasets-and-version-history">9. Saved datasets and version history</h2>
 <p>Select <strong>Saved</strong> to open the dataset library.</p>
+<p>If another tab changes the library during loading, a changed record count or incomplete unique-record count triggers a fresh load from the beginning, up to three attempts. Failed attempts are not merged. If the inconsistency persists, loading reports an error instead of accepting a known-incomplete library. Finish edits in other tabs, then reload. This protects both the main library and treatment examination choices; it is not an atomic snapshot of all simultaneous edits.</p>
 <p>MitoTrace loads the private library in bounded pages until every saved examination has been retrieved. Search, sorting, the longitudinal timeline, food-history review, and complete-timeline export then use the complete loaded library rather than only the first page.</p>
 <p>Use <strong>Find an examination</strong> to search by examination name, sample date, laboratory, or laboratory method. Use <strong>Sort saved examinations</strong> to arrange results newest first, oldest first, or alphabetically by examination name. The count beside these controls shows how many saved examinations match. Select <strong>Clear search</strong> when no examinations match.</p>
 <ul>
@@ -542,6 +543,7 @@
 <p>Check required label information, valid dates, non-negative amounts and actual days/week between 0 and 7. The baseline must be a saved examination with a valid date; follow-up must be a different, later examination. Supplement periods must start on or after baseline and before follow-up. Split changes for the same product into non-overlapping periods. A diet-only cycle is allowed.</p>
 <p>Save the cycle after linking follow-up to generate a report. Unsaved changes hide the previous report. If another tab changed the record, the app prevents overwriting it: copy any edits you need to keep, select <strong>Reload library</strong>, reopen the record and reconcile your changes. Storage errors retain the open editor's input; retry without navigating away.</p>
 <h3 id="a-treatment-report-does-not-calculate-a-numerical-change">A treatment report does not calculate a numerical change</h3>
+<p>In a saved treatment cycle, the selected examination's name and date come from the retained snapshot, matching the report even if the source examination was later renamed, redated or deleted. Choosing a different examination shows its current library details without the snapshot-retained label until saved. No historical examination data is rewritten by this display correction.</p>
 <p>For supplement ingredient totals, an explicitly recorded <strong>0 actual servings</strong> or <strong>0 actual days/week</strong> means zero intake for that period, even if the label quantity is unknown. This period does not mark the ingredient total incomplete or hide a known daily average. Other periods with genuinely unknown intake or ingredient amounts remain incomplete. Missing product formulas cannot produce ingredient-specific rows.</p>
 <p>Missing or different specimen type, method or applicable urine normalisation prevents numerical comparison, as do missing/different units or non-numerical detection states. Missing or changed laboratory limits prevent range-transition conclusions. Review the examination context with the laboratory or clinician; do not fill unknown details with guesses. Saved snapshots are deliberately not rewritten when source records change. Start a new cycle with corrected examinations when needed.</p>
 <h3 id="my-context-percentage-changed-after-the-correction">My context percentage changed after the correction</h3>

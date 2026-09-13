@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LanguageSelector, useLanguage, translateUiText } from './LanguageProvider';
 import { collectDatasetPages } from '../../lib/dataset-pages';
 import SupplementPhoto from './SupplementPhoto';
+import { treatmentExaminationChoices } from '../../lib/treatment';
 import { measurementResultLabel, type DatasetPayload, type Measurement } from '../../lib/metabolism';
 import { INGREDIENT_CATEGORIES, INGREDIENT_UNITS, TREATMENT_ERRORS, ingredientExposure, treatmentResponse, validatePlan, validateSupplement, type Ingredient, type Supplement, type TreatmentPlan, type TreatmentRecord } from '../../lib/treatment';
 
@@ -104,8 +105,8 @@ export default function TreatmentWorkspace() {
   const range = (m?: Measurement) => m && (m.low || m.high) ? `${m.low || '—'} – ${m.high || '—'} ${m.unit}` : t('Not recorded', 'Δεν καταγράφηκε');
   const transition = (key: string) => ({ 'not-comparable': t('Not comparable','Μη συγκρίσιμο'), 'range-review': t('Review missing or changed ranges','Έλεγχος ελλιπών ή αλλαγμένων ορίων'), 'in-range': t('Now within the same laboratory range','Τώρα εντός του ίδιου εργαστηριακού εύρους'), 'new-outside': t('New result outside the same range','Νέο αποτέλεσμα εκτός του ίδιου εύρους'), outside: t('Remains outside range','Παραμένει εκτός εύρους'), 'in-range-both': t('Within range at both examinations','Εντός εύρους και στις δύο εξετάσεις') }[key] || key);
   function examOptions(currentId: string, snapshot?: DatasetPayload): ReactNode {
-    const choices = [...datasets]; if (snapshot && !choices.some(d => d.id === snapshot.id)) choices.push(snapshot);
-    return choices.map(d => <option key={d.id} value={d.id}>{d.name} · {d.sampleDate || t('Date missing','Χωρίς ημερομηνία')}{d.id === currentId && snapshot ? t(' · snapshot retained',' · διατήρηση στιγμιοτύπου') : ''}</option>);
+    const choices = treatmentExaminationChoices(datasets, currentId, snapshot);
+    return choices.map(d => <option key={d.id} value={d.id}>{d.name} · {d.sampleDate || t('Date missing','Χωρίς ημερομηνία')}{d.id === currentId && snapshot?.id === currentId ? t(' · snapshot retained',' · διατήρηση στιγμιοτύπου') : ''}</option>);
   }
 
   return <main className="treatment-workspace" data-no-translate>

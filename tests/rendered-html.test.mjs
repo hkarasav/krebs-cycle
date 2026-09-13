@@ -336,7 +336,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.34/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.35/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -365,7 +365,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(modal, /onCancel=/);
   assert.match(css, /select:focus-visible/);
   assert.match(css, /summary:focus-visible/);
-  assert.match(userManual, /\*\*Last reviewed:\*\* 12 September 2026/);
+  assert.match(userManual, /\*\*Last reviewed:\*\* 13 September 2026/);
+  assert.match(userManual, /up to three attempts/);
+  assert.match(userManual, /name and date come from the retained snapshot/);
   assert.match(userManual, /0 actual servings/);
   assert.match(userManual, /Two blank units do not establish comparability/);
   assert.match(userManual, /\*\*Context needs review:\*\*/);
@@ -416,7 +418,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.34/);
+  assert.match(userManual, /Manual version:\*\* 1\.35/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);
