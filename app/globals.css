@@ -3698,6 +3698,15 @@ summary:focus-visible,
   font-style: italic;
 }
 .trend-grid { display: grid; grid-template-columns: repeat(7, minmax(100px, 1fr)); gap: 9px; margin-top: 14px; }
+.trend-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-items: start; }
+.trend-title > strong { overflow-wrap: anywhere; flex: 1; }
+.trajectory-review { margin: 12px 0; padding: 10px; background: var(--surface-strong); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.trajectory-review p { margin: 0 0 8px; }
+.trajectory-review summary { cursor: pointer; color: var(--blue); min-height: 32px; }
+.trajectory-review-visit { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.trajectory-review-visit > strong, .trajectory-review-visit > span { display: block; }
+.trajectory-review-visit ul { padding-left: 18px; margin: 6px 0; }
+.trajectory-review-visit button { white-space: normal; width: 100%; }
 .trend-grid article { min-width: 0; padding: 14px; border: 1px solid #e5e1d7; border-radius: 12px; background: #fff; }
 .trend-title { display: flex; min-height: 35px; align-items: flex-start; gap: 7px; }
 .trend-title > strong { min-width: 0; font-size: 13px; line-height: 1.3; }

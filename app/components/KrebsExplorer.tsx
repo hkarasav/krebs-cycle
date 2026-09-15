@@ -2376,6 +2376,11 @@ export default function KrebsExplorer() {
           rangeBasis={rangeBasis}
           onLoad={loadDataset}
           onEdit={openEditor}
+          onReviewExamination={(item, demo) => {
+            if (!mayReplaceDraft(item)) return;
+            loadDataset(item, demo);
+            setEntryOpen(true);
+          }}
         />
 
         <FuelSelector

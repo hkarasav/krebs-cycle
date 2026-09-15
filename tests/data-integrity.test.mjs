@@ -11,6 +11,26 @@ const { metaboliteChanges, comparisonQuality } = await vite.ssrLoadModule("/lib/
 const { buildFoodDiscussionGuide, buildFoodDiscussionBrief } = await vite.ssrLoadModule("/lib/food-guidance.ts");
 const { CYCLE_NODES, CYCLE_STEPS, stepStatus } = await vite.ssrLoadModule("/lib/cycle.ts");
 const { default: Dashboard } = await vite.ssrLoadModule("/app/components/LongitudinalDashboard.tsx");
+const { trajectoryReview } = await vite.ssrLoadModule('/lib/trajectory-review.ts');
+test('trajectory review identifies missing fields and differing values in the affected examinations', () => {
+  const a = { id:'a', name:'Baseline', sampleDate:'2026-01-01', labName:'Lab', notes:'', sampleContext:{specimenType:'Urine', laboratoryMethod:''}, measurements:{citrate:{value:'150', unit:'mg/L', low:'0', high:'100'}} };
+  const b = { ...a, id:'b', name:'Follow-up', sampleDate:'2026-05-01', sampleContext:{specimenType:'Serum', laboratoryMethod:'LC-MS'}, measurements:{citrate:{...a.measurements.citrate,value:'75',unit:'mmol/L'}} };
+  const review = trajectoryReview([a,b], 'citrate');
+  assert.equal(review[0].dataset.id, 'a');
+  assert.ok(review[0].issues.some(i=>i.field==='Laboratory method' && i.reason==='Not recorded'));
+  assert.ok(review[0].issues.some(i=>i.field==='Specimen type' && i.value==='Urine' && i.reason==='Differs between examinations'));
+  assert.ok(review[1].issues.some(i=>i.field==='Urine normalisation' && i.reason==='Not recorded'));
+  assert.ok(review[1].issues.some(i=>i.field==='Unit' && i.value==='mmol/L'));
+  const html = renderToStaticMarkup(createElement(Dashboard,{datasets:[a,b],current:a,isDemo:false,rangeBasis:'lab',onLoad(){},onEdit(){},onReviewExamination(){}}));
+  const start=html.indexOf('id="trajectory-citrate"');
+  const card=html.slice(start,html.indexOf('</article>',start));
+  assert.match(card,/Values recorded; comparison unavailable/);
+  assert.match(card,/Review examination details/);
+  assert.match(card,/Baseline/);
+  assert.match(card,/Follow-up/);
+  assert.doesNotMatch(card,/class="trend-bars/);
+  assert.deepEqual(trajectoryReview([{...a,measurements:{}}], 'citrate'), []);
+});
 test('trajectory heights require matching recorded sample context, while values remain visible', () => {
   const a = { id: 'a', name: 'A', sampleDate: '2026-01-01', labName: 'Lab', notes: '', sampleContext: { specimenType: 'Serum', laboratoryMethod: 'LC-MS' }, measurements: { citrate: { value: '150', unit: 'mg/L', low: '0', high: '100' } } };
   for (const context of [{ specimenType: 'Urine' }, { laboratoryMethod: '' }, { urineNormalization: 'creatinine' }, {}]) {

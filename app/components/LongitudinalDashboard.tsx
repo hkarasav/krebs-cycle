@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import MetaboliteTooltip from "./MetaboliteTooltip";
+import { trajectoryReview } from '../../lib/trajectory-review';
 import ModalDrawer from "./ModalDrawer";
 import { examinationValidationIssues, outcomeValue, outcomeResultLabel, validSampleDate } from "../../lib/examination-validation";
 import { handoffMeasurementLines } from "../../lib/clinician-handoff";
@@ -316,6 +317,7 @@ export default function LongitudinalDashboard({
   rangeBasis,
   onLoad,
   onEdit,
+  onReviewExamination,
 }: {
   datasets: DatasetPayload[];
   current: DatasetPayload;
@@ -323,6 +325,7 @@ export default function LongitudinalDashboard({
   rangeBasis: RangeBasis;
   onLoad: (dataset: DatasetPayload, demo: boolean) => void;
   onEdit: () => void;
+  onReviewExamination?: (dataset: DatasetPayload, demo: boolean) => void;
 }) {
   const { language } = useLanguage();
   const usingDemo = isDemo || datasets.length < 2;
@@ -940,6 +943,7 @@ export default function LongitudinalDashboard({
             const measuredVisits = timeline.filter(item => measuredNumericValue(item.measurements[id]) !== null);
             const contextMatches = measuredVisits.every(item => !historyContextIssues(measuredVisits[0], item).length);
             const barsComparable = unitsMatch && contextMatches;
+            const review = trajectoryReview(timeline, id);
             const maximum = Math.max(...values.map((value) => value ?? 0), 1);
             const recordedCount = values.filter((value) => value !== null).length;
             return (
@@ -949,7 +953,7 @@ export default function LongitudinalDashboard({
                   <button className={`favourite-metabolite ${favouriteIds.includes(id) ? "active" : ""}`} onClick={() => toggleFavourite(id)} aria-label={`${favouriteIds.includes(id) ? "Remove" : "Add"} ${definition.name} ${favouriteIds.includes(id) ? "from" : "to"} favourites`} aria-pressed={favouriteIds.includes(id)}>★</button>
                   <MetaboliteTooltip definition={definition} compact />
                 </div>
-                <div
+                {barsComparable ? <div
                   className={`trend-bars ${barsComparable ? "" : "units-mixed"}`}
                   aria-label={`${definition.name} trend${barsComparable ? "" : "; bar heights hidden"}`}
                 >
@@ -969,7 +973,19 @@ export default function LongitudinalDashboard({
                       </span>
                     );
                   })}
-                </div>
+                </div> : <div className="trajectory-review">
+                  <p>Values recorded; comparison unavailable.</p>
+                  <details>
+                    <summary>Review comparison details</summary>
+                    <p>Check the original laboratory reports. Do not guess missing details or change genuine differences to enable a chart.</p>
+                    {review.map(({dataset: visit, issues}) => <div className="trajectory-review-visit" key={visit.id || visit.name}>
+                      <strong data-no-translate>{visit.name}</strong>
+                      <span>{dateLabel(visit.sampleDate)}</span>
+                      <ul>{issues.map(issue => <li key={issue.field}><span>{issue.field}</span>: <span>{issue.reason}</span>{issue.value && <> · <span data-no-translate>{issue.value}</span></>}</li>)}</ul>
+                      {onReviewExamination && <button className="button secondary compact" onClick={() => onReviewExamination(visit, usingDemo)}>Review examination details</button>}
+                    </div>)}
+                  </details>
+                </div>}
                 <div className="trend-values" aria-label={`${definition.name} values`}>
                   {timeline.map((item, index) => {
                     const valueLabel = measurementResultLabel(item.measurements[id]);
