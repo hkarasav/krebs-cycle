@@ -1,10 +1,12 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.42
+**Manual version:** 1.43
 
 **Last reviewed:** 15 September 2026
 
 ### Plans belong to examinations
+
+Under **Doctor’s plan & response**, the **Doctor’s prescriptions after this examination (count)** button opens the first saved prescription for that examination and clears a search that could hide it. When there are several versions, select another from the list below the button. If the count is zero, use **Diet & supplements after this examination** to start one. Unsaved changes still require confirmation before a different record opens. To remove a saved prescription, open it and select **Delete record**; this permanently removes that plan and its response report, while the examination and supplement catalogue remain.
 
 The app supports eight or more examinations, with no four-record cap. The timeline and multi-visit charts scroll horizontally when needed. Each new free-text diet and supplement prescription belongs to the examination that prompted it; its response is reviewed at a subsequent examination. The laboratory editor’s **Diet and intervention** section describes what happened before that examination, not its new prescription. Previous-plan suggestions include explicitly linked follow-ups and unlinked plans from the immediately preceding dated visit; older unlinked plans are not guessed. Open an older plan from its originating examination to select a later follow-up manually. **New plan version for this examination** preserves earlier versions as separate records. Editing the same version retains concurrent-edit protection, not a full plan revision history. No stored records are deleted by this reorganisation. Plans remain linked records stored separately from laboratory results and require their own save and export.
 

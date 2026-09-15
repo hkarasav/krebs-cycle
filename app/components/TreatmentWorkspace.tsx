@@ -66,10 +66,11 @@ export default function TreatmentWorkspace({ examinationId = '' }: { examination
     const warn = (event: BeforeUnloadEvent) => { if (dirty) { event.preventDefault(); event.returnValue = ''; } };
     window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
-  function select(record: AnyRecord | null) {
-    if (lock.current || (dirty && !window.confirm(t('Discard unsaved edits?', 'Απόρριψη μη αποθηκευμένων αλλαγών;')))) return;
+  function select(record: AnyRecord | null): boolean {
+    if (lock.current || (dirty && !window.confirm(t('Discard unsaved edits?', 'Απόρριψη μη αποθηκευμένων αλλαγών;')))) return false;
     setEditing(record ? structuredClone(record) : null); setDirty(false); setError(''); setSaved(false);
     if (record) setTab(record.kind);
+    return true;
   }
   function change(patch: Partial<Supplement> | Partial<TreatmentPlan>) {
     if (!editing || lock.current) return;
@@ -80,6 +81,14 @@ export default function TreatmentWorkspace({ examinationId = '' }: { examination
     if (linkedPlans.prescribed.length) { select(linkedPlans.prescribed[0]); return; }
     select({ id: `examination-plan:${examination.id}`, kind: 'plan', revision: 0,
       data: { ...emptyPlan(examination.id), name: examination.name } });
+  }
+  function showExaminationPrescriptions() {
+    if (lock.current) return;
+    if (linkedPlans.prescribed.length) {
+      if (!select(linkedPlans.prescribed[0])) return;
+    } else if (editing && !select(null)) return;
+    setQuery('');
+    setTab('plan');
   }
   function reviewPrevious(record: PlanRecord) {
     if (lock.current || (dirty && !window.confirm(t('Discard unsaved edits?', 'Απόρριψη μη αποθηκευμένων αλλαγών;')))) return;
@@ -141,7 +150,7 @@ export default function TreatmentWorkspace({ examinationId = '' }: { examination
     {error && <p className="treatment-notice" role="alert">{(TREATMENT_ERRORS[error] || TREATMENT_ERRORS.unavailable)[language === 'el' ? 1 : 0]}</p>}
     {saved && <p role="status">{t('Saved privately.','Αποθηκεύτηκε ιδιωτικά.')}</p>}
     <div className="treatment-layout">
-      <aside className="treatment-library"><div className="treatment-toolbar"><button aria-pressed={tab === 'plan'} onClick={() => setTab('plan')}>{t('Plans for this examination','Πλάνα αυτής της εξέτασης')} ({linkedPlans.prescribed.length})</button><button aria-pressed={tab === 'product'} onClick={() => setTab('product')}>{t('Catalogue','Κατάλογος')} ({products.length})</button></div>
+      <aside className="treatment-library"><div className="treatment-toolbar"><button aria-pressed={tab === 'plan'} onClick={showExaminationPrescriptions}>{t('Doctor’s prescriptions after this examination','Συνταγές γιατρού μετά από αυτή την εξέταση')} ({linkedPlans.prescribed.length})</button><button aria-pressed={tab === 'product'} onClick={() => setTab('product')}>{t('Catalogue','Κατάλογος')} ({products.length})</button></div>
         {input(t('Search records','Αναζήτηση εγγραφών'), query, setQuery)}
         {!loading && !visibleRecords.length && <p>{tab === 'product' ? t('No products remain. Add a supplement from its exact package label.', 'Δεν υπάρχουν προϊόντα. Προσθέστε συμπλήρωμα από την ακριβή ετικέτα συσκευασίας.') : t('Save an examination, then start its treatment cycle.', 'Αποθηκεύστε μια εξέταση και ξεκινήστε τον κύκλο αγωγής της.')}</p>}
         {visibleRecords.filter(r => JSON.stringify(r.data).toLocaleLowerCase().includes(query.toLocaleLowerCase())).sort((a,b) => a.data.name.localeCompare(b.data.name)).map(r => <button className={`treatment-record${r.kind === 'product' ? ' treatment-record-product' : ''}`} key={r.id} aria-pressed={editing?.id === r.id} disabled={busy} onClick={() => select(r)}>{r.kind === 'product' && <SupplementPhoto product={r.data as Supplement} compact />}<span><strong>{r.data.name}</strong><small>{r.kind === 'product' ? `${(r.data as Supplement).brand} · ${(r.data as Supplement).serving} · ${(r.data as Supplement).formula}` : `${(r.data as TreatmentPlan).baseline?.sampleDate} → ${(r.data as TreatmentPlan).followup?.sampleDate || t('Awaiting follow-up','Αναμονή επανεξέτασης')}`}</small></span></button>)}
