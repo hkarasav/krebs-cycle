@@ -665,6 +665,7 @@ export default function LongitudinalDashboard({
       </div>
 
       <div className="comparison-toolbar report-comparison">
+        {!isDemo && current.id && <a className="button secondary" href={`/examinations/${encodeURIComponent(current.id)}/plan`}>Doctor’s plan & response</a>}
         <label>
           Compare from
           <select value={selectedFromId} onChange={(event) => setFromId(event.target.value)}>
@@ -951,7 +952,7 @@ export default function LongitudinalDashboard({
             const maximum = Math.max(...values.map((value) => value ?? 0), 1);
             const recordedCount = values.filter((value) => value !== null).length;
             return (
-              <article key={id} id={`trajectory-${id}`}>
+              <article key={id} id={`trajectory-${id}`} className={timeline.length > 4 ? 'trajectory-many-visits' : undefined}>
                 <div className="trend-title">
                   <strong>{definition.shortName ?? definition.name}</strong>
                   <button className={`favourite-metabolite ${favouriteIds.includes(id) ? "active" : ""}`} onClick={() => toggleFavourite(id)} aria-label={`${favouriteIds.includes(id) ? "Remove" : "Add"} ${definition.name} ${favouriteIds.includes(id) ? "from" : "to"} favourites`} aria-pressed={favouriteIds.includes(id)}>★</button>
@@ -959,6 +960,7 @@ export default function LongitudinalDashboard({
                 </div>
                 {showSharedBars && <div
                   className="trend-bars"
+                  style={{ minWidth: `${timeline.length * 44}px` }}
                   aria-label={`${definition.name} recorded values${barsComparable ? "" : "; comparability not verified"}`}
                 >
                   {timeline.map((item, index) => {
@@ -994,7 +996,7 @@ export default function LongitudinalDashboard({
                   </details>
                 </div>}
                 {!showSharedBars && <p>Separate results — not a shared scale</p>}
-                <div className={`trend-values${showSharedBars ? '' : ' separate-results'}`} aria-label={`${definition.name} values`}>
+                <div className={`trend-values${showSharedBars ? '' : ' separate-results'}`} style={showSharedBars ? { minWidth: `${timeline.length * 44}px` } : undefined} aria-label={`${definition.name} values`}>
                   {timeline.map((item, index) => {
                     const valueLabel = measurementResultLabel(item.measurements[id]);
                     const displayedValue = values[index] === null ? valueLabel : item.measurements[id].value;

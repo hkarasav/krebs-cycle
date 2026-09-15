@@ -3718,6 +3718,7 @@ summary:focus-visible,
 .text-button { min-height: 32px; }
 .trend-grid article > small { display: block; margin-top: 8px; overflow: hidden; color: var(--ink-soft); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .trend-bars { display: flex; align-items: flex-end; height: 104px; gap: 5px; padding-top: 10px; border-bottom: 1px solid var(--line-dark); }
+.trend-grid > .trajectory-many-visits { overflow-x: auto; }
 .trend-bars span { display: flex; align-items: flex-end; flex: 1; height: 100%; }
 .trend-bars i { display: block; width: 100%; min-height: 4px; border-radius: 4px 4px 0 0; background: var(--blue); transition: height 500ms ease; }
 .trend-bars i.status-normal { background: var(--green); }

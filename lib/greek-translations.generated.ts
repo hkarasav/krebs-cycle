@@ -2,6 +2,8 @@
 export const GREEK_TRANSLATIONS: Record<string, string> = {
   "Values recorded; comparison unavailable.": "Οι τιμές έχουν καταγραφεί· η σύγκριση δεν είναι διαθέσιμη.",
   "Comparability not verified": "Η συγκρισιμότητα δεν έχει επαληθευτεί",
+  "Doctor’s plan & response": "Ιατρικό πλάνο και απόκριση",
+  "Before this examination — not the new prescription": "Πριν από αυτή την εξέταση — όχι η νέα συνταγή",
   "Urine · creatinine corrected — recognised from the result unit": "Ούρα · διόρθωση ως προς κρεατινίνη — αναγνώριση από τη μονάδα αποτελέσματος",
   "Bars show recorded values, not evidence of improvement. Sample context is incomplete.": "Οι στήλες δείχνουν καταγεγραμμένες τιμές, όχι απόδειξη βελτίωσης. Τα στοιχεία του δείγματος είναι ελλιπή.",
   "Separate results — not a shared scale": "Χωριστά αποτελέσματα — χωρίς κοινή κλίμακα",

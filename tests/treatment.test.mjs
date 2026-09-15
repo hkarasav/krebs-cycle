@@ -21,6 +21,22 @@ globalThis.__treatmentTestD1 = { prepare(sql) {
 } };
 const vite = await createServer({ appType: 'custom', configFile: false, logLevel: 'silent', server: { middlewareMode: true }, plugins: [{name:'test-treatment-db', enforce:'pre', resolveId(source, importer) { if (source === '../../../db' && importer?.replaceAll('\\','/').endsWith('/api/treatment/route.ts')) return '\0treatment-test-db'; }, load(id) { if (id === '\0treatment-test-db') return 'export function getD1() { return globalThis.__treatmentTestD1; }'; }}] });
 const logic = await vite.ssrLoadModule('/lib/treatment.ts');
+const { examinationPlans } = await vite.ssrLoadModule('/lib/examination-plans.ts');
+test('eight visits keep the new prescription separate from the previous diet and supplement response', () => {
+  const dates = ['2024-01-01','2024-05-01','2024-09-01','2025-01-01','2025-05-01','2025-09-01','2026-01-01','2026-05-01'];
+  const datasets = dates.map((sampleDate,i)=>({id:`exam-${i}`,name:`Visit ${i+1}`,sampleDate,measurements:{}}));
+  const plans = datasets.map((d,i)=>({id:`plan-${i}`,kind:'plan',revision:1,data:{baselineId:d.id,followupId:'',diet:`Diet ${i+1}`,entries:[{productId:`supplement-${i}`}]} }));
+  for (let i=0;i<8;i++) {
+    const grouped = examinationPlans(plans,datasets,`exam-${i}`);
+    assert.deepEqual(grouped.prescribed.map(p=>p.id),[`plan-${i}`]);
+    assert.deepEqual(grouped.incoming.map(p=>p.id),i ? [`plan-${i-1}`] : []);
+    if(i) { assert.equal(grouped.incoming[0].data.diet,`Diet ${i}`); assert.equal(grouped.incoming[0].data.entries[0].productId,`supplement-${i-1}`); }
+  }
+  const explicit = structuredClone(plans); explicit[0].data.followupId='exam-7';
+  assert.ok(examinationPlans(explicit,datasets,'exam-7').incoming.some(p=>p.id==='plan-0'));
+  assert.ok(!examinationPlans(explicit,datasets,'exam-1').incoming.some(p=>p.id==='plan-0'));
+  assert.equal(plans[0].data.followupId,'');
+});
 test('product choices preserve snapshot identity after catalogue edits or deletion', () => {
   const snapshot = { name: 'Original', brand: 'Old brand', formula: 'Old formula' };
   const current = { id: 'p', kind: 'product', revision: 2, data: { name: 'Renamed', brand: 'New brand', formula: 'New formula' } };

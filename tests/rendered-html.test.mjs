@@ -37,9 +37,11 @@ test('treatment workflow is documented in both manuals and linked from the explo
   const en = await readFile(new URL('../docs/USER_MANUAL.md', import.meta.url), 'utf8');
   const el = await readFile(new URL('../docs/USER_MANUAL_EL.md', import.meta.url), 'utf8');
   const source = await readFile(new URL('../app/components/KrebsExplorer.tsx', import.meta.url), 'utf8');
-  assert.match(source, /href="\/treatment"/);
-  for (const phrase of ['## Treatment & response', 'prescribed servings/day', 'Unknown amounts are marked incomplete', 'Start next cycle from this follow-up', 'snapshots', 'not shared between patients']) assert.ok(en.includes(phrase), phrase);
-  for (const phrase of ['## Αγωγή και απόκριση', '73 προϊόντα', 'δεν κρυπτογραφούνται', 'ανώτατα όρια']) assert.ok(el.includes(phrase), phrase);
+  assert.doesNotMatch(source, /href="\/treatment"/);
+  assert.match(source, /Doctor’s plan & response/);
+  assert.match(source, /encodeURIComponent\(dataset.id\)/);
+  for (const phrase of ['## Doctor’s plan & response', 'prescribed servings/day', 'Unknown amounts are marked incomplete', 'Open this follow-up’s diet and supplements', 'snapshots', 'not shared between patients', 'eight or more examinations']) assert.ok(en.includes(phrase), phrase);
+  for (const phrase of ['## Ιατρικό πλάνο και απόκριση', '73 προϊόντα', 'δεν κρυπτογραφούνται', 'ανώτατα όρια']) assert.ok(el.includes(phrase), phrase);
   for (const phrase of ['73 listed products', '659 structured ingredient entries', 'Original source / transcription notes', 'not live synchronisation', 'not reset or restored']) assert.ok(en.includes(phrase), phrase);
   for (const phrase of ['Serving explanation / source', 'half scoop is 1.2 g', 'unedited', '130 form details']) assert.ok(en.includes(phrase), phrase);
   assert.ok(el.includes('Διευκρίνιση μερίδας / πηγή'));
@@ -336,7 +338,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.41/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.42/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -431,7 +433,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.41/);
+  assert.match(userManual, /Manual version:\*\* 1\.42/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);

@@ -1021,7 +1021,7 @@ export function MeasurementDrawer({
               <span>2</span>
               <div>
                 <strong>Diet and intervention</strong>
-                <small>What happened during this four-month period</small>
+                <small>Before this examination — not the new prescription</small>
               </div>
             </summary>
             <div className="context-fields">
@@ -1532,6 +1532,7 @@ function DatasetDrawer({
                 </p>
               </div>
               <div className="saved-item-actions">
+                {dataset.id && <a className="button secondary" href={`/examinations/${encodeURIComponent(dataset.id)}/plan`}>Doctor’s plan & response</a>}
                 <button
                   className="button secondary"
                   onClick={() => onLoad(dataset)}
@@ -2224,7 +2225,6 @@ export default function KrebsExplorer() {
           <a href="#cycle">Cycle map</a>
           <a href="#interpretation">Interpretation</a>
           <a href="#food-guide">Food guide</a>
-          <a href="/treatment" data-no-translate>{language === 'el' ? 'Αγωγή και απόκριση' : 'Treatment & response'}</a>
           <a href="#evidence">Evidence</a>
           <a href={language === "el" ? "/user-manual-el.html" : "/user-manual.html"} target="_blank" rel="noreferrer">
             Manual

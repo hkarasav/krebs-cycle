@@ -14,3 +14,6 @@ For every user-facing change to MitoTrace:
 
 Do not treat documentation as optional cleanup. A user-facing change is incomplete until the manual is accurate.
 
+## Requested future reminder
+
+In every final reply about this project, briefly remind the user to replace the doctor's free-text diet with structured food-selection dropdowns in a future update, until they ask to stop or that feature is implemented. Do not implement those dropdowns without a new request.

@@ -1,8 +1,12 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.41
+**Manual version:** 1.42
 
 **Last reviewed:** 15 September 2026
+
+### Plans belong to examinations
+
+The app supports eight or more examinations, with no four-record cap. The timeline and multi-visit charts scroll horizontally when needed. Each new free-text diet and supplement prescription belongs to the examination that prompted it; its response is reviewed at a subsequent examination. The laboratory editor’s **Diet and intervention** section describes what happened before that examination, not its new prescription. Previous-plan suggestions include explicitly linked follow-ups and unlinked plans from the immediately preceding dated visit; older unlinked plans are not guessed. Open an older plan from its originating examination to select a later follow-up manually. **New plan version for this examination** preserves earlier versions as separate records. Editing the same version retains concurrent-edit protection, not a full plan revision history. No stored records are deleted by this reorganisation. Plans remain linked records stored separately from laboratory results and require their own save and export.
 
 ### When a trajectory cannot be compared
 
@@ -69,7 +73,7 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 
 ### Language behaviour
 
-**Treatment & response** opens the persistent supplement catalogue, doctor-prescribed treatment cycles and follow-up reports. See the dedicated **Treatment & response** section below.
+Open **Saved** and choose **Doctor’s plan & response** on the relevant examination to access its prescription, response and shared supplement catalogue. The separate Treatment menu has been removed. See the dedicated **Doctor’s plan & response** section below.
 
 If browser storage is unavailable, language switching still works for the current session; the choice may not survive a reload. Returning to English restores current labels without bringing back removed or outdated hints.
 
@@ -445,7 +449,7 @@ Matched cards explain **Evidence applicability**, **Before applying the evidence
 
 Registry v1 was reviewed **11 September 2026**, using selected research and guidance within **2006–2026**, including the 2015 Mitochondrial Medicine Society consensus, 2018 AHA advisory, 2024 NICE B12 guideline, current EAU guidance and NIH fact sheets. It is not a systematic review of all studies or a clinically validated recommendation engine. Sources support the stated discussion and limitations, not the app's pair-matching algorithm. Existing individual-marker cards retain their separate review date.
 
-The downloaded discussion brief includes all four combination statuses and the matched explanations, filtered examples and citations, even if an individual-card filter is active. It can be downloaded when a lab-based combination is present even if the selected doctor targets produce no individual flags. Data stay in the existing browser workflow; no results are sent to a research or AI service. This review does not link a later change causally to a supplement or replace the Treatment & response report.
+The downloaded discussion brief includes all four combination statuses and the matched explanations, filtered examples and citations, even if an individual-card filter is active. It can be downloaded when a lab-based combination is present even if the selected doctor targets produce no individual flags. Data stay in the existing browser workflow; no results are sent to a research or AI service. This review does not link a later change causally to a supplement or replace the Doctor’s plan & response report.
 
 If a combination cannot be assessed, verify both original results, units and laboratory limits. If food examples are withheld, verify the examination's specimen and method rather than selecting a different specimen merely to unlock suggestions. A critical laboratory alert or severe acute illness needs immediate medical attention; do not wait four or five months for the next dataset.
 
@@ -612,7 +616,7 @@ Important limitations:
 
 ## 17. Privacy and storage
 
-- The **Treatment & response** library stores supplement labels, treatment cycles, reported intake and examination/formula snapshots in the private database, separated by signed-in account. It does not send records to an external AI, translation or supplement service. Its catalogue is account-specific, not shared between patients.
+- The **Doctor’s plan & response** library stores supplement labels, treatment cycles, reported intake and examination/formula snapshots in the private database, separated by signed-in account. It does not send records to an external AI, translation or supplement service. Its catalogue is account-specific, not shared between patients.
 - Treatment JSON exports and downloaded reports are unencrypted. They are generated on the device; protect any files you share. Existing examination CSVs and encrypted clinician packages do not include this separate library; use **Export saved records** for the complete treatment library.
 - Treatment editor changes must be saved explicitly; they are not recoverable drafts. The app warns before discarding edits. Deleting a catalogue entry does not remove its snapshots from saved cycles. Deleting a treatment cycle is permanent and does not delete its source examinations.
 
@@ -639,7 +643,7 @@ In a saved treatment cycle, the selected examination's name and date come from t
 
 For supplement ingredient totals, an explicitly recorded **0 actual servings** or **0 actual days/week** means zero intake for that period, even if the label quantity is unknown. This period does not mark the ingredient total incomplete or hide a known daily average. Other periods with genuinely unknown intake or ingredient amounts remain incomplete. Missing product formulas cannot produce ingredient-specific rows.
 
-Missing or different specimen type, method or applicable urine normalisation prevents numerical comparison, as do missing/different units or non-numerical detection states. Missing or changed laboratory limits prevent range-transition conclusions. Review the examination context with the laboratory or clinician; do not fill unknown details with guesses. Saved snapshots are deliberately not rewritten when source records change. Start a new cycle with corrected examinations when needed.
+Missing or different specimen type, method or applicable urine normalisation prevents numerical comparison, as do missing/different units or non-numerical detection states. Missing or changed laboratory limits prevent range-transition conclusions. Review the examination context with the laboratory or clinician; do not fill unknown details with guesses. Saved snapshots are deliberately not rewritten when source records change. Use **New plan version for this examination** when corrected examination snapshots are needed.
 
 ### My context percentage changed after the correction
 
@@ -763,9 +767,9 @@ The button remains unavailable until the current examination has at least one ab
 - Confirm the file was not modified after download.
 - Generate a new package if the passphrase is lost.
 
-## Treatment & response
+## Doctor’s plan & response
 
-Open **Treatment & response** from the main navigation. The workflow is **baseline examination → doctor-prescribed supplements and diet → reported actual intake → follow-up examination and report → next cycle**. Both English and Greek are supported. This is treatment documentation and descriptive follow-up, not a diagnostic or automated prescribing system.
+Open **Saved**, then **Doctor’s plan & response** on the relevant examination. The timeline also links to the currently loaded examination’s plan. Old /treatment bookmarks return to the timeline. The workflow is **baseline examination → doctor-prescribed supplements and diet → reported actual intake → follow-up examination and report → next cycle**. Both English and Greek are supported. This is treatment documentation and descriptive follow-up, not a diagnostic or automated prescribing system.
 
 ### Product photographs
 
@@ -779,7 +783,7 @@ Photos are identification aids, not proof of a formulation, serving size, ingred
 
 ### Build the persistent supplement catalogue
 
-Opening **Treatment & response** automatically imports the 10 September 2026 store catalogue once into your private account: **73 listed products—52 Natural Doctor and 21 Meetab**, with 659 structured ingredient entries. Choose **Catalogue** and search by product, brand or ingredient. Sources: [Natural Doctor](https://naturaldoctor.gr/el/catalogue/category/all-products-56/) and [Meetab](https://meetabstore.ch/en/2-home). This covers the products listed when collected, not discontinued products or every historical formulation.
+Opening **Doctor’s plan & response** automatically imports the 10 September 2026 store catalogue once into your private account: **73 listed products—52 Natural Doctor and 21 Meetab**, with 659 structured ingredient entries. Choose **Catalogue** and search by product, brand or ingredient. Sources: [Natural Doctor](https://naturaldoctor.gr/el/catalogue/category/all-products-56/) and [Meetab](https://meetabstore.ch/en/2-home). This covers the products listed when collected, not discontinued products or every historical formulation.
 
 These are web-label transcriptions, not package-verified formulas. Confirm the exact product, serving and formulation before use. Open **Original source / transcription notes** beside an ingredient and read **Other ingredients, allergens and label cautions**. Conflicting quantities, ambiguous units and undisclosed blend-component amounts stay blank, not zero. Published percentage daily values are not used to reconstruct doses. Eleven products have explicit review notes. Ingredient names and source notes retain their source language; controls are bilingual. Excipients and other unquantified ingredients retained in the source paragraph are not automatically included in numerical exposure totals. The catalogue is not an allergy or interaction checker.
 
@@ -809,7 +813,7 @@ If the catalogue does not appear, wait for loading to finish and choose **Catalo
 
 ### Record the doctor's plan and actual use
 
-1. Save the medical examination in MitoTrace, then select **New treatment cycle** and choose it as the baseline.
+1. Save the medical examination, open **Doctor’s plan & response** from its saved record, then select **Diet & supplements after this examination**. The baseline is attached automatically and cannot be reassigned in this editor.
 2. Name the cycle and record the clinician/consultation, prescribed diet and goals. Leave follow-up unset until it is available.
 3. Use **Add supplement period** to select a catalogue product. Record prescribed servings/day and schedule notes, actual servings per day taken, actual days/week, start date and optional end date. An empty actual dose means unknown; explicit 0 means none. Actual intake is not automatically assumed to match the prescription.
 4. For dose changes or interruptions, end the previous period and add a non-overlapping period for that product. Use a new catalogue entry when its formulation changes.
@@ -818,13 +822,13 @@ If the catalogue does not appear, wait for loading to finish and choose **Catalo
 
 ### Review follow-up and repeat
 
-1. Save the next metabolomic examination, reopen the cycle, update actual use and diet, select the later follow-up and save.
+1. Save the next examination and open its **Doctor’s plan & response**. Under **Response to the previous diet and supplements**, choose **Review previous plan**, update actual supplement use and diet adherence, then save. Linking the follow-up and generating the report happen only after saving.
 2. Read the **Treatment follow-up report**. It includes the recorded plan, actual intake, exact saved formulas/sources, ingredient exposure estimates, collection comparability and marker-by-marker findings with laboratory limits. It distinguishes return to the same range, new out-of-range results, persistent out-of-range results and comparisons needing review.
 3. Ingredient amounts are estimates from label quantity × reported servings on days taken × days/week ÷ 7 × overlapping days. The interval excludes both sample days because dose-versus-sample timing is unknown. Start/end dates are inclusive within that interval; an open end stops at the day before follow-up. Daily averages use all intervening days, not only days taken. These are not measured absorption or exact pill counts.
 4. Compatible mass units (g, mg, mcg) are converted to mg. IU, CFU and mL are not converted to mass. Only matching ingredient names, categories, specified forms and compatible units are combined across products. Different names/forms, unspecified forms and unspecified units require manual review. Unknown amounts are marked incomplete and their daily average is withheld. Shared ingredients are review prompts, not automatic overdose findings. Parent ingredients and named subcomponents are not assumed additive; no grand total of all ingredients is provided.
 5. Review the findings with the clinician. The report cannot establish whether a supplement or diet caused a change, measure Krebs-cycle efficiency/flux, diagnose a deficiency, assess absorption, screen interactions/upper limits, or prescribe dose changes. A result returning within a reference range does not prove clinical benefit. Medication changes, illness, sampling differences and natural variability may contribute.
 6. Use **Download report** for an unencrypted text report. **Export saved records** downloads the entire saved treatment library as JSON, including snapshots; automatic re-import is not currently offered.
-7. Select **Start next cycle from this follow-up**. It selects the previous follow-up as the next baseline but does not copy a prescription or assume continued use. Enter the doctor's new plan and repeat. All saved cycles remain accessible in the library.
+7. Select **Open this follow-up’s diet and supplements**, then **Diet & supplements after this examination** for the new prescription. Neither the previous diet nor supplements are copied automatically. Plans remain accessible from their originating examination.
 
 Supplement-label and safety context: [NIH Office of Dietary Supplements](https://ods.od.nih.gov/factsheets/WYNTK-Consumer/). Concentration-versus-flux limitation: [Scientific Reports (2019)](https://www.nature.com/articles/s41598-019-50183-3). These sources do not validate this app as a clinical decision tool.
 

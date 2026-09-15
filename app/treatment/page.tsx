@@ -1,4 +1,3 @@
-import TreatmentWorkspace from '../components/TreatmentWorkspace';
-import '../treatment.css';
+import { redirect } from 'next/navigation';
 
-export default function TreatmentPage() { return <TreatmentWorkspace />; }
+export default function TreatmentPage() { redirect('/#timeline'); }
