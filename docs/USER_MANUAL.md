@@ -1,8 +1,8 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.37
+**Manual version:** 1.38
 
-**Last reviewed:** 13 September 2026
+**Last reviewed:** 15 September 2026
 
 Trajectory safeguards: Bar heights require matching, recorded specimen type, laboratory method and applicable urine normalisation across the numerical results shown, as well as matching units. Otherwise heights are hidden with an explanation; original values and individual range statuses remain visible. Visits without numerical results do not determine chart comparability. These charts do not establish clinical improvement.
 
@@ -33,7 +33,7 @@ MitoTrace does **not** diagnose a condition, calculate metabolic flux, prove tha
 2. Select **New dataset** to enter an examination manually, or **Import CSV** to import laboratory data.
 3. Enter the examination name, sample date, laboratory, sample context, and results.
 4. Use the exact units and reference intervals printed by the laboratory.
-5. Select **Save dataset**.
+5. Select **Save as new examination**.
 6. Save at least two examinations to use your own longitudinal timeline.
 7. In the timeline, choose the examinations under **Compare from** and **Compare to**.
 8. Review comparison quality, measured changes, outcomes, and metabolite trajectories.
@@ -79,7 +79,7 @@ MitoTrace does not translate user-entered examination names, notes, laboratory v
 
 While an examination is saving, its fields, Close, Review cycle, and Escape dismissal are temporarily unavailable. Wait for saving to finish before editing further. A failed save leaves the editor available for correction and retry.
 
-The examination editor, **Saved** library, **Import CSV** assistant, and **Build report** use modal dialogs. When one opens, keyboard focus moves to its Close button. Use **Tab** and **Shift+Tab** to move through its controls; the page behind the dialog cannot be operated while it is open. Press **Escape**, or activate Close or Cancel, to dismiss it. Focus returns to the control that opened it when that control is still present. Closing a dialog does not save an examination; use **Save dataset** or **Update dataset** to save your work.
+The examination editor, **Saved** library, **Import CSV** assistant, and **Build report** use modal dialogs. When one opens, keyboard focus moves to its Close button. Use **Tab** and **Shift+Tab** to move through its controls; the page behind the dialog cannot be operated while it is open. Press **Escape**, or activate Close or Cancel, to dismiss it. Focus returns to the control that opened it when that control is still present. Closing a dialog does not save an examination; use **Save as new examination** or **Correct existing examination** to save your work.
 
 Keyboard focus has a visible outline, including on drop-down menus and expandable summaries. Dialog close buttons have larger targets, and dialog instructions and privacy guidance use larger text. Browser zoom remains available; on shorter screens, scroll within the dialog to reach its remaining fields and actions. These improvements are not a claim of a complete accessibility audit.
 
@@ -97,7 +97,7 @@ The food guide uses larger labels and explanation text, and long result summarie
 2. Enter a descriptive name, such as `Baseline organic acids` or `Follow-up August 2026`.
 3. Enter the sample date and laboratory name.
 4. Complete the applicable context and measurement fields.
-5. Select **Save dataset**.
+5. Select **Save as new examination**.
 
 The **Sample date** field follows your browser's date format, which may be day/month/year or month/day/year. Check the day, month and year before saving. The stored calendar date and CSV date format are unchanged.
 
@@ -125,17 +125,27 @@ Result values, dates, collection time, fasting duration, recent exercise or illn
 2. Find the examination whose laboratory layout should be reused.
 3. Select **Use as template**.
 4. Review the new unsaved examination, enter its date and results, and update any laboratory details that changed.
-5. Select **Save dataset**.
+5. Select **Save as new examination**.
 
 The source examination remains unchanged. The new examination receives no database identity or revision history until it is saved.
 
 ### Recover an unfinished draft
 
+The replacement warning names the draft and its last local edit time. Older drafts without a timestamp show **Time not recorded**; no date is invented. Hover over **Resume draft** to see those details. After the library loads, recovery copies identical to their saved examination no longer trigger the warning or show Resume draft. Actual content is compared, ignoring server timestamps and revision metadata. Edits, deleted originals, and drafts not yet checked against an available library remain protected. Cancel keeps the existing draft. Drafts remain device-local and are not additional saved examinations.
+
+### Save a new examination or correct an existing one
+
+**Save as new examination** is the default action. It creates a separate record and requires a unique name. If you loaded an existing examination, change the name before saving a copy; this never updates the original by matching its name.
+
+To correct an existing examination, load it from **Saved**, open the editor, make the correction, and choose **Correct existing examination**. Confirm the prompt. This keeps the same record ID and may keep the same name. The previous version is retained in history; existing treatment snapshots remain unchanged. A stale correction from another tab is rejected without losing the editor's input. Recover your edits under a new name or copy them before loading the latest saved record.
+
+Names are unique within your private account. Case, accents, repeated/outer whitespace and Greek final sigma variations do not distinguish names. Another account may use the same name. Duplicate names are rejected on both creation and renaming, including concurrent requests. Previously existing duplicate names are not automatically renamed or deleted; give those records distinct names when next saving. An unsaved draft is not a reservation of a name.
+
 **Resume draft** remains available in the header on small screens. Starting a new examination, using a template, importing, or opening a different examination for editing asks before replacing an existing device draft. Cancel keeps the existing draft; choose **Resume draft** to recover it. Confirming replacement allows the new examination to take its place.
 
-Each editor change is recorded immediately as a temporary draft on the current device, including the last edit before closing the drawer. Accepted CSV imports are also retained as drafts. Simply opening a blank examination does not create a draft. If editing is interrupted, select **Resume draft**. If browser storage is unavailable, editing still works but draft recovery is unavailable; save the examination before leaving.
+Each editor change is recorded immediately as a temporary draft on the current device, including the last edit before closing the drawer. Accepted CSV imports are also retained as drafts. A blank examination is not offered as an unfinished draft. If editing is interrupted, select **Resume draft**. If browser storage is unavailable, editing still works but draft recovery is unavailable; save the examination before leaving.
 
-A recovered draft is not a saved private dataset until **Save dataset** is selected. Saving the dataset removes the temporary draft.
+Recovered changes are not saved to the private library until you choose **Save as new examination** or confirm **Correct existing examination**. A successful save removes its draft unless another tab has replaced that draft in the meantime.
 
 ## 5. Recording examination context
 
@@ -244,7 +254,7 @@ A coloured flag is a question for review, not a diagnosis. Select the informatio
 7. Give the profile a recognisable name.
 8. Select **Import and review**.
 9. Review all imported results, units, ranges, context fields, and skipped rows. MitoTrace indicates when examination context was restored from one of its own exports. If rows were skipped, an expanded review panel names every distinct unrecognised analyte from the file.
-10. Select **Save dataset** when the examination is correct.
+10. Select **Save as new examination** when the examination is correct.
 
 **Not present** explicitly excludes that field, even if automatic detection found a matching column. Saved profiles retain this choice. A missing assigned column stops import for review; a metabolite name column must be assigned. Unknown non-empty result states also stop import: confirm the source meaning and use a supported detection state before retrying. They are never silently treated as measured.
 
@@ -272,7 +282,7 @@ Use **Find an examination** to search by examination name, sample date, laborato
 - **History:** Appears after a saved examination has been updated. Open it to review earlier versions.
 - **Delete:** Permanently deletes the selected examination after confirmation.
 
-Updating an examination preserves its previous state in the version history. Loading an earlier version lets you inspect it or save it again as the current version.
+Correcting an examination preserves its previous state in the version history. Loading an earlier version lets you inspect it, save it under a unique name as a new examination, or restore it as the current version with **Correct existing examination** and confirmation. Restoring also preserves the version it replaces; a stale library must be reloaded before correction.
 
 ### Exporting one examination
 

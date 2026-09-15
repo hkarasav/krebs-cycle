@@ -1,5 +1,6 @@
 import { ensureDatasetSchema, ensureRevisionSchema, getD1 } from "../../../../db";
 import { examinationValidationIssues } from "../../../../lib/examination-validation";
+import { datasetNameKey, DUPLICATE_DATASET_NAME } from "../../../../lib/dataset-names";
 import {
   measurementValidationIssues,
   normalizeMeasurementsForStorage,
@@ -39,6 +40,7 @@ export async function PUT(
     const issues = examinationValidationIssues(payload);
     if (issues.length) return Response.json({ error: issues.join(" ") }, { status: 400 });
     const name = cleanText(payload.name, 120);
+    if ((payload.name?.trim().length ?? 0) > 120) return Response.json({ error: 'Dataset names must be 120 characters or fewer.' }, { status: 400 });
     if (!name) {
       return Response.json(
         { error: "Give this dataset a name." },
@@ -86,19 +88,27 @@ export async function PUT(
        FROM metabolite_datasets WHERE id = ? AND owner_email = ?`,
     ).bind(id, owner).first<Record<string, unknown>>();
     if (!existing) return Response.json({ error: "Dataset not found." }, { status: 404 });
+    const names = await d1.prepare('SELECT id, name FROM metabolite_datasets WHERE owner_email = ? AND id <> ?').bind(owner, id).all<{ id: string; name: string }>();
+    if (names.results.some(row => datasetNameKey(row.name) === datasetNameKey(name))) return Response.json({ error: DUPLICATE_DATASET_NAME }, { status: 409 });
     const snapshotJson = JSON.stringify(existing);
+    const expectedRevision = payload.revisionCount ?? 0;
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 0) return Response.json({ error: 'Reload the examination before correcting it.' }, { status: 409 });
+    const revisionId = crypto.randomUUID();
     const [revisionResult, result] = await d1.batch([
       d1.prepare(
         `INSERT INTO dataset_revisions (id, dataset_id, owner_email, snapshot_json, created_at)
-         VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)`,
-      ).bind(crypto.randomUUID(), id, owner, snapshotJson),
+         SELECT ?, ?, ?, ?, CURRENT_TIMESTAMP
+         WHERE (SELECT COUNT(*) FROM dataset_revisions WHERE dataset_id = ? AND owner_email = ?) = ?
+         AND EXISTS (SELECT 1 FROM metabolite_datasets WHERE id = ? AND owner_email = ?)`,
+      ).bind(revisionId, id, owner, snapshotJson, id, owner, expectedRevision, id, owner),
       d1.prepare(
         `UPDATE metabolite_datasets
-         SET name = ?, sample_date = ?, lab_name = ?, notes = ?,
+         SET name = ?, name_key = ?, sample_date = ?, lab_name = ?, notes = ?,
              measurements_json = ?, metadata_json = ?, updated_at = CURRENT_TIMESTAMP
-         WHERE id = ? AND owner_email = ?`,
+         WHERE id = ? AND owner_email = ? AND EXISTS (SELECT 1 FROM dataset_revisions WHERE id = ?)`,
       ).bind(
         name,
+        datasetNameKey(name),
         cleanText(payload.sampleDate, 30),
         cleanText(payload.labName, 120),
         cleanText(payload.notes, 4_000),
@@ -106,15 +116,17 @@ export async function PUT(
         metadataSerialized,
         id,
         owner,
+        revisionId,
       ),
     ]);
 
     if (!revisionResult.success || !result.meta.changes) {
-      return Response.json({ error: "Dataset not found." }, { status: 404 });
+      return Response.json({ error: "This examination changed in another tab. Your edits are retained. Reload the saved examination before correcting it, or save your edits under a new name." }, { status: 409 });
     }
 
-    return Response.json({ ok: true });
-  } catch {
+    return Response.json({ dataset: { ...payload, id, name, sampleDate: cleanText(payload.sampleDate, 30), labName: cleanText(payload.labName, 120), notes: cleanText(payload.notes, 4000), measurements, revisionCount: expectedRevision + 1 } });
+  } catch (error) {
+    if (String(error).includes('metabolite_datasets.owner_email') || String(error).includes('metabolite_datasets_owner_name_key_unique')) return Response.json({ error: DUPLICATE_DATASET_NAME }, { status: 409 });
     return Response.json(
       { error: "The dataset could not be updated." },
       { status: 500 },

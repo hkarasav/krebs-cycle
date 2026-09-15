@@ -209,7 +209,7 @@ const result = (overrides = {}) => ({ value: "12", unit: "mmol/L", low: "0", hig
 const visit = (id, date, measurement = result()) => ({ id, name: id, sampleDate: date, labName: "Lab", notes: "", sampleContext: { specimenType: "Serum", laboratoryMethod: "LC-MS" }, measurements: { citrate: measurement } });
 
 test("saving locks editor fields and close controls until the request finishes", () => {
-  const props = { open: true, dataset: visit("edit", "2026-01-01"), onChange() {}, onClose() {}, onSave() {}, notice: "", saving: true };
+  const props = { open: true, dataset: visit("edit", "2026-01-01"), onChange() {}, onClose() {}, onSave() {}, onCorrect() {}, notice: "", saving: true };
   const busy = renderToStaticMarkup(createElement(MeasurementDrawer, props));
   assert.match(busy, /<fieldset class="editor-save-lock" disabled="">/);
   assert.match(busy, /aria-label="Close" disabled=""/);
@@ -218,6 +218,9 @@ test("saving locks editor fields and close controls until the request finishes",
   const idle = renderToStaticMarkup(createElement(MeasurementDrawer, { ...props, saving: false }));
   assert.match(idle, /<fieldset class="editor-save-lock">/);
   assert.doesNotMatch(idle, /aria-label="Close" disabled/);
+  assert.match(idle, /Save as new examination/);
+  assert.match(idle, /Correct existing examination/);
+  assert.match(busy, /disabled="">Correct existing examination/);
 });
 
 test("context validation rejects impossible percentages, negative hours and malformed fields", () => {

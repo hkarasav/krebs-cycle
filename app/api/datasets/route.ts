@@ -7,6 +7,7 @@ import {
 } from "../../../lib/metabolism";
 import { normalizeLongitudinalDataset } from "../../../lib/longitudinal";
 import { examinationValidationIssues } from "../../../lib/examination-validation";
+import { datasetNameKey, DUPLICATE_DATASET_NAME } from "../../../lib/dataset-names";
 
 type DatasetRow = {
   id: string;
@@ -195,17 +196,22 @@ export async function POST(request: Request) {
     const id = crypto.randomUUID();
     const value = checked.value;
     await ensureDatasetSchema();
+    const names = await getD1().prepare('SELECT id, name FROM metabolite_datasets WHERE owner_email = ?').bind(owner).all<{ id: string; name: string }>();
+    if (names.results.some(row => datasetNameKey(row.name) === datasetNameKey(value.name))) {
+      return Response.json({ error: DUPLICATE_DATASET_NAME }, { status: 409 });
+    }
     await getD1()
       .prepare(
         `INSERT INTO metabolite_datasets
-           (id, owner_email, name, sample_date, lab_name, notes,
+           (id, owner_email, name, name_key, sample_date, lab_name, notes,
             measurements_json, metadata_json, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
       )
       .bind(
         id,
         owner,
         value.name,
+        datasetNameKey(value.name),
         value.sampleDate,
         value.labName,
         value.notes,
@@ -225,7 +231,10 @@ export async function POST(request: Request) {
       .first<DatasetRow>();
 
     return Response.json({ dataset: row ? toDataset(row) : null }, { status: 201 });
-  } catch {
+  } catch (error) {
+    if (String(error).includes('metabolite_datasets.owner_email') || String(error).includes('metabolite_datasets_owner_name_key_unique')) {
+      return Response.json({ error: DUPLICATE_DATASET_NAME }, { status: 409 });
+    }
     return Response.json(
       { error: "The dataset could not be saved." },
       { status: 500 },

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const treatmentRecords = sqliteTable('treatment_records', {
   id: text('id').primaryKey(),
@@ -15,6 +15,7 @@ export const metaboliteDatasets = sqliteTable(
     id: text("id").primaryKey(),
     ownerEmail: text("owner_email").notNull(),
     name: text("name").notNull(),
+    nameKey: text("name_key"),
     sampleDate: text("sample_date").notNull().default(""),
     labName: text("lab_name").notNull().default(""),
     notes: text("notes").notNull().default(""),
@@ -24,6 +25,7 @@ export const metaboliteDatasets = sqliteTable(
     updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   },
   (table) => [
+    uniqueIndex("metabolite_datasets_owner_name_key_unique").on(table.ownerEmail, table.nameKey),
     index("metabolite_datasets_owner_updated_idx").on(
       table.ownerEmail,
       table.updatedAt,

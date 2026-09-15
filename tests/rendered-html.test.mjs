@@ -187,7 +187,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /Import CSV/);
   assert.match(component, /accept="\.csv,text\/csv"/);
   assert.match(component, /Examination details and context were also restored/);
-  assert.match(component, /Review everything, then choose Save dataset/);
+  assert.match(component, /Review everything, then choose Save as new examination/);
   assert.match(component, /Correct the measurement fields before saving/);
   assert.match(component, /Reusable laboratory layouts/);
   assert.match(component, /Import one examination per file/);
@@ -336,7 +336,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.37/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.38/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -365,8 +365,12 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(modal, /onCancel=/);
   assert.match(css, /select:focus-visible/);
   assert.match(css, /summary:focus-visible/);
-  assert.match(userManual, /\*\*Last reviewed:\*\* 13 September 2026/);
+  assert.match(userManual, /\*\*Last reviewed:\*\* 15 September 2026/);
   assert.match(userManual, /up to three attempts/);
+  assert.match(userManual, /Save as new examination/);
+  assert.match(userManual, /Correct existing examination/);
+  assert.match(userManual, /Names are unique within your private account/);
+  assert.match(userManual, /recovery copies identical to their saved examination/);
   assert.match(userManual, /Trajectory safeguards: Bar heights require matching/);
   assert.match(userManual, /Saved supplement selectors show the retained snapshot name/);
   assert.match(userManual, /suppress(es)? numerical changes and range-transition classifications/);
@@ -422,7 +426,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.37/);
+  assert.match(userManual, /Manual version:\*\* 1\.38/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);

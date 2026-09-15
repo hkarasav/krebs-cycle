@@ -11,7 +11,7 @@
     "build": "node scripts/build-user-manual.mjs && vinext build",
     "start": "vinext start",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit --incremental false",
-    "test": "npm run typecheck && npm run build && node --test tests/rendered-html.test.mjs tests/localization.test.mjs tests/longitudinal.test.mjs tests/data-integrity.test.mjs tests/dataset-pages.test.mjs tests/modal-lifecycle.test.mjs tests/tab-navigation.test.mjs tests/treatment.test.mjs",
+    "test": "npm run typecheck && npm run build && node --test tests/rendered-html.test.mjs tests/localization.test.mjs tests/longitudinal.test.mjs tests/data-integrity.test.mjs tests/dataset-pages.test.mjs tests/modal-lifecycle.test.mjs tests/tab-navigation.test.mjs tests/treatment.test.mjs tests/dataset-saving.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern work",
     "db:generate": "drizzle-kit generate"
   },

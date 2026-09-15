@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { nextTabIndex } from "../../lib/tab-navigation";
 import { createLatestRequest } from "../../lib/latest-request";
-import { canReplaceDraft, persistExaminationDraft } from "../../lib/draft-protection";
+import { canReplaceDraft, persistExaminationDraft, readExaminationDraft, draftHasChanges } from "../../lib/draft-protection";
+import { datasetNameKey, DUPLICATE_DATASET_NAME } from "../../lib/dataset-names";
 import LongitudinalDashboard from "./LongitudinalDashboard";
 import { LanguageSelector, useLanguage, matchesLocalizedSearch } from "./LanguageProvider";
 import { examinationValidationIssues, validSampleDate } from "../../lib/examination-validation";
@@ -717,6 +718,7 @@ export function MeasurementDrawer({
   onChange,
   onClose,
   onSave,
+  onCorrect,
   saving,
   notice,
   skippedAnalytes,
@@ -726,6 +728,7 @@ export function MeasurementDrawer({
   onChange: (dataset: DatasetPayload) => void;
   onClose: () => void;
   onSave: () => void;
+  onCorrect?: () => void;
   saving: boolean;
   notice?: string;
   skippedAnalytes?: string[];
@@ -1392,9 +1395,11 @@ export function MeasurementDrawer({
               onClick={onSave}
               disabled={saving}
             >
-              {saving ? "Saving…" : dataset.id ? "Update dataset" : "Save dataset"}
+              {saving ? "Saving…" : "Save as new examination"}
             </button>
+            {dataset.id && onCorrect && <button className="button secondary" onClick={onCorrect} disabled={saving}>Correct existing examination</button>}
           </div>
+          <p>Saving as new requires a unique name and leaves the original unchanged. Correcting keeps the same record and preserves its previous version in history.</p>
         </footer>
       </section>
     </ModalDrawer>
@@ -1577,7 +1582,7 @@ function DatasetDrawer({
               {historyId === dataset.id && (
                 <div className="revision-list">
                   {historyLoading ? <p>Loading earlier versions…</p> : history.map((revision, index) => (
-                    <button key={`${revision.updatedAt}-${index}`} onClick={() => onLoad(revision)}>
+                    <button key={`${revision.updatedAt}-${index}`} onClick={() => onLoad({ ...revision, revisionCount: dataset.revisionCount })}>
                       <span>Version {dataset.revisionCount! - index}</span>
                       <strong>{formattedDate(revision.updatedAt ?? "")}</strong>
                       <small>Load this version to review or restore it</small>
@@ -1888,6 +1893,7 @@ export default function KrebsExplorer() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [importOpen, setImportOpen] = useState(false);
   const [hasDraft, setHasDraft] = useState(false);
+  const [draftLabel, setDraftLabel] = useState('');
 
   const summary = useMemo(
     () => summarizeCycle(dataset.measurements, rangeBasis),
@@ -1906,6 +1912,20 @@ export default function KrebsExplorer() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    const check = () => {
+      try {
+        const raw = window.localStorage.getItem('mitotrace-examination-draft');
+        const draft = readExaminationDraft(raw);
+        setDraftLabel(draft ? `${draft.dataset.name || 'Untitled'} · ${draft.savedAt && Number.isFinite(Date.parse(draft.savedAt)) ? new Date(draft.savedAt).toLocaleString(language === 'el' ? 'el-GR' : 'en-GB') : (language === 'el' ? 'Δεν καταγράφηκε ώρα' : 'Time not recorded')}` : '');
+        setHasDraft(Boolean(raw) && (!draft || datasetLoadStatus !== 'ready' || draftHasChanges(draft, datasets)));
+      } catch { /* Keep recovery optional when device storage is unavailable. */ }
+    };
+    check();
+    window.addEventListener('storage', check);
+    return () => window.removeEventListener('storage', check);
+  }, [datasets, dataset, datasetLoadStatus, language]);
 
   useEffect(() => {
     let preferredTheme: "light" | "dark" = window.matchMedia(
@@ -1972,8 +1992,9 @@ export default function KrebsExplorer() {
     }
   }
 
-  async function saveDataset() {
+  async function saveDataset(mode: 'new' | 'correct' = 'new') {
     if (saveInFlight.current) return;
+    const correcting = mode === 'correct' && Boolean(dataset.id);
     if (!dataset.name.trim()) {
       setNotice("Give the dataset a name before saving.");
       setEntryOpen(true);
@@ -1989,18 +2010,29 @@ export default function KrebsExplorer() {
       setEntryOpen(true);
       return;
     }
+    if (datasets.some(item => (!correcting || item.id !== dataset.id) && datasetNameKey(item.name) === datasetNameKey(dataset.name))) {
+      setNotice(DUPLICATE_DATASET_NAME);
+      return;
+    }
+    if (correcting && !window.confirm(language === 'el'
+      ? `Διόρθωση της υπάρχουσας εξέτασης «${dataset.name}»; Θα ενημερωθεί η ίδια εγγραφή. Η προηγούμενη έκδοση θα διατηρηθεί στο ιστορικό. Για νέα επίσκεψη, επιλέξτε Ακύρωση και Αποθήκευση ως νέα εξέταση.`
+      : `Correct the existing examination “${dataset.name}”? This updates the same record and keeps the previous version in history. For a new visit, choose Cancel and Save as new examination.`)) return;
+    let draftBeforeSave: string | null = null;
+    try { draftBeforeSave = window.localStorage.getItem('mitotrace-examination-draft'); } catch { /* Optional recovery. */ }
     saveInFlight.current = true;
     setSaving(true);
     setNotice("");
     try {
       const storageDataset = {
         ...dataset,
+        id: correcting ? dataset.id : undefined,
+        revisionCount: correcting ? dataset.revisionCount : undefined,
         measurements: normalizeMeasurementsForStorage(dataset.measurements),
       };
       const response = await fetch(
-        dataset.id ? `/api/datasets/${dataset.id}` : "/api/datasets",
+        correcting ? `/api/datasets/${dataset.id}` : "/api/datasets",
         {
-          method: dataset.id ? "PUT" : "POST",
+          method: correcting ? "PUT" : "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(storageDataset),
         },
@@ -2015,8 +2047,12 @@ export default function KrebsExplorer() {
       setSkippedImportAnalytes([]);
       setIsDemo(false);
       setEntryOpen(false);
-      setNotice(dataset.id ? "Dataset updated." : "Dataset saved privately.");
-      try { window.localStorage.removeItem("mitotrace-examination-draft"); setHasDraft(false); } catch { /* Saved server-side successfully. */ }
+      setNotice(correcting ? "Dataset updated." : "Dataset saved privately.");
+      try {
+        if (window.localStorage.getItem('mitotrace-examination-draft') === draftBeforeSave) {
+          window.localStorage.removeItem('mitotrace-examination-draft'); setHasDraft(false);
+        }
+      } catch { /* Saved server-side successfully. */ }
       await refreshDatasets();
     } catch (error) {
       setNotice(
@@ -2050,6 +2086,7 @@ export default function KrebsExplorer() {
 
   function newDataset() {
     if (!mayReplaceDraft(EMPTY_DATASET)) return;
+    persistDraft(EMPTY_DATASET);
     setSkippedImportAnalytes([]);
     setDataset(datasetCopy(EMPTY_DATASET));
     setIsDemo(false);
@@ -2059,9 +2096,13 @@ export default function KrebsExplorer() {
 
   function mayReplaceDraft(next: DatasetPayload) {
     try {
-      return canReplaceDraft(window.localStorage.getItem("mitotrace-examination-draft"), next, () => window.confirm(language === "el"
-        ? "Υπάρχει μη αποθηκευμένο πρόχειρο. Να αντικατασταθεί; Επιλέξτε Ακύρωση και Συνέχιση προχείρου για να το ανακτήσετε."
-        : "An unsaved draft already exists. Replace it? Choose Cancel, then Resume draft to recover it."));
+      const raw = window.localStorage.getItem('mitotrace-examination-draft');
+      const draft = readExaminationDraft(raw);
+      const name = draft?.dataset.name || (language === 'el' ? 'Χωρίς όνομα' : 'Untitled');
+      const when = draft?.savedAt && Number.isFinite(Date.parse(draft.savedAt)) ? new Date(draft.savedAt).toLocaleString(language === 'el' ? 'el-GR' : 'en-GB') : (language === 'el' ? 'Δεν καταγράφηκε ώρα' : 'Time not recorded');
+      return canReplaceDraft(raw, next, () => window.confirm(language === 'el'
+        ? `Υπάρχει πρόχειρο «${name}» (${when}). Περιέχει μη αποθηκευμένες αλλαγές ή δεν έχει επαληθευτεί με την αποθηκευμένη εξέταση. Να αντικατασταθεί; Επιλέξτε Ακύρωση και Συνέχιση προχείρου για ανάκτηση.`
+        : `Draft “${name}” (${when}) contains unsaved changes or has not been verified against the saved examination. Replace it? Choose Cancel, then Resume draft to recover it.`), datasetLoadStatus === 'ready' ? datasets : undefined);
     } catch { return true; }
   }
 
@@ -2121,7 +2162,9 @@ export default function KrebsExplorer() {
     try {
       const raw = window.localStorage.getItem("mitotrace-examination-draft");
       if (!raw) return;
-      setDataset(datasetCopy(JSON.parse(raw) as DatasetPayload));
+      const draft = readExaminationDraft(raw);
+      if (!draft) throw new Error('Invalid draft');
+      setDataset(datasetCopy(draft.dataset));
       setSkippedImportAnalytes([]);
       setIsDemo(false);
       setNotice("Recovered the unsaved examination draft from this device.");
@@ -2158,7 +2201,7 @@ export default function KrebsExplorer() {
     const context = result.restoredContext
       ? " Examination details and context were also restored; review them before saving."
       : "";
-    setNotice(`Imported ${result.importedCount} metabolite result${result.importedCount === 1 ? "" : "s"}.${context} Review everything, then choose Save dataset.${skipped}`);
+    setNotice(`Imported ${result.importedCount} metabolite result${result.importedCount === 1 ? "" : "s"}.${context} Review everything, then choose Save as new examination.${skipped}`);
   }
 
   return (
@@ -2214,7 +2257,7 @@ export default function KrebsExplorer() {
           >
             Saved <span className="count-pill">{datasetLoadStatus === "loading" ? "…" : datasets.length}</span>
           </button>
-          {hasDraft && <button className="button secondary compact resume-draft" onClick={resumeDraft}>Resume draft</button>}
+          {hasDraft && <button className="button secondary compact resume-draft" title={draftLabel} onClick={resumeDraft}>Resume draft</button>}
           {!!datasets.length && <button className="button secondary compact" onClick={startFromLatest}>From latest</button>}
           <button className="button primary compact" onClick={newDataset}>
             <span aria-hidden="true">＋</span> New dataset
@@ -2534,7 +2577,8 @@ export default function KrebsExplorer() {
         dataset={dataset}
         onChange={updateExamination}
         onClose={() => { if (!saveInFlight.current) setEntryOpen(false); }}
-        onSave={saveDataset}
+        onSave={() => void saveDataset('new')}
+        onCorrect={() => void saveDataset('correct')}
         saving={saving}
         notice={notice}
         skippedAnalytes={skippedImportAnalytes}
