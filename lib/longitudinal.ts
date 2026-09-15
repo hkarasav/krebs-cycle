@@ -11,12 +11,17 @@ import {
   type SampleContext,
 } from "./metabolism";
 import { outcomeValue, validSampleDate } from "./examination-validation";
+import { measurementContext } from './measurement-context';
 
 export function sameExamination(a?: DatasetPayload, b?: DatasetPayload) {
   return Boolean(a && b && (a === b || (a.id && b.id && a.id === b.id)));
 }
 
-export function historyContextIssues(a: DatasetPayload, b: DatasetPayload): string[] {
+export function historyContextIssues(a: DatasetPayload, b: DatasetPayload, metaboliteId?: string): string[] {
+  if (metaboliteId) {
+    a = { ...a, sampleContext: measurementContext(a, metaboliteId).context };
+    b = { ...b, sampleContext: measurementContext(b, metaboliteId).context };
+  }
   const urine = `${a.sampleContext?.specimenType} ${b.sampleContext?.specimenType}`.toLowerCase().includes("urine") || Boolean(a.sampleContext?.urineNormalization || b.sampleContext?.urineNormalization);
   const keys = ["specimenType", "laboratoryMethod", ...(urine ? ["urineNormalization" as const] : [])] as const;
   return keys.flatMap((key) => {

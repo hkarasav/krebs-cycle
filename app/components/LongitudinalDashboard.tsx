@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import MetaboliteTooltip from "./MetaboliteTooltip";
 import { trajectoryReview } from '../../lib/trajectory-review';
+import { measurementContext, trajectoryUnitKey } from '../../lib/measurement-context';
 import ModalDrawer from "./ModalDrawer";
 import { examinationValidationIssues, outcomeValue, outcomeResultLabel, validSampleDate } from "../../lib/examination-validation";
 import { handoffMeasurementLines } from "../../lib/clinician-handoff";
@@ -936,12 +937,13 @@ export default function LongitudinalDashboard({
               new Set(
                 timeline
                   .filter((item) => measuredNumericValue(item.measurements[id]) !== null)
-                  .map((item) => item.measurements[id]?.unit?.trim().toLowerCase() || ""),
+                  .map((item) => trajectoryUnitKey(item.measurements[id]?.unit)),
               ),
             );
             const unitsMatch = units.length <= 1 && !units.includes("");
             const measuredVisits = timeline.filter(item => measuredNumericValue(item.measurements[id]) !== null);
-            const contextMatches = measuredVisits.every(item => !historyContextIssues(measuredVisits[0], item).length);
+            const contextMatches = measuredVisits.every(item => !historyContextIssues(measuredVisits[0], item, id).length);
+            const inferredContext = measuredVisits.some(item => measurementContext(item, id).inferred.length > 0);
             const barsComparable = unitsMatch && contextMatches;
             const review = trajectoryReview(timeline, id);
             const knownContextDifference = review.some(row => row.issues.some(issue => issue.field !== 'Unit' && issue.reason === 'Differs between examinations'));
@@ -976,6 +978,7 @@ export default function LongitudinalDashboard({
                     );
                   })}
                 </div>}
+                {inferredContext && <small>Urine · creatinine corrected — recognised from the result unit</small>}
                 {!barsComparable && <div className="trajectory-review">
                   <p>{showSharedBars ? "Comparability not verified" : "Values recorded; comparison unavailable."}</p>
                   {showSharedBars && <p>Bars show recorded values, not evidence of improvement. Sample context is incomplete.</p>}
@@ -1011,7 +1014,7 @@ export default function LongitudinalDashboard({
                 <small className="trend-unit">
                   {unitsMatch
                     ? showSharedBars
-                      ? `${recordedCount} of ${timeline.length} recorded · ${units[0] || "unit not recorded"}`
+                      ? `${recordedCount} of ${timeline.length} recorded · ${measuredVisits[0]?.measurements[id]?.unit || "unit not recorded"}`
                       : "Sample context differs · separate results shown"
                     : `${recordedCount} of ${timeline.length} recorded · units missing or different · bar heights hidden`}
                 </small>

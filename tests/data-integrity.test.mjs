@@ -12,6 +12,33 @@ const { buildFoodDiscussionGuide, buildFoodDiscussionBrief } = await vite.ssrLoa
 const { CYCLE_NODES, CYCLE_STEPS, stepStatus } = await vite.ssrLoadModule("/lib/cycle.ts");
 const { default: Dashboard } = await vite.ssrLoadModule("/app/components/LongitudinalDashboard.tsx");
 const { trajectoryReview } = await vite.ssrLoadModule('/lib/trajectory-review.ts');
+const { measurementContext, trajectoryUnitKey } = await vite.ssrLoadModule('/lib/measurement-context.ts');
+
+test('creatinine units resolve only eligible result context without overwriting evidence', () => {
+  const a = { id:'a',name:'A',sampleDate:'2026-01-01',labName:'Lab',notes:'',measurements:{citrate:{value:'100',unit:'mmol/mol Crea',low:'0',high:'200'},epa:{value:'1',unit:'%'}} };
+  for (const unit of ['mmol/mol Crea', 'mmol/mol Cr', 'mmol/mol creatinine', ' mmol / mol CREA ']) {
+    const d = {...a,measurements:{...a.measurements,citrate:{...a.measurements.citrate,unit}}};
+    assert.equal(measurementContext(d,'citrate').context.specimenType,'Urine');
+    assert.equal(measurementContext(d,'citrate').context.urineNormalization,'Creatinine corrected');
+    assert.equal(trajectoryUnitKey(unit),'mmol/mol creatinine');
+  }
+  assert.equal(a.sampleContext,undefined);
+  assert.equal(measurementContext(a,'epa').context.specimenType,undefined);
+  assert.equal(measurementContext(a,'citrate').context.laboratoryMethod,undefined);
+  for (const sampleContext of [{specimenType:'Serum'}, {urineNormalization:'Specific gravity corrected'}]) {
+    assert.deepEqual(measurementContext({...a,sampleContext},'citrate').context,sampleContext);
+  }
+  assert.equal(measurementContext({...a,measurements:{citrate:{...a.measurements.citrate,unit:'mmol/L'}}},'citrate').inferred.length,0);
+  const b = {...a,id:'b',sampleDate:'2026-05-01',measurements:{citrate:{...a.measurements.citrate,value:'50',unit:'mmol/mol Cr'}}};
+  assert.deepEqual(trajectoryReview([a,b],'citrate').map(row=>row.issues.map(i=>i.field)),[['Laboratory method'],['Laboratory method']]);
+  const html = renderToStaticMarkup(createElement(Dashboard,{datasets:[a,b],current:a,isDemo:false,rangeBasis:'lab',onLoad(){},onEdit(){}}));
+  const start = html.indexOf('id="trajectory-citrate"');
+  const card = html.slice(start,html.indexOf('</article>',start));
+  assert.match(card,/height:50%/);
+  assert.match(card,/recognised from the result unit/);
+  assert.match(card,/Comparability not verified/);
+  assert.match(card,/mmol\/mol Crea/);
+});
 test('trajectory review identifies missing fields and differing values in the affected examinations', () => {
   const a = { id:'a', name:'Baseline', sampleDate:'2026-01-01', labName:'Lab', notes:'', sampleContext:{specimenType:'Urine', laboratoryMethod:''}, measurements:{citrate:{value:'150', unit:'mg/L', low:'0', high:'100'}} };
   const b = { ...a, id:'b', name:'Follow-up', sampleDate:'2026-05-01', sampleContext:{specimenType:'Serum', laboratoryMethod:'LC-MS'}, measurements:{citrate:{...a.measurements.citrate,value:'75',unit:'mmol/L'}} };

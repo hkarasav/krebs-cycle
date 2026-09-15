@@ -1,10 +1,12 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.40
+**Manual version:** 1.41
 
 **Last reviewed:** 15 September 2026
 
 ### When a trajectory cannot be compared
+
+**Automatic result context:** For Krebs-cycle, organic-acid and carbohydrate/ketone results reported in `mmol/mol Crea`, `mmol/mol Cr` or `mmol/mol creatinine`, trajectory cards automatically derive missing **Urine** and **Creatinine corrected** context. A small “recognised from the result unit” label distinguishes this inference from laboratory-recorded information. No user entry is needed for these two details in the chart. Recognition applies per result, not to blood measurements elsewhere in the examination. Explicit specimen or normalisation details are never overwritten; conflicting details prevent inference. Original unit spelling, saved records and history remain unchanged; the derived context is recalculated when units change. These three spellings share a chart scale without numerical conversion. The laboratory method cannot be inferred, so its absence can still display **Comparability not verified**. Other clinical and treatment assessments keep their existing recorded-context requirements.
 
 The trajectory shows all examinations in its timeline, not only the currently loaded examination. With matching recorded units and no known sample-context difference, bars show the recorded numerical values even when context is missing, with **Comparability not verified**. Known specimen, method or urine-normalisation differences, or missing/different units, instead show **Values recorded; comparison unavailable.** and separate results labelled with examination name, date and unit, without a shared scale. Open **Review comparison details** to see the affected fields. Only examinations with a numerical result for that metabolite determine these checks.
 
