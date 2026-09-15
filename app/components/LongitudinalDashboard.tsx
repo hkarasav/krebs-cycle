@@ -944,6 +944,8 @@ export default function LongitudinalDashboard({
             const contextMatches = measuredVisits.every(item => !historyContextIssues(measuredVisits[0], item).length);
             const barsComparable = unitsMatch && contextMatches;
             const review = trajectoryReview(timeline, id);
+            const knownContextDifference = review.some(row => row.issues.some(issue => issue.field !== 'Unit' && issue.reason === 'Differs between examinations'));
+            const showSharedBars = unitsMatch && !knownContextDifference;
             const maximum = Math.max(...values.map((value) => value ?? 0), 1);
             const recordedCount = values.filter((value) => value !== null).length;
             return (
@@ -953,15 +955,15 @@ export default function LongitudinalDashboard({
                   <button className={`favourite-metabolite ${favouriteIds.includes(id) ? "active" : ""}`} onClick={() => toggleFavourite(id)} aria-label={`${favouriteIds.includes(id) ? "Remove" : "Add"} ${definition.name} ${favouriteIds.includes(id) ? "from" : "to"} favourites`} aria-pressed={favouriteIds.includes(id)}>★</button>
                   <MetaboliteTooltip definition={definition} compact />
                 </div>
-                {barsComparable ? <div
-                  className={`trend-bars ${barsComparable ? "" : "units-mixed"}`}
-                  aria-label={`${definition.name} trend${barsComparable ? "" : "; bar heights hidden"}`}
+                {showSharedBars && <div
+                  className="trend-bars"
+                  aria-label={`${definition.name} recorded values${barsComparable ? "" : "; comparability not verified"}`}
                 >
                   {timeline.map((item, index) => {
                     const value = values[index];
                     const status = measurementStatus(item.measurements[id], rangeBasis);
                     const barHeight =
-                      value === null || !barsComparable
+                      value === null
                         ? 4
                         : Math.max(8, (value / maximum) * 100);
                     return (
@@ -973,8 +975,10 @@ export default function LongitudinalDashboard({
                       </span>
                     );
                   })}
-                </div> : <div className="trajectory-review">
-                  <p>Values recorded; comparison unavailable.</p>
+                </div>}
+                {!barsComparable && <div className="trajectory-review">
+                  <p>{showSharedBars ? "Comparability not verified" : "Values recorded; comparison unavailable."}</p>
+                  {showSharedBars && <p>Bars show recorded values, not evidence of improvement. Sample context is incomplete.</p>}
                   <details>
                     <summary>Review comparison details</summary>
                     <p>Check the original laboratory reports. Do not guess missing details or change genuine differences to enable a chart.</p>
@@ -986,7 +990,8 @@ export default function LongitudinalDashboard({
                     </div>)}
                   </details>
                 </div>}
-                <div className="trend-values" aria-label={`${definition.name} values`}>
+                {!showSharedBars && <p>Separate results — not a shared scale</p>}
+                <div className={`trend-values${showSharedBars ? '' : ' separate-results'}`} aria-label={`${definition.name} values`}>
                   {timeline.map((item, index) => {
                     const valueLabel = measurementResultLabel(item.measurements[id]);
                     const displayedValue = values[index] === null ? valueLabel : item.measurements[id].value;
@@ -998,15 +1003,16 @@ export default function LongitudinalDashboard({
                       >
                         <small>{index === 0 ? "Base" : elapsedLabel(timeline[0], item, index)}</small>
                         <b>{displayedValue}</b>
+                        {!showSharedBars && <><small data-no-translate>{item.name}</small><small>{dateLabel(item.sampleDate)}</small><small data-no-translate>{item.measurements[id]?.unit || '—'}</small></>}
                       </span>
                     );
                   })}
                 </div>
                 <small className="trend-unit">
                   {unitsMatch
-                    ? contextMatches
+                    ? showSharedBars
                       ? `${recordedCount} of ${timeline.length} recorded · ${units[0] || "unit not recorded"}`
-                      : "Sample context missing or different · bar heights hidden"
+                      : "Sample context differs · separate results shown"
                     : `${recordedCount} of ${timeline.length} recorded · units missing or different · bar heights hidden`}
                 </small>
               </article>

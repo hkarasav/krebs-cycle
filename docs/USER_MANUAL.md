@@ -1,16 +1,16 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.39
+**Manual version:** 1.40
 
 **Last reviewed:** 15 September 2026
 
 ### When a trajectory cannot be compared
 
-The trajectory shows all examinations in its timeline, not only the currently loaded examination. Recorded values remain visible even when a comparison is unavailable. Instead of an empty chart area, affected cards show **Values recorded; comparison unavailable.** Open **Review comparison details** to see the affected examination names/dates and exactly which specimen, method, urine normalisation or unit fields are missing or different, including recorded differing values. Only examinations with a numerical result for that metabolite determine these checks.
+The trajectory shows all examinations in its timeline, not only the currently loaded examination. With matching recorded units and no known sample-context difference, bars show the recorded numerical values even when context is missing, with **Comparability not verified**. Known specimen, method or urine-normalisation differences, or missing/different units, instead show **Values recorded; comparison unavailable.** and separate results labelled with examination name, date and unit, without a shared scale. Open **Review comparison details** to see the affected fields. Only examinations with a numerical result for that metabolite determine these checks.
 
 Select **Review examination details** beside the relevant examination to open that record in the editor. Existing draft protection still applies; cancelling leaves your draft and selection unchanged. Check the original report and use **Correct existing examination** only for verified corrections. No information is filled or saved automatically. Do not guess missing details or alter genuine differences to enable a chart. If differences are real, leave them recorded and review the results with your clinician. Wider cards and wrapping names keep these explanations readable in both languages.
 
-Trajectory safeguards: Bar heights require matching, recorded specimen type, laboratory method and applicable urine normalisation across the numerical results shown, as well as matching units. Otherwise heights are hidden with an explanation; original values and individual range statuses remain visible. Visits without numerical results do not determine chart comparability. These charts do not establish clinical improvement.
+Trajectory safeguards: Bar heights require matching recorded units and no known difference in specimen type, laboratory method or applicable urine normalisation. Missing context alone does not hide bars; the warning means comparability is not verified. No unit conversion is performed. Percentage-change and improvement assessments retain their stricter context checks. Original values and individual range statuses remain visible. Visits without numerical results do not determine chart comparability. These charts do not establish clinical improvement.
 
 Saved supplement selectors show the retained snapshot name, brand and formula, marked **Saved formula**, even if the catalogue product is renamed, edited or deleted. Serving details and exposure calculations use that same snapshot. Selecting a different product uses its current catalogue data; this does not rewrite historical records.
 

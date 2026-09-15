@@ -31,7 +31,7 @@ test('trajectory review identifies missing fields and differing values in the af
   assert.doesNotMatch(card,/class="trend-bars/);
   assert.deepEqual(trajectoryReview([{...a,measurements:{}}], 'citrate'), []);
 });
-test('trajectory heights require matching recorded sample context, while values remain visible', () => {
+test('trajectory bars survive missing context but not known specimen differences', () => {
   const a = { id: 'a', name: 'A', sampleDate: '2026-01-01', labName: 'Lab', notes: '', sampleContext: { specimenType: 'Serum', laboratoryMethod: 'LC-MS' }, measurements: { citrate: { value: '150', unit: 'mg/L', low: '0', high: '100' } } };
   for (const context of [{ specimenType: 'Urine' }, { laboratoryMethod: '' }, { urineNormalization: 'creatinine' }, {}]) {
     const b = { ...a, id: 'b', sampleDate: '2026-05-01', sampleContext: { ...a.sampleContext, ...context }, measurements: { citrate: { ...a.measurements.citrate, value: '75' } } };
@@ -40,10 +40,13 @@ test('trajectory heights require matching recorded sample context, while values 
     const card = html.slice(start, html.indexOf('</article>', start));
     assert.match(card, /<b>150<\/b>/);
     assert.match(card, /<b>75<\/b>/);
-    if (Object.keys(context).length) {
-      assert.match(card, /Sample context missing or different/);
+    if (context.specimenType) {
+      assert.match(card, /Separate results — not a shared scale/);
       assert.doesNotMatch(card, /height:50%|height:100%/);
-    } else assert.match(card, /height:50%/);
+    } else {
+      assert.match(card, /height:50%/);
+      if (Object.keys(context).length) assert.match(card, /Comparability not verified/);
+    }
   }
 });
 const { MeasurementDrawer } = await vite.ssrLoadModule("/app/components/KrebsExplorer.tsx");

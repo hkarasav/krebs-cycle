@@ -3702,6 +3702,8 @@ summary:focus-visible,
 .trend-title > strong { overflow-wrap: anywhere; flex: 1; }
 .trajectory-review { margin: 12px 0; padding: 10px; background: var(--surface-strong); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .trajectory-review p { margin: 0 0 8px; }
+.trend-values.separate-results { display: grid; gap: 8px; }
+.trend-values.separate-results > span { border: 1px solid var(--line); padding: 8px; overflow-wrap: anywhere; }
 .trajectory-review summary { cursor: pointer; color: var(--blue); min-height: 32px; }
 .trajectory-review-visit { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .trajectory-review-visit > strong, .trajectory-review-visit > span { display: block; }
