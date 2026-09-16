@@ -1,8 +1,8 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.43
+**Manual version:** 1.44
 
-**Last reviewed:** 15 September 2026
+**Last reviewed:** 16 September 2026
 
 ### Plans belong to examinations
 
@@ -643,7 +643,7 @@ Save the cycle after linking follow-up to generate a report. Unsaved changes hid
 
 In a saved treatment cycle, the selected examination's name and date come from the retained snapshot, matching the report even if the source examination was later renamed, redated or deleted. Choosing a different examination shows its current library details without the snapshot-retained label until saved. No historical examination data is rewritten by this display correction.
 
-For supplement ingredient totals, an explicitly recorded **0 actual servings** or **0 actual days/week** means zero intake for that period, even if the label quantity is unknown. This period does not mark the ingredient total incomplete or hide a known daily average. Other periods with genuinely unknown intake or ingredient amounts remain incomplete. Missing product formulas cannot produce ingredient-specific rows.
+For supplement ingredient totals, an explicitly recorded **0 actual capsules/tablets/scoops/other displayed units** or **0 actual days/week** means zero intake for that period, even if the label quantity is unknown. This period does not mark the ingredient total incomplete or hide a known daily average. Other periods with genuinely unknown intake or ingredient amounts remain incomplete. Missing product formulas cannot produce ingredient-specific rows.
 
 Missing or different specimen type, method or applicable urine normalisation prevents numerical comparison, as do missing/different units or non-numerical detection states. Missing or changed laboratory limits prevent range-transition conclusions. Review the examination context with the laboratory or clinician; do not fill unknown details with guesses. Saved snapshots are deliberately not rewritten when source records change. Use **New plan version for this examination** when corrected examination snapshots are needed.
 
@@ -793,7 +793,9 @@ The import does not add prescriptions or treatment periods. The form-and-serving
 
 ### Understand forms and label servings
 
-The catalogue list displays each product's serving, and the treatment editor repeats it beside the intake fields. **Serving explanation / source** records the basis and any uncertainty; it is saved with new treatment snapshots and shown in reports. **One label serving** is the denominator for ingredient amounts, not necessarily one pill or the doctor's daily prescription. For example, two capsules may equal one serving. Powder serving weights include the whole powder, not just the active nutrients. Magnesium amount means labelled magnesium, not an equal mass of magnesium citrate.
+The catalogue list displays each product's label serving, and the treatment editor repeats it beside the intake fields. **Serving explanation / source** records the basis and any uncertainty; it is saved with new treatment snapshots and shown in reports. The intake fields now use the familiar physical unit detected from that serving—**capsules, tablets, scoops, sachets, drops or mL**—instead of asking the user to calculate label servings. The editor and report show the exact conversion, such as **2 capsules = 1 label serving**. Ingredient calculations perform that conversion internally. If the serving text cannot be recognised safely, the editor falls back to **label servings** rather than guessing.
+
+**One label serving** remains the denominator for ingredient amounts, not necessarily one pill or the doctor's daily prescription. Powder serving weights include the whole powder, not just the active nutrients. Magnesium amount means labelled magnesium, not an equal mass of magnesium citrate. Existing saved plans retain their original serving-based dose fields and calculations; the new physical-unit fields apply when a product is selected for a new supplement period.
 
 - **My Calmag powder:** magnesium citrate and calcium citrate; half scoop is 1.2 g, with a full scoop calculated as 2.4 g. This weight comes from the [Italian manufacturer page for MY11](https://meetab.it/it/per-lo-stress/11-integratore-magnesio-my-calmag.html), whose nutrient panel matches the Swiss page. Confirm the market formulation and supplied scoop on the package.
 - **My Calmag Tablets:** one tablet per label serving; not interchangeable with a scoop. Magnesium and calcium are citrate salts.
@@ -805,7 +807,7 @@ The catalogue list displays each product's serving, and the treatment editor rep
 To add a missing product or correct your private copy:
 
 1. Select **Add supplement**.
-2. Record product name, manufacturer, formula version/market/label date and what **one label serving** means. For example, if a serving is two capsules, one capsule is 0.5 servings.
+2. Record product name, manufacturer, formula version/market/label date and what **one label serving** means, using a clear form such as “2 capsules”, “1 tablet”, “1/2 scoop”, “1 sachet”, “1 drop” or “15 mL”. This lets the plan editor select the correct familiar dose unit without guessing.
 3. Record the label source (manufacturer URL or a precise label reference), date checked, and whether you checked the transcription. This checkbox is a user attestation, not medical approval or automatic verification.
 4. Add each ingredient with its category (vitamin, mineral, lipid, amino acid, botanical or other), exact name, chemical form/amount basis, quantity per serving and unit. Record the labelled nutrient amount, including elemental amounts where applicable—not an inferred quantity of a chemical compound. Use consistent names; the app does not automatically recognise synonyms.
 5. Leave undisclosed ingredient quantities blank, including undisclosed blend components. Record other ingredients, allergens and label cautions. Do not guess a formula or divide a blend's total among its ingredients.
@@ -817,7 +819,7 @@ If the catalogue does not appear, wait for loading to finish and choose **Catalo
 
 1. Save the medical examination, open **Doctor’s plan & response** from its saved record, then select **Diet & supplements after this examination**. The baseline is attached automatically and cannot be reassigned in this editor.
 2. Name the cycle and record the clinician/consultation, prescribed diet and goals. Leave follow-up unset until it is available.
-3. Use **Add supplement period** to select a catalogue product. Record prescribed servings/day and schedule notes, actual servings per day taken, actual days/week, start date and optional end date. An empty actual dose means unknown; explicit 0 means none. Actual intake is not automatically assumed to match the prescription.
+3. Use **Add supplement period** to select a catalogue product. The app reads the label serving and displays the matching familiar unit: capsules, tablets, scoops, sachets, drops or mL. Record the prescribed quantity per day, actual quantity per day taken, actual days/week, start date and optional end date. Check the displayed conversion to one label serving against the package. An empty actual dose means unknown; explicit 0 means none. Actual intake is not automatically assumed to match the prescription.
 4. For dose changes or interruptions, end the previous period and add a non-overlapping period for that product. Use a new catalogue entry when its formulation changes.
 5. Record the diet actually followed, deviations and dates, symptoms, adverse effects, medication/exercise changes and significant events. Diet is documented as text; food nutrient totals are not calculated.
 6. Select **Save privately**. The cycle retains copies of its product formulas and selected examinations. Labels and examinations edited or deleted later do not silently rewrite those snapshots.
@@ -826,7 +828,7 @@ If the catalogue does not appear, wait for loading to finish and choose **Catalo
 
 1. Save the next examination and open its **Doctor’s plan & response**. Under **Response to the previous diet and supplements**, choose **Review previous plan**, update actual supplement use and diet adherence, then save. Linking the follow-up and generating the report happen only after saving.
 2. Read the **Treatment follow-up report**. It includes the recorded plan, actual intake, exact saved formulas/sources, ingredient exposure estimates, collection comparability and marker-by-marker findings with laboratory limits. It distinguishes return to the same range, new out-of-range results, persistent out-of-range results and comparisons needing review.
-3. Ingredient amounts are estimates from label quantity × reported servings on days taken × days/week ÷ 7 × overlapping days. The interval excludes both sample days because dose-versus-sample timing is unknown. Start/end dates are inclusive within that interval; an open end stops at the day before follow-up. Daily averages use all intervening days, not only days taken. These are not measured absorption or exact pill counts.
+3. Ingredient amounts are estimates from label quantity × (reported capsules/tablets/scoops/sachets/drops/mL ÷ units per label serving) × days/week ÷ 7 × overlapping days. The interval excludes both sample days because dose-versus-sample timing is unknown. Start/end dates are inclusive within that interval; an open end stops at the day before follow-up. Daily averages use all intervening days, not only days taken. These are not measured absorption or exact package-unit counts.
 4. Compatible mass units (g, mg, mcg) are converted to mg. IU, CFU and mL are not converted to mass. Only matching ingredient names, categories, specified forms and compatible units are combined across products. Different names/forms, unspecified forms and unspecified units require manual review. Unknown amounts are marked incomplete and their daily average is withheld. Shared ingredients are review prompts, not automatic overdose findings. Parent ingredients and named subcomponents are not assumed additive; no grand total of all ingredients is provided.
 5. Review the findings with the clinician. The report cannot establish whether a supplement or diet caused a change, measure Krebs-cycle efficiency/flux, diagnose a deficiency, assess absorption, screen interactions/upper limits, or prescribe dose changes. A result returning within a reference range does not prove clinical benefit. Medication changes, illness, sampling differences and natural variability may contribute.
 6. Use **Download report** for an unencrypted text report. **Export saved records** downloads the entire saved treatment library as JSON, including snapshots; automatic re-import is not currently offered.

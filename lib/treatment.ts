@@ -7,7 +7,9 @@ export const INGREDIENT_CATEGORIES = ['vitamin', 'mineral', 'lipid', 'amino-acid
 export const INGREDIENT_UNITS = ['mg', 'g', 'mcg', 'IU', 'CFU', 'mL', 'other'] as const;
 export type Ingredient = { name: string; form: string; category: typeof INGREDIENT_CATEGORIES[number]; amount: string; unit: typeof INGREDIENT_UNITS[number]; sourceText?: string };
 export type Supplement = { name: string; brand: string; formula: string; serving: string; servingNotes?: string; source: string; reviewedOn: string; verified: boolean; ingredients: Ingredient[]; otherIngredients: string; photoKey?: string };
-export type TreatmentEntry = { lineId: string; productId: string; product?: Supplement; prescribed: string; actual: string; daysPerWeek: string; start: string; end: string; notes: string };
+export const DOSE_UNITS = ['capsule', 'tablet', 'scoop', 'sachet', 'drop', 'mL', 'serving'] as const;
+export type DoseUnit = typeof DOSE_UNITS[number];
+export type TreatmentEntry = { lineId: string; productId: string; product?: Supplement; prescribed: string; actual: string; doseUnit?: DoseUnit; unitsPerServing?: string; daysPerWeek: string; start: string; end: string; notes: string };
 export type TreatmentPlan = { name: string; baselineId: string; followupId: string; clinician: string; diet: string; dietActual: string; events: string; entries: TreatmentEntry[]; baseline?: DatasetPayload; followup?: DatasetPayload };
 export type TreatmentRecord<T = Supplement | TreatmentPlan> = { id: string; kind: 'product' | 'plan'; revision: number; data: T };
 
@@ -22,6 +24,27 @@ export function treatmentProductChoices(products: TreatmentRecord<Supplement>[],
   const choices = products.map(p => p.id === entry.productId ? { ...p, data: entry.product! } : p);
   if (!choices.some(p => p.id === entry.productId)) choices.push({ id: entry.productId, kind: 'product', revision: 0, data: entry.product });
   return choices;
+}
+export function supplementDoseBasis(product?: Pick<Supplement, 'serving'>): { unit: DoseUnit; unitsPerServing: string } {
+  const serving = product?.serving.trim().toLowerCase() ?? '';
+  const fraction = serving.match(/(?:^|:)\s*(\d+)\s*\/\s*(\d+)\s+(scoops?)/);
+  if (fraction) return { unit: 'scoop', unitsPerServing: String(Number(fraction[1]) / Number(fraction[2])) };
+  const liquid = serving.match(/(?:^|:)\s*(\d+(?:[.,]\d+)?)\s*ml\b/);
+  if (liquid) return { unit: 'mL', unitsPerServing: liquid[1].replace(',', '.') };
+  const count = serving.match(/(?:^|:)\s*(\d+(?:[.,]\d+)?)\s+(softgel\s+capsules?|capsules?|tablets?|scoops?|sachets?|drops?)\b/);
+  if (!count) return { unit: 'serving', unitsPerServing: '1' };
+  const word = count[2];
+  const unit: DoseUnit = word.includes('capsule') ? 'capsule' : word.includes('tablet') ? 'tablet' : word.includes('scoop') ? 'scoop' : word.includes('sachet') ? 'sachet' : 'drop';
+  return { unit, unitsPerServing: count[1].replace(',', '.') };
+}
+export function entryDoseBasis(entry: TreatmentEntry) {
+  const unit = entry.doseUnit && (DOSE_UNITS as readonly string[]).includes(entry.doseUnit) ? entry.doseUnit : 'serving';
+  const unitsPerServing = amount(entry.unitsPerServing ?? '1');
+  return { unit, unitsPerServing: unitsPerServing && unitsPerServing > 0 ? unitsPerServing : 1 };
+}
+export function doseAsLabelServings(value: string, entry: TreatmentEntry) {
+  const dose = amount(value);
+  return dose === null ? null : dose / entryDoseBasis(entry).unitsPerServing;
 }
 export const TREATMENT_ERRORS: Record<string, [string, string]> = {
   invalid: ['Review required fields, ingredient categories and units.', 'Ελέγξτε τα υποχρεωτικά πεδία, τις κατηγορίες και τις μονάδες συστατικών.'],
@@ -67,10 +90,14 @@ export function validatePlan(value: unknown): TreatmentPlan {
   const entries: TreatmentEntry[] = p.entries.map(v => {
     const e = object(v); const prescribed = str(e.prescribed); const actual = str(e.actual); const daysPerWeek = str(e.daysPerWeek);
     if (amount(prescribed) === null) fail('number'); amount(actual);
+    const doseUnit = e.doseUnit === undefined ? 'serving' : str(e.doseUnit, true, 20) as DoseUnit;
+    if (!(DOSE_UNITS as readonly string[]).includes(doseUnit)) fail('invalid');
+    const unitsPerServing = e.unitsPerServing === undefined ? '1' : str(e.unitsPerServing, true, 30);
+    const basis = amount(unitsPerServing); if (basis === null || basis <= 0) fail('number');
     const days = amount(daysPerWeek); if (days === null || days > 7) fail('number');
     const start = str(e.start, true); const end = str(e.end);
     if (!validSampleDate(start) || (end && (!validSampleDate(end) || end < start))) fail('date');
-    return { lineId: str(e.lineId, true, 100), productId: str(e.productId, true, 100), prescribed, actual, daysPerWeek, start, end, notes: str(e.notes) };
+    return { lineId: str(e.lineId, true, 100), productId: str(e.productId, true, 100), prescribed, actual, doseUnit, unitsPerServing, daysPerWeek, start, end, notes: str(e.notes) };
   });
   if (new Set(entries.map(e => e.lineId)).size !== entries.length) fail('invalid');
   for (let i = 0; i < entries.length; i++) for (let j = i + 1; j < entries.length; j++) {
@@ -94,7 +121,7 @@ export function ingredientExposure(plan: TreatmentPlan) {
   for (const e of plan.entries) {
     const days = Math.max(0, Math.min(e.end ? day(e.end) : last, last) - Math.max(day(e.start), first) + 1);
     if (!days) continue;
-    const taken = amount(e.actual), frequency = amount(e.daysPerWeek);
+    const taken = doseAsLabelServings(e.actual, e), frequency = amount(e.daysPerWeek);
     const noneTaken = taken === 0 || frequency === 0;
     if (!noneTaken && (taken === null || !e.product)) unknownEntries++;
     for (const i of e.product?.ingredients ?? []) {
