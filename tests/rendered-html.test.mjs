@@ -53,6 +53,8 @@ test('treatment workflow is documented in both manuals and linked from the explo
   assert.match(workspace, /supplementDoseBasis\(chosen\)/);
   assert.match(workspace, /Dose conversion:/);
   assert.ok(en.includes('Existing saved plans retain their original serving-based dose fields and calculations'));
+  assert.ok(en.includes("start date defaults to the first supplement period's start date"));
+  assert.ok(el.includes('ημερομηνία της πρώτης περιόδου'));
   assert.ok(el.includes('Τα υπάρχοντα αποθηκευμένα πλάνα διατηρούν'));
 });
 
@@ -347,7 +349,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.44/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.45/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -442,7 +444,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.44/);
+  assert.match(userManual, /Manual version:\*\* 1\.45/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);

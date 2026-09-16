@@ -46,6 +46,9 @@ export function doseAsLabelServings(value: string, entry: TreatmentEntry) {
   const dose = amount(value);
   return dose === null ? null : dose / entryDoseBasis(entry).unitsPerServing;
 }
+export function defaultSupplementStart(entries: TreatmentEntry[]) {
+  return entries[0]?.start ?? '';
+}
 export const TREATMENT_ERRORS: Record<string, [string, string]> = {
   invalid: ['Review required fields, ingredient categories and units.', 'Ελέγξτε τα υποχρεωτικά πεδία, τις κατηγορίες και τις μονάδες συστατικών.'],
   number: ['Amounts must be non-negative numbers. Blank means unknown, not zero.', 'Οι ποσότητες πρέπει να είναι μη αρνητικοί αριθμοί. Το κενό σημαίνει άγνωστο, όχι μηδέν.'],
