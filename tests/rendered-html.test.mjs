@@ -62,6 +62,7 @@ test('treatment workflow is documented in both manuals and linked from the explo
   assert.match(workspace, /Total micronutrients/);
   assert.match(workspace, /planIngredientTotals\(totalsPlan, nutrientTotalsDate\)/);
   assert.match(workspace, /EU adult NRV/);
+  assert.match(workspace, /NRV means Nutrient Reference Value/);
   assert.match(workspace, /1 mcg = 40 IU/);
   assert.match(workspace, /EU Regulation 1169\/2011, Annex XIII/);
   assert.match(workspace, /labelledBy="nutrient-totals-title"/);
@@ -375,7 +376,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.52/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.53/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -470,7 +471,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.52/);
+  assert.match(userManual, /Manual version:\*\* 1\.53/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);
