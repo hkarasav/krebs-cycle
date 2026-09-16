@@ -157,6 +157,81 @@ export function ingredientExposure(plan: TreatmentPlan) {
   return { days: Math.max(0, last - first + 1), totals: [...totals.values()], unknownEntries };
 }
 function ingredientExposureRows() { return [] as { name: string; form: string; category: string; unit: string; total: number; products: string[]; unknown: boolean; unverified: boolean }[]; }
+
+export type PlanIngredientTotal = {
+  name: string;
+  category: string;
+  unit: string;
+  forms: string[];
+  products: string[];
+  prescribedTotal: number;
+  actualDailyAverage: number;
+  prescribedUnknown: boolean;
+  actualUnknown: boolean;
+  unverified: boolean;
+};
+
+function optionalAmount(value: string) {
+  try { return amount(value); } catch { return null; }
+}
+
+/** Totals the supplement-label substances active on one regimen date.
+ *  Mass units are normalised to mg. Matching recorded ingredient names are
+ *  combined across products while their forms remain visible for review.
+ */
+export function planIngredientTotals(plan: TreatmentPlan, regimenDate: string) {
+  const totals = new Map<string, PlanIngredientTotal>();
+  let activeEntries = 0;
+  let unknownProducts = 0;
+  for (const entry of plan.entries) {
+    if (!regimenDate || entry.start > regimenDate || (entry.end && entry.end < regimenDate)) continue;
+    activeEntries++;
+    if (!entry.product) { unknownProducts++; continue; }
+    const unitsPerServing = optionalAmount(entry.unitsPerServing ?? '1');
+    const prescribedDose = optionalAmount(entry.prescribed);
+    const actualDose = optionalAmount(entry.actual);
+    const frequency = optionalAmount(entry.daysPerWeek);
+    const prescribedServings = prescribedDose === null || unitsPerServing === null || unitsPerServing <= 0 ? null : prescribedDose / unitsPerServing;
+    const actualServings = actualDose === null || unitsPerServing === null || unitsPerServing <= 0 ? null : actualDose / unitsPerServing;
+    const noActualIntake = actualServings === 0 || frequency === 0;
+    for (const ingredient of entry.product.ingredients) {
+      const mass = ['g', 'mg', 'mcg'].includes(ingredient.unit);
+      const unit = mass ? 'mg' : ingredient.unit;
+      const key = JSON.stringify([keyText(ingredient.name), ingredient.category, unit, unit === 'other' ? entry.productId : '']);
+      const row = totals.get(key) ?? {
+        name: ingredient.name,
+        category: ingredient.category,
+        unit,
+        forms: [],
+        products: [],
+        prescribedTotal: 0,
+        actualDailyAverage: 0,
+        prescribedUnknown: false,
+        actualUnknown: false,
+        unverified: false,
+      };
+      const ingredientAmount = optionalAmount(ingredient.amount);
+      const convertedAmount = ingredientAmount === null ? null : ingredientAmount * (ingredient.unit === 'g' ? 1000 : ingredient.unit === 'mcg' ? 0.001 : 1);
+      if (prescribedServings === null || convertedAmount === null || unit === 'other') row.prescribedUnknown = true;
+      else row.prescribedTotal += convertedAmount * prescribedServings;
+      if (!noActualIntake) {
+        if (actualServings === null || frequency === null || convertedAmount === null || unit === 'other') row.actualUnknown = true;
+        else row.actualDailyAverage += convertedAmount * actualServings * frequency / 7;
+      }
+      const form = ingredient.form.trim();
+      if (form && !row.forms.includes(form)) row.forms.push(form);
+      if (!row.products.includes(entry.product.name)) row.products.push(entry.product.name);
+      row.unverified ||= !entry.product.verified;
+      totals.set(key, row);
+    }
+  }
+  return {
+    regimenDate,
+    activeEntries,
+    unknownProducts,
+    totals: [...totals.values()].sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name)),
+  };
+}
 export function treatmentResponse(plan: TreatmentPlan) {
   const a = plan.baseline, b = plan.followup;
   if (!a || !b) return null;

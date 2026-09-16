@@ -71,6 +71,24 @@ test('exposure uses label servings and clips to days strictly between samples', 
   assert.equal(logic.ingredientExposure(p).totals[0].total,100);
 });
 
+test('regimen totals combine matching substances across supplements and preserve review detail', () => {
+  const p=plan();
+  Object.assign(p.entries[0], {doseUnit:'capsule',unitsPerServing:'2',prescribed:'2',actual:'1',daysPerWeek:'7'});
+  const second=structuredClone(p.entries[0]);second.lineId='line2';second.productId='prod2';second.product.name='Label B';
+  second.product.ingredients[0]={...second.product.ingredients[0],form:'calcium ascorbate',amount:'0.1',unit:'g'};
+  second.actual='2';second.daysPerWeek='3.5';
+  const iu=structuredClone(second);iu.lineId='line3';iu.productId='prod3';iu.product.name='Label C';iu.product.ingredients[0].unit='IU';iu.product.ingredients[0].amount='25';
+  p.entries.push(second,iu);
+  let totals=logic.planIngredientTotals(p,'2026-01-05');
+  assert.equal(totals.activeEntries,3);assert.equal(totals.totals.length,2);
+  const mass=totals.totals.find(row=>row.unit==='mg');
+  assert.equal(mass.prescribedTotal,200);assert.equal(mass.actualDailyAverage,100);
+  assert.deepEqual(mass.forms,['ascorbic acid','calcium ascorbate']);assert.deepEqual(mass.products,['Label A','Label B']);
+  p.entries[1].actual='2.';totals=logic.planIngredientTotals(p,'2026-01-05');
+  assert.equal(totals.totals.find(row=>row.unit==='mg').actualUnknown,true);
+  assert.equal(logic.planIngredientTotals(p,'2025-12-31').totals.length,0);
+});
+
 test('familiar package units are detected and converted to label servings', () => {
   const cases = [
     ['2 capsules', 'capsule', '2'], ['3 softgel capsules', 'capsule', '3'], ['1 tablet', 'tablet', '1'],

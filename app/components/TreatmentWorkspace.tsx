@@ -4,10 +4,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LanguageSelector, useLanguage, translateUiText } from './LanguageProvider';
 import { collectDatasetPages } from '../../lib/dataset-pages';
 import SupplementPhoto from './SupplementPhoto';
+import ModalDrawer from './ModalDrawer';
 import { examinationPlans } from '../../lib/examination-plans';
 import { findSupplementChoice, supplementSearchLabel, treatmentExaminationChoices, treatmentProductChoices } from '../../lib/treatment';
 import { measurementResultLabel, type DatasetPayload, type Measurement } from '../../lib/metabolism';
-import { INGREDIENT_CATEGORIES, INGREDIENT_UNITS, TREATMENT_ERRORS, defaultSupplementEnd, defaultSupplementStart, entryDoseBasis, ingredientExposure, supplementDoseBasis, treatmentResponse, validatePlan, validateSupplement, type DoseUnit, type Ingredient, type Supplement, type TreatmentPlan, type TreatmentRecord } from '../../lib/treatment';
+import { INGREDIENT_CATEGORIES, INGREDIENT_UNITS, TREATMENT_ERRORS, defaultSupplementEnd, defaultSupplementStart, entryDoseBasis, ingredientExposure, planIngredientTotals, supplementDoseBasis, treatmentResponse, validatePlan, validateSupplement, type DoseUnit, type Ingredient, type Supplement, type TreatmentPlan, type TreatmentRecord } from '../../lib/treatment';
 
 type ProductRecord = TreatmentRecord<Supplement>;
 type PlanRecord = TreatmentRecord<TreatmentPlan>;
@@ -31,6 +32,8 @@ export default function TreatmentWorkspace({ examinationId = '' }: { examination
   const [query, setQuery] = useState('');
   const [productSearches, setProductSearches] = useState<Record<string,string>>({});
   const [tab, setTab] = useState<'plan' | 'product'>('plan');
+  const [nutrientTotalsOpen, setNutrientTotalsOpen] = useState(false);
+  const [nutrientTotalsDate, setNutrientTotalsDate] = useState('');
   const lock = useRef(false);
   const reportRef = useRef<HTMLElement>(null);
   const products = records.filter(r => r.kind === 'product') as ProductRecord[];
@@ -40,6 +43,8 @@ export default function TreatmentWorkspace({ examinationId = '' }: { examination
   const visibleRecords = tab === 'product' ? products : linkedPlans.prescribed;
   const p = editing?.kind === 'product' ? editing.data as Supplement : null;
   const plan = editing?.kind === 'plan' ? editing.data as TreatmentPlan : null;
+  const totalsPlan = plan ? { ...plan, entries: plan.entries.map(entry => ({ ...entry, product: entry.product || products.find(product => product.id === entry.productId)?.data })) } : null;
+  const nutrientTotals = totalsPlan ? planIngredientTotals(totalsPlan, nutrientTotalsDate) : null;
   const report = plan && !dirty && editing?.revision ? treatmentResponse(plan) : null;
   const exposure = plan && !dirty && editing?.revision ? ingredientExposure(plan) : null;
 
@@ -97,6 +102,12 @@ export default function TreatmentWorkspace({ examinationId = '' }: { examination
     setEditing(structuredClone({ ...record, data: { ...record.data, followupId: examinationId } }));
     setDirty(changed); setSaved(false); setError(''); setProductSearches({}); setTab('plan');
   }
+  function openNutrientTotals() {
+    if (!plan?.entries.length) return;
+    const latestStart = plan.entries.map(entry => entry.start).filter(Boolean).sort().at(-1);
+    setNutrientTotalsDate(latestStart || examination?.sampleDate || '');
+    setNutrientTotalsOpen(true);
+  }
   async function save() {
     if (!editing || lock.current) return;
     lock.current = true; setBusy(true); setError(''); setSaved(false);
@@ -152,7 +163,7 @@ export default function TreatmentWorkspace({ examinationId = '' }: { examination
     <p className="treatment-notice">{t('Label clarifications update untouched imported products once. Manually edited products and historical treatment snapshots are kept unchanged; review those against their package. A serving is the stated quantity of this specific product, not automatically one pill or one full scoop.', 'Οι διευκρινίσεις ενημερώνουν μία φορά τα εισαγόμενα προϊόντα που δεν έχετε επεξεργαστεί. Δικές σας αλλαγές και ιστορικά στιγμιότυπα διατηρούνται· ελέγξτε τα με τη συσκευασία. Μερίδα είναι η δηλωμένη ποσότητα του συγκεκριμένου προϊόντος, όχι αυτόματα ένα χάπι ή μία γεμάτη μεζούρα.')}</p>
     <p>{t('Examination → doctor’s plan → reported intake → follow-up report → next cycle.', 'Εξέταση → ιατρικό πλάνο → καταγεγραμμένη λήψη → αναφορά επανεξέτασης → επόμενος κύκλος.')}</p>
     <p className="treatment-notice">{t('Track the treatment your clinician prescribed. This report describes changes; it cannot measure Krebs-cycle efficiency, prove supplement effectiveness, or recommend dose changes.', 'Καταγράψτε την αγωγή που όρισε ο γιατρός σας. Η αναφορά περιγράφει αλλαγές· δεν μετρά την αποδοτικότητα του κύκλου Krebs, δεν αποδεικνύει αποτελεσματικότητα συμπληρωμάτων και δεν προτείνει αλλαγές δόσης.')}</p>
-    <div className="treatment-toolbar"><button disabled={busy || loading || !examination} onClick={() => examination && select(newRecord('plan', { ...emptyPlan(examinationId), name: examination.name }))}>{t('New plan version for this examination','Νέα έκδοση πλάνου για αυτή την εξέταση')}</button><button disabled={busy || loading || !examination} onClick={openDoctorPlan}>{t('Diet & supplements after this examination','Διατροφή και συμπληρώματα μετά από αυτή την εξέταση')}</button><button disabled={busy || loading} onClick={() => select(newRecord('product', emptyProduct()))}>{t('Add supplement','Προσθήκη συμπληρώματος')}</button><button disabled={busy || loading} onClick={() => void load()}>{t('Reload library','Επαναφόρτωση βιβλιοθήκης')}</button><button disabled={loading || busy || !records.length} onClick={() => download(JSON.stringify({ exportedAt: new Date().toISOString(), records }, null, 2), 'mitotrace-treatment-records.json', 'application/json')}>{t('Export saved records','Εξαγωγή αποθηκευμένων εγγραφών')}</button></div>
+    <div className="treatment-toolbar"><button disabled={busy || loading || !examination} onClick={() => examination && select(newRecord('plan', { ...emptyPlan(examinationId), name: examination.name }))}>{t('New plan version for this examination','Νέα έκδοση πλάνου για αυτή την εξέταση')}</button><button disabled={busy || loading || !examination} onClick={openDoctorPlan}>{t('Diet & supplements after this examination','Διατροφή και συμπληρώματα μετά από αυτή την εξέταση')}</button><button disabled={busy || loading} onClick={() => select(newRecord('product', emptyProduct()))}>{t('Add supplement','Προσθήκη συμπληρώματος')}</button><button disabled={busy || loading || !plan?.entries.length} onClick={openNutrientTotals}>{t('Total micronutrients','Σύνολο μικροθρεπτικών')}</button><button disabled={busy || loading} onClick={() => void load()}>{t('Reload library','Επαναφόρτωση βιβλιοθήκης')}</button><button disabled={loading || busy || !records.length} onClick={() => download(JSON.stringify({ exportedAt: new Date().toISOString(), records }, null, 2), 'mitotrace-treatment-records.json', 'application/json')}>{t('Export saved records','Εξαγωγή αποθηκευμένων εγγραφών')}</button></div>
     {loading && <p role="status">{t('Loading private records…','Φόρτωση ιδιωτικών εγγραφών…')}</p>}
     {error && <p className="treatment-notice" role="alert">{(TREATMENT_ERRORS[error] || TREATMENT_ERRORS.unavailable)[language === 'el' ? 1 : 0]}</p>}
     {saved && <p role="status">{t('Saved privately.','Αποθηκεύτηκε ιδιωτικά.')}</p>}
@@ -223,6 +234,18 @@ export default function TreatmentWorkspace({ examinationId = '' }: { examination
           </article></>}
       </div>
     </div>
+    {nutrientTotalsOpen && totalsPlan && nutrientTotals && <ModalDrawer labelledBy="nutrient-totals-title" onClose={() => setNutrientTotalsOpen(false)}>
+      <section className="treatment-totals-drawer">
+        <header className="drawer-header"><div><span className="section-kicker">{t('Supplement intake review','Έλεγχος λήψης συμπληρωμάτων')}</span><h2 id="nutrient-totals-title">{t('Total micronutrients','Σύνολο μικροθρεπτικών')}</h2><p>{t('Combined label amounts from the supplements active on the selected regimen date.', 'Συνδυασμένες ποσότητες ετικέτας από τα συμπληρώματα που είναι ενεργά στην επιλεγμένη ημερομηνία αγωγής.')}</p></div><button className="icon-button" type="button" onClick={() => setNutrientTotalsOpen(false)} aria-label={t('Close total micronutrients','Κλείσιμο συνόλου μικροθρεπτικών')}>×</button></header>
+        <div className="treatment-totals-body">
+          <label>{t('Regimen date','Ημερομηνία αγωγής')}<input type="date" value={nutrientTotalsDate} onChange={event => setNutrientTotalsDate(event.target.value)} /></label>
+          <p><strong>{nutrientTotals.activeEntries}</strong> {t('active supplement periods on this date','ενεργές περίοδοι συμπληρωμάτων αυτή την ημερομηνία')}.</p>
+          <p className="treatment-notice">{t('These are supplement-label amounts, not absorption, total dietary intake or a safety assessment. Prescribed totals use the prescribed amount per day. Reported actual totals are calendar-day averages using actual intake and actual days/week. Matching recorded ingredient names with compatible units are combined across products; recorded forms remain visible. Synonyms and incompatible units remain separate.', 'Πρόκειται για ποσότητες ετικέτας συμπληρωμάτων, όχι για απορρόφηση, συνολική διατροφική πρόσληψη ή αξιολόγηση ασφάλειας. Τα συνταγογραφημένα σύνολα χρησιμοποιούν τη συνταγογραφημένη ποσότητα ανά ημέρα. Τα πραγματικά σύνολα είναι μέσοι όροι ανά ημερολογιακή ημέρα με βάση την πραγματική λήψη και τις πραγματικές ημέρες/εβδομάδα. Ίδια καταγεγραμμένα ονόματα συστατικών με συμβατές μονάδες συνδυάζονται μεταξύ προϊόντων· οι καταγεγραμμένες μορφές παραμένουν ορατές. Συνώνυμα και ασύμβατες μονάδες παραμένουν χωριστά.')}</p>
+          {!!nutrientTotals.unknownProducts && <p role="alert">{t('Some active supplement records are incomplete, so their substances cannot be listed.', 'Ορισμένες ενεργές εγγραφές συμπληρωμάτων είναι ελλιπείς, επομένως οι ουσίες τους δεν μπορούν να εμφανιστούν.')}</p>}
+          {!nutrientTotals.totals.length ? <p>{t('No supplement substances are available for this date.', 'Δεν υπάρχουν διαθέσιμες ουσίες συμπληρωμάτων για αυτή την ημερομηνία.')}</p> : <div className="treatment-table-scroll"><table><thead><tr><th>{t('Substance / recorded forms','Ουσία / καταγεγραμμένες μορφές')}</th><th>{t('Products','Προϊόντα')}</th><th>{t('Prescribed amount / day','Συνταγογραφημένη ποσότητα / ημέρα')}</th><th>{t('Reported actual average / day','Καταγεγραμμένος πραγματικός μέσος όρος / ημέρα')}</th><th>{t('Review','Έλεγχος')}</th></tr></thead><tbody>{nutrientTotals.totals.map((row, index) => <tr key={`${row.name}-${row.unit}-${index}`}><th scope="row">{row.name}<br/><small>{category(row.category)} · {row.forms.length ? row.forms.join(', ') : t('Form unspecified','Μη καθορισμένη μορφή')}</small></th><td>{row.products.join(', ')}</td><td>{row.prescribedUnknown ? t('Incomplete; known portion: ','Ελλιπές· γνωστό μέρος: ') : ''}{number(row.prescribedTotal)} {row.unit}</td><td>{row.actualUnknown ? t('Incomplete; known portion: ','Ελλιπές· γνωστό μέρος: ') : ''}{number(row.actualDailyAverage)} {row.unit}</td><td>{row.unverified ? t('Unverified label. ','Μη ελεγμένη ετικέτα. ') : ''}{row.products.length > 1 ? t('Combined across products. ','Συνδυασμός μεταξύ προϊόντων. ') : ''}{row.forms.length > 1 ? t('Multiple recorded forms; verify the labelled nutrient basis. ','Πολλές καταγεγραμμένες μορφές· ελέγξτε τη βάση ποσότητας της ετικέτας. ') : ''}{t('No interaction or upper-limit check.','Δεν έγινε έλεγχος αλληλεπιδράσεων ή ανώτατων ορίων.')}</td></tr>)}</tbody></table></div>}
+        </div>
+      </section>
+    </ModalDrawer>}
     <p>{t('Your catalogue, plans and snapshots are private to your signed-in account. Downloads are unencrypted; share them carefully. Unsaved edits are not retained after leaving. Existing examination exports do not include this separate treatment library; use Export saved records.', 'Ο κατάλογος, τα πλάνα και τα στιγμιότυπα είναι ιδιωτικά στον λογαριασμό σας. Οι λήψεις δεν κρυπτογραφούνται· κοινοποιήστε προσεκτικά. Μη αποθηκευμένες αλλαγές χάνονται κατά την αποχώρηση. Οι εξαγωγές εξετάσεων δεν περιλαμβάνουν αυτή τη χωριστή βιβλιοθήκη· επιλέξτε Εξαγωγή αποθηκευμένων εγγραφών.')}</p>
   </main>;
 }
