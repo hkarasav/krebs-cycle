@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.47
+**Manual version:** 1.48
 
 **Last reviewed:** 16 September 2026
 
@@ -781,7 +781,7 @@ In **Catalogue**, each matched shop product has a thumbnail. Select it to see a 
 
 Photo references are added once to matching existing catalogue records without changing ingredients, quantities, verification status or historical treatment snapshots. Deleted products are not restored. If the product name, brand, formulation or source no longer matches the imported entry, its photo is withheld. New manually entered products and catalogue entries without a matched photo show **Photo unavailable**; a failed image also shows this fallback. No similar-looking package is substituted. Historical snapshots are not retrofitted with current photos.
 
-Photos are identification aids, not proof of a formulation, serving size, ingredient amount or medical suitability. Packaging can change; always check the physical label. A thumbnail appears beside every selected supplement period in the plan editor and saved follow-up report; unavailable catalogue photos show a clear placeholder. **Export saved records** includes photo references, not image files. Photos are not included in the downloaded text report. This is a collected image set, not live synchronisation with the shops.
+Photos are identification aids, not proof of a formulation, serving size, ingredient amount or medical suitability. Packaging can change; always check the physical label. A large image up to 320 × 320 pixels appears beside every selected supplement period in the plan editor and saved follow-up report—more than 16 times the area of the former 68 × 80 thumbnail—so package names are easier to read. It scales down on narrow screens. Unavailable catalogue photos show a clear placeholder. **Export saved records** includes photo references, not image files. Photos are not included in the downloaded text report. This is a collected image set, not live synchronisation with the shops.
 
 ### Build the persistent supplement catalogue
 

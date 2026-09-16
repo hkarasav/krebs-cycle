@@ -54,7 +54,10 @@ test('treatment workflow is documented in both manuals and linked from the explo
   assert.match(workspace, /Dose conversion:/);
   assert.match(workspace, /<datalist id=\{listId\}>/);
   assert.match(workspace, /findSupplementChoice\(choices,value\)/);
-  assert.match(workspace, /<SupplementPhoto product=\{product\} compact \/>/);
+  assert.match(workspace, /<SupplementPhoto product=\{product\} \/>/);
+  const treatmentCss = await readFile(new URL('../app/treatment.css', import.meta.url), 'utf8');
+  assert.match(treatmentCss, /\.treatment-plan-product \.supplement-photo-frame\s*\{[^}]*320px/);
+  assert.ok(en.includes('more than 16 times the area'));
   assert.ok(en.includes('Choose an autocomplete suggestion'));
   assert.ok(el.includes('πρόταση αυτόματης συμπλήρωσης'));
   assert.ok(en.includes('Existing saved plans retain their original serving-based dose fields and calculations'));
@@ -354,7 +357,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.47/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.48/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -449,7 +452,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.47/);
+  assert.match(userManual, /Manual version:\*\* 1\.48/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);
