@@ -136,12 +136,21 @@ test('catalogue totals show common vitamin names, avoid parent-component double 
   assert.ok(d3);
   assert.equal(d3.prescribedTotal,20500);
   assert.deepEqual(d3.products,['My Total Health','Pure D3','Complete D3, K2 & Magnesium']);
+  const b2=result.totals.find(row=>row.name==='Vitamin B2');
+  assert.equal(b2?.prescribedTotal,4.8);
+  assert.equal(Number(logic.euAdultNrvCoverage(b2.name,b2.prescribedTotal,b2.unit).toFixed(1)),342.9);
 });
 
 test('EU adult NRVs cover standardized micronutrients without inventing values', () => {
   assert.equal(logic.euAdultNutrientReference('Vitamin C'),'80 mg');
   assert.equal(logic.euAdultNutrientReference('Magnesium'),'375 mg');
   assert.equal(logic.euAdultNutrientReference('L-Glutamine'),null);
+  assert.equal(logic.euAdultNrvCoverage('Vitamin B2',4.8,'mg'),4.8/1.4*100);
+  assert.equal(Number(logic.euAdultNrvCoverage('Vitamin B2',4.8,'mg').toFixed(1)),342.9);
+  assert.equal(logic.euAdultNrvCoverage('Vitamin B12',0.06,'mg'),2400);
+  assert.equal(logic.euAdultNrvCoverage('Vitamin D3',20500,'IU'),10250);
+  assert.equal(logic.euAdultNrvCoverage('L-Glutamine',5,'mg'),null);
+  assert.equal(logic.euAdultNrvCoverage('Vitamin B2',4.8,'IU'),null);
 });
 
 test('familiar package units are detected and converted to label servings', () => {

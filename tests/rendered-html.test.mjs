@@ -61,7 +61,9 @@ test('treatment workflow is documented in both manuals and linked from the explo
   assert.match(workspace, /className="treatment-supplement-fields"/);
   assert.match(workspace, /Total micronutrients/);
   assert.match(workspace, /planIngredientTotals\(totalsPlan, nutrientTotalsDate\)/);
-  assert.match(workspace, /EU adult NRV/);
+  assert.match(workspace, /EU adult NRV coverage \(prescribed\)/);
+  assert.match(workspace, /euAdultNrvCoverage\(row\.name, row\.prescribedTotal, row\.unit\)/);
+  assert.match(workspace, /NRV coverage is the prescribed amount per day divided by the EU adult NRV/);
   assert.match(workspace, /NRV means Nutrient Reference Value/);
   assert.match(workspace, /Vitamin aliases use familiar names such as Vitamin B3/);
   assert.match(workspace, /Label sub-rows explicitly included in a parent nutrient total are not counted again/);
@@ -381,7 +383,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.54/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.55/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -476,7 +478,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.54/);
+  assert.match(userManual, /Manual version:\*\* 1\.55/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);

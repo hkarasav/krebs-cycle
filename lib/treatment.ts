@@ -210,6 +210,30 @@ const EU_ADULT_NRV: Record<string, string> = {
  */
 export function euAdultNutrientReference(name: string) { return EU_ADULT_NRV[keyText(name)] ?? null; }
 
+/** Returns the prescribed label amount as a percentage of the EU adult NRV.
+ *  The input amount must use the same normalized unit used by plan totals.
+ *  NRVs without a compatible mass or IU basis remain unavailable.
+ */
+export function euAdultNrvCoverage(name: string, amountValue: number, amountUnit: string) {
+  const reference = euAdultNutrientReference(name);
+  if (!reference || !Number.isFinite(amountValue) || amountValue < 0) return null;
+  const normalizedUnit = amountUnit.trim().toLowerCase();
+  let referenceAmount: number | null = null;
+  if (normalizedUnit === 'iu') {
+    const iu = reference.match(/\(([0-9.]+)\s*IU\)/i);
+    referenceAmount = iu ? Number(iu[1]) : null;
+  } else if (['g', 'mg', 'mcg'].includes(normalizedUnit)) {
+    const mass = reference.match(/^([0-9.]+)\s*(g|mg|mcg)\b/i);
+    if (mass) {
+      const value = Number(mass[1]);
+      const unit = mass[2].toLowerCase();
+      const referenceMg = value * (unit === 'g' ? 1000 : unit === 'mcg' ? 0.001 : 1);
+      referenceAmount = referenceMg * (normalizedUnit === 'g' ? 0.001 : normalizedUnit === 'mcg' ? 1000 : 1);
+    }
+  }
+  return referenceAmount && referenceAmount > 0 ? amountValue / referenceAmount * 100 : null;
+}
+
 export function ingredientExposure(plan: TreatmentPlan) {
   const totals = new Map<string, { name: string; form: string; category: string; unit: string; total: number; products: string[]; unknown: boolean; unverified: boolean }>();
   if (!plan.baseline || !plan.followup) return { days: 0, totals: [] as ReturnType<typeof ingredientExposureRows>, unknownEntries: 0 };
