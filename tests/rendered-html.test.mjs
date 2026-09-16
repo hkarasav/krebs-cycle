@@ -63,7 +63,10 @@ test('treatment workflow is documented in both manuals and linked from the explo
   assert.match(workspace, /planIngredientTotals\(totalsPlan, nutrientTotalsDate\)/);
   assert.match(workspace, /EU adult NRV/);
   assert.match(workspace, /NRV means Nutrient Reference Value/);
+  assert.match(workspace, /Vitamin aliases use familiar names such as Vitamin B3/);
+  assert.match(workspace, /Label sub-rows explicitly included in a parent nutrient total are not counted again/);
   assert.match(workspace, /1 mcg = 40 IU/);
+  assert.match(workspace, /NIH ODS — Niacin \(Vitamin B3\)/);
   assert.match(workspace, /EU Regulation 1169\/2011, Annex XIII/);
   assert.match(workspace, /labelledBy="nutrient-totals-title"/);
   assert.match(workspace, /list="nutrient-total-options"/);
@@ -72,8 +75,10 @@ test('treatment workflow is documented in both manuals and linked from the explo
   assert.match(treatmentCss, /\.treatment-supplement-fields\s*\{[^}]*flex-direction:\s*column/);
   assert.ok(en.includes('fields stack'));
   assert.ok(el.includes('το ένα κάτω από το άλλο'));
-  assert.ok(en.includes('Identical recorded ingredient names with compatible units are combined across products'));
-  assert.ok(el.includes('Ίδια καταγεγραμμένα ονόματα συστατικών με συμβατές μονάδες'));
+  assert.ok(en.includes('Vitamin aliases are displayed with familiar names'));
+  assert.ok(el.includes('Τα συνώνυμα βιταμινών εμφανίζονται με οικεία ονόματα'));
+  assert.ok(en.includes('different forms remain in adjacent rows'));
+  assert.ok(el.includes('διαφορετικές μορφές παραμένουν σε διαδοχικές γραμμές'));
   assert.ok(en.includes('Vitamins are listed first'));
   assert.ok(el.includes('Οι βιταμίνες εμφανίζονται πρώτες'));
   assert.ok(en.includes('more than 16 times the area'));
@@ -376,7 +381,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.53/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.54/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -471,7 +476,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.53/);
+  assert.match(userManual, /Manual version:\*\* 1\.54/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);

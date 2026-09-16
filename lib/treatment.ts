@@ -134,7 +134,48 @@ function optionalAmount(value: string) {
   try { return amount(value); } catch { return null; }
 }
 
-const vitaminDName = (name: string) => /^vitamin d(?:2|3)?$/.test(keyText(name));
+const COMMON_VITAMIN_NAMES: Record<string, string> = {
+  thiamin: 'Vitamin B1', thiamine: 'Vitamin B1', 'vitamin b1': 'Vitamin B1', riboflavin: 'Vitamin B2', 'vitamin b2': 'Vitamin B2',
+  niacin: 'Vitamin B3', niacinamide: 'Vitamin B3', nicotinamide: 'Vitamin B3', 'nicotinic acid': 'Vitamin B3', 'vitamin b3': 'Vitamin B3',
+  'pantothenic acid': 'Vitamin B5', 'vitamin b5': 'Vitamin B5', pyridoxine: 'Vitamin B6', pyridoxal: 'Vitamin B6', 'vitamin b6': 'Vitamin B6',
+  biotin: 'Vitamin B7', 'vitamin b7': 'Vitamin B7', folate: 'Vitamin B9', 'folic acid': 'Vitamin B9', methylfolate: 'Vitamin B9', 'vitamin b9': 'Vitamin B9',
+  cobalamin: 'Vitamin B12', cyanocobalamin: 'Vitamin B12', methylcobalamin: 'Vitamin B12', 'vitamin b12': 'Vitamin B12',
+  'ascorbic acid': 'Vitamin C', 'vitamin c': 'Vitamin C', cholecalciferol: 'Vitamin D3', 'vitamin d3': 'Vitamin D3',
+  ergocalciferol: 'Vitamin D2', 'vitamin d2': 'Vitamin D2', 'vitamin d': 'Vitamin D', 'alpha-tocopherol': 'Vitamin E',
+  'd-alpha-tocopherol': 'Vitamin E', 'vitamin e': 'Vitamin E', phylloquinone: 'Vitamin K1', 'vitamin k1': 'Vitamin K1',
+  menaquinone: 'Vitamin K2', 'vitamin k2': 'Vitamin K2', 'vitamin k': 'Vitamin K', retinol: 'Vitamin A', 'vitamin a': 'Vitamin A',
+};
+
+function commonVitaminName(ingredient: Pick<Ingredient, 'name' | 'category'>) {
+  return ingredient.category === 'vitamin' ? COMMON_VITAMIN_NAMES[keyText(ingredient.name)] ?? ingredient.name.trim() : ingredient.name.trim();
+}
+
+function vitaminForm(name: string, ingredient: Pick<Ingredient, 'name' | 'form'>) {
+  const originalName = keyText(ingredient.name);
+  const recordedForm = ingredient.form.trim();
+  const evidence = keyText(`${ingredient.name} ${recordedForm}`);
+  if (name === 'Vitamin B3') {
+    if (evidence.includes('nicotinamide riboside')) return 'Nicotinamide riboside';
+    if ((evidence.includes('nicotinamide') || evidence.includes('niacinamide')) && evidence.includes('nicotinic acid')) return 'Nicotinamide + nicotinic acid';
+    if (evidence.includes('nicotinamide') || evidence.includes('niacinamide')) return 'Nicotinamide (niacinamide)';
+    if (evidence.includes('nicotinic acid')) return 'Nicotinic acid';
+  }
+  if (name === 'Vitamin D3' && evidence.includes('cholecalciferol')) return 'Cholecalciferol';
+  if (name === 'Vitamin D2' && evidence.includes('ergocalciferol')) return 'Ergocalciferol';
+  if (name === 'Vitamin K2' && /menaquinone[- ]?(?:7|mk[- ]?7)|\bmk[- ]?7\b/.test(evidence)) return 'Menaquinone-7 (MK-7)';
+  if (recordedForm && keyText(recordedForm) !== keyText(name) && keyText(recordedForm) !== originalName) return recordedForm.replace(/^as\s+/i, '').trim();
+  return originalName !== keyText(name) ? ingredient.name.trim() : '';
+}
+
+export function normalizedIngredientIdentity(ingredient: Pick<Ingredient, 'name' | 'form' | 'category' | 'sourceText'>) {
+  const name = commonVitaminName(ingredient);
+  const form = ingredient.category === 'vitamin' ? vitaminForm(name, ingredient) : ingredient.form.trim();
+  const componentText = `${ingredient.form} ${ingredient.sourceText ?? ''}`;
+  const includedInParent = keyText(componentText).includes('component amount, not additional to parent total') || /^\s*-\s*of which\b/i.test(ingredient.sourceText ?? '');
+  return { name, form, formKey: keyText(form), includedInParent };
+}
+
+const vitaminDName = (name: string) => ['vitamin d', 'vitamin d2', 'vitamin d3', 'cholecalciferol', 'ergocalciferol'].includes(keyText(name));
 
 /** Normalises compatible label quantities before totals are combined.
  *  Vitamin D mass uses the established 1 mcg = 40 IU conversion; other mass
@@ -158,8 +199,8 @@ const EU_ADULT_NRV: Record<string, string> = {
   'vitamin e': '12 mg', 'vitamin k': '75 mcg', 'vitamin k2': '75 mcg', 'vitamin c': '80 mg',
   'vitamin b1': '1.1 mg', thiamin: '1.1 mg', thiamine: '1.1 mg', 'vitamin b2': '1.4 mg', riboflavin: '1.4 mg',
   'vitamin b3': '16 mg NE', niacin: '16 mg NE', 'nicotinic acid': '16 mg NE', nicotinamide: '16 mg NE',
-  'vitamin b5': '6 mg', 'pantothenic acid': '6 mg', 'vitamin b6': '1.4 mg', 'folic acid': '200 mcg', folate: '200 mcg',
-  'vitamin b12': '2.5 mcg', biotin: '50 mcg', potassium: '2000 mg', chloride: '800 mg', calcium: '800 mg',
+  'vitamin b5': '6 mg', 'pantothenic acid': '6 mg', 'vitamin b6': '1.4 mg', 'folic acid': '200 mcg', folate: '200 mcg', 'vitamin b9': '200 mcg',
+  'vitamin b12': '2.5 mcg', biotin: '50 mcg', 'vitamin b7': '50 mcg', potassium: '2000 mg', chloride: '800 mg', calcium: '800 mg',
   phosphorus: '700 mg', magnesium: '375 mg', iron: '14 mg', zinc: '10 mg', copper: '1 mg', manganese: '2 mg',
   fluoride: '3.5 mg', selenium: '55 mcg', chromium: '40 mcg', molybdenum: '50 mcg', iodine: '150 mcg',
 };
@@ -181,10 +222,12 @@ export function ingredientExposure(plan: TreatmentPlan) {
     const noneTaken = taken === 0 || frequency === 0;
     if (!noneTaken && (taken === null || !e.product)) unknownEntries++;
     for (const i of e.product?.ingredients ?? []) {
+      const identity = normalizedIngredientIdentity(i);
+      if (identity.includedInParent) continue;
       const normalized = normalizedIngredientQuantity(i); const unit = normalized.unit;
       // Unknown forms and unspecified units cannot safely be merged across products.
-      const key = JSON.stringify([keyText(i.name), keyText(i.form), i.category, unit, !i.form.trim() || unit === 'other' ? e.productId : '']);
-      const row = totals.get(key) ?? { name: i.name, form: i.form, category: i.category, unit, total: 0, products: [], unknown: false, unverified: false };
+      const key = JSON.stringify([keyText(identity.name), identity.formKey, i.category, unit, !identity.form || unit === 'other' ? e.productId : '']);
+      const row = totals.get(key) ?? { name: identity.name, form: identity.form, category: i.category, unit, total: 0, products: [], unknown: false, unverified: false };
       const a = normalized.amount;
       if (!noneTaken) {
         if (taken === null || frequency === null || a === null || unit === 'other') row.unknown = true;
@@ -233,11 +276,14 @@ export function planIngredientTotals(plan: TreatmentPlan, regimenDate: string) {
     const actualServings = actualDose === null || unitsPerServing === null || unitsPerServing <= 0 ? null : actualDose / unitsPerServing;
     const noActualIntake = actualServings === 0 || frequency === 0;
     for (const ingredient of entry.product.ingredients) {
+      const identity = normalizedIngredientIdentity(ingredient);
+      if (identity.includedInParent) continue;
       const normalized = normalizedIngredientQuantity(ingredient);
       const unit = normalized.unit;
-      const key = JSON.stringify([keyText(ingredient.name), ingredient.category, unit, unit === 'other' ? entry.productId : '']);
+      const distinctVitaminForm = ingredient.category === 'vitamin' ? identity.formKey : '';
+      const key = JSON.stringify([keyText(identity.name), ingredient.category, unit, distinctVitaminForm, unit === 'other' ? entry.productId : '']);
       const row = totals.get(key) ?? {
-        name: ingredient.name,
+        name: identity.name,
         category: ingredient.category,
         unit,
         forms: [],
@@ -247,7 +293,7 @@ export function planIngredientTotals(plan: TreatmentPlan, regimenDate: string) {
         prescribedUnknown: false,
         actualUnknown: false,
         unverified: false,
-        dailyReference: euAdultNutrientReference(ingredient.name),
+        dailyReference: euAdultNutrientReference(identity.name),
       };
       const convertedAmount = normalized.amount;
       if (prescribedServings === null || convertedAmount === null || unit === 'other') row.prescribedUnknown = true;
@@ -256,7 +302,7 @@ export function planIngredientTotals(plan: TreatmentPlan, regimenDate: string) {
         if (actualServings === null || frequency === null || convertedAmount === null || unit === 'other') row.actualUnknown = true;
         else row.actualDailyAverage += convertedAmount * actualServings * frequency / 7;
       }
-      const form = ingredient.form.trim();
+      const form = identity.form;
       if (form && !row.forms.includes(form)) row.forms.push(form);
       if (!row.products.includes(entry.product.name)) row.products.push(entry.product.name);
       row.unverified ||= !entry.product.verified;
@@ -268,7 +314,7 @@ export function planIngredientTotals(plan: TreatmentPlan, regimenDate: string) {
     regimenDate,
     activeEntries,
     unknownProducts,
-    totals: [...totals.values()].sort((a, b) => (categoryOrder[a.category] ?? 4) - (categoryOrder[b.category] ?? 4) || a.name.localeCompare(b.name)),
+    totals: [...totals.values()].sort((a, b) => (categoryOrder[a.category] ?? 4) - (categoryOrder[b.category] ?? 4) || a.name.localeCompare(b.name) || a.forms.join(', ').localeCompare(b.forms.join(', '))),
   };
 }
 export function treatmentResponse(plan: TreatmentPlan) {

@@ -71,7 +71,7 @@ test('exposure uses label servings and clips to days strictly between samples', 
   assert.equal(logic.ingredientExposure(p).totals[0].total,100);
 });
 
-test('regimen totals combine matching substances across supplements and preserve review detail', () => {
+test('regimen totals keep different vitamin forms adjacent and preserve review detail', () => {
   const p=plan();
   Object.assign(p.entries[0], {doseUnit:'capsule',unitsPerServing:'2',prescribed:'2',actual:'1',daysPerWeek:'7'});
   const second=structuredClone(p.entries[0]);second.lineId='line2';second.productId='prod2';second.product.name='Label B';
@@ -80,16 +80,18 @@ test('regimen totals combine matching substances across supplements and preserve
   const iu=structuredClone(second);iu.lineId='line3';iu.productId='prod3';iu.product.name='Label C';iu.product.ingredients[0].unit='IU';iu.product.ingredients[0].amount='25';
   p.entries.push(second,iu);
   let totals=logic.planIngredientTotals(p,'2026-01-05');
-  assert.equal(totals.activeEntries,3);assert.equal(totals.totals.length,2);
-  const mass=totals.totals.find(row=>row.unit==='mg');
-  assert.equal(mass.prescribedTotal,200);assert.equal(mass.actualDailyAverage,100);
-  assert.deepEqual(mass.forms,['ascorbic acid','calcium ascorbate']);assert.deepEqual(mass.products,['Label A','Label B']);
+  assert.equal(totals.activeEntries,3);assert.equal(totals.totals.length,3);
+  const mass=totals.totals.filter(row=>row.unit==='mg');
+  assert.deepEqual(mass.map(row=>row.name),['Vitamin C','Vitamin C']);
+  assert.deepEqual(mass.map(row=>row.forms),[['ascorbic acid'],['calcium ascorbate']]);
+  assert.deepEqual(mass.map(row=>row.prescribedTotal),[100,100]);
+  assert.deepEqual(mass.map(row=>row.products),[['Label A'],['Label B']]);
   const mineral=structuredClone(second);mineral.lineId='line4';mineral.productId='prod4';mineral.product.name='Mineral';mineral.product.ingredients[0]={...mineral.product.ingredients[0],name:'Magnesium',category:'mineral'};
   const amino=structuredClone(second);amino.lineId='line5';amino.productId='prod5';amino.product.name='Amino';amino.product.ingredients[0]={...amino.product.ingredients[0],name:'L-Glutamine',category:'amino-acid'};
   p.entries.push(amino,mineral);totals=logic.planIngredientTotals(p,'2026-01-05');
-  assert.deepEqual(totals.totals.map(row=>row.category),['vitamin','vitamin','mineral','amino-acid']);
+  assert.deepEqual(totals.totals.map(row=>row.category),['vitamin','vitamin','vitamin','mineral','amino-acid']);
   p.entries[1].actual='2.';totals=logic.planIngredientTotals(p,'2026-01-05');
-  assert.equal(totals.totals.find(row=>row.unit==='mg').actualUnknown,true);
+  assert.equal(totals.totals.find(row=>row.forms.includes('calcium ascorbate')).actualUnknown,true);
   assert.equal(logic.planIngredientTotals(p,'2025-12-31').totals.length,0);
 });
 
@@ -105,8 +107,35 @@ test('vitamin D mass converts to IU, combines across products and exposes the EU
   assert.equal(result.totals[0].prescribedTotal,20500);
   assert.equal(result.totals[0].actualDailyAverage,20500);
   assert.equal(result.totals[0].dailyReference,'5 mcg (200 IU)');
-  assert.deepEqual(result.totals[0].forms,['Cholecalciferol','as cholecalciferol']);
+  assert.deepEqual(result.totals[0].forms,['Cholecalciferol']);
   assert.deepEqual(logic.normalizedIngredientQuantity({name:'Vitamin D3',amount:'12.5',unit:'mcg'}),{amount:500,unit:'IU'});
+});
+
+test('catalogue totals show common vitamin names, avoid parent-component double counting and preserve product attribution', () => {
+  const named = name => catalogue.products.find(record => record.data.name === name)?.data;
+  const makeEntry = (name, prescribed, doseUnit, unitsPerServing, lineId) => {
+    const supplement = named(name); assert.ok(supplement, name);
+    return { lineId, productId:lineId, product:supplement, prescribed, actual:prescribed, doseUnit, unitsPerServing, daysPerWeek:'7', start:'2026-01-01', end:'', notes:'' };
+  };
+  const p=plan();
+  p.entries=[
+    makeEntry('My Total Health','2','capsule','2','mth'),
+    makeEntry('Anoson','2','capsule','2','anoson'),
+    makeEntry('Pure D3','8','drop','1','pure-d3'),
+    makeEntry('Complete D3, K2 & Magnesium','1','capsule','1','complete-d3'),
+  ];
+  const result=logic.planIngredientTotals(p,'2026-01-05');
+  const b3=result.totals.filter(row=>row.name==='Vitamin B3');
+  assert.equal(b3.length,2);
+  const b3Blend=b3.find(row=>row.forms.includes('Nicotinamide + nicotinic acid'));
+  const b3Nicotinamide=b3.find(row=>row.forms.includes('Nicotinamide (niacinamide)'));
+  assert.equal(b3Blend?.prescribedTotal,17.5);assert.deepEqual(b3Blend?.products,['My Total Health']);
+  assert.equal(b3Nicotinamide?.prescribedTotal,200);assert.deepEqual(b3Nicotinamide?.products,['Anoson']);
+  assert.equal(result.totals.some(row=>row.name==='Nicotinamide' || row.name==='Nicotinic Acid'),false);
+  const d3=result.totals.find(row=>row.name==='Vitamin D3');
+  assert.ok(d3);
+  assert.equal(d3.prescribedTotal,20500);
+  assert.deepEqual(d3.products,['My Total Health','Pure D3','Complete D3, K2 & Magnesium']);
 });
 
 test('EU adult NRVs cover standardized micronutrients without inventing values', () => {

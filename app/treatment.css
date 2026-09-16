@@ -53,6 +53,8 @@
 .treatment-totals-body table { min-width: 1060px; }
 .treatment-totals-sources { color: var(--ink-soft); font-size: .875rem; }
 .treatment-totals-body th small { display: block; margin-top: 4px; color: var(--ink-soft); font-weight: 500; }
+.treatment-product-list { margin: 0; padding-left: 18px; }
+.treatment-product-list li + li { margin-top: 4px; }
 .treatment-workspace table { border-collapse: collapse; width: 100%; font-size: .9rem; }
 .treatment-workspace th, .treatment-workspace td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 120px; }
 .treatment-workspace th { font-weight: 600; background: var(--blue-soft); }
