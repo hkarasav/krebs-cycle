@@ -62,12 +62,16 @@ test('treatment workflow is documented in both manuals and linked from the explo
   assert.match(workspace, /Total micronutrients/);
   assert.match(workspace, /planIngredientTotals\(totalsPlan, nutrientTotalsDate\)/);
   assert.match(workspace, /labelledBy="nutrient-totals-title"/);
+  assert.match(workspace, /list="nutrient-total-options"/);
+  assert.match(workspace, /visibleNutrientTotals/);
   assert.match(treatmentCss, /\.treatment-serving-notice\s*\{[^}]*font-size:\s*\.82rem/);
   assert.match(treatmentCss, /\.treatment-supplement-fields\s*\{[^}]*flex-direction:\s*column/);
   assert.ok(en.includes('fields stack'));
   assert.ok(el.includes('το ένα κάτω από το άλλο'));
   assert.ok(en.includes('Identical recorded ingredient names with compatible units are combined across products'));
   assert.ok(el.includes('Ίδια καταγεγραμμένα ονόματα συστατικών με συμβατές μονάδες'));
+  assert.ok(en.includes('Vitamins are listed first'));
+  assert.ok(el.includes('Οι βιταμίνες εμφανίζονται πρώτες'));
   assert.ok(en.includes('more than 16 times the area'));
   assert.ok(en.includes('Choose an autocomplete suggestion'));
   assert.ok(el.includes('πρόταση αυτόματης συμπλήρωσης'));
@@ -368,7 +372,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.50/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.51/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -463,7 +467,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.50/);
+  assert.match(userManual, /Manual version:\*\* 1\.51/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);

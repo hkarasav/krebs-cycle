@@ -225,11 +225,12 @@ export function planIngredientTotals(plan: TreatmentPlan, regimenDate: string) {
       totals.set(key, row);
     }
   }
+  const categoryOrder: Record<string, number> = { vitamin: 0, mineral: 1, lipid: 2, botanical: 3, other: 4, 'amino-acid': 5 };
   return {
     regimenDate,
     activeEntries,
     unknownProducts,
-    totals: [...totals.values()].sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name)),
+    totals: [...totals.values()].sort((a, b) => (categoryOrder[a.category] ?? 4) - (categoryOrder[b.category] ?? 4) || a.name.localeCompare(b.name)),
   };
 }
 export function treatmentResponse(plan: TreatmentPlan) {

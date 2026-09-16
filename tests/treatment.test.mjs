@@ -84,6 +84,10 @@ test('regimen totals combine matching substances across supplements and preserve
   const mass=totals.totals.find(row=>row.unit==='mg');
   assert.equal(mass.prescribedTotal,200);assert.equal(mass.actualDailyAverage,100);
   assert.deepEqual(mass.forms,['ascorbic acid','calcium ascorbate']);assert.deepEqual(mass.products,['Label A','Label B']);
+  const mineral=structuredClone(second);mineral.lineId='line4';mineral.productId='prod4';mineral.product.name='Mineral';mineral.product.ingredients[0]={...mineral.product.ingredients[0],name:'Magnesium',category:'mineral'};
+  const amino=structuredClone(second);amino.lineId='line5';amino.productId='prod5';amino.product.name='Amino';amino.product.ingredients[0]={...amino.product.ingredients[0],name:'L-Glutamine',category:'amino-acid'};
+  p.entries.push(amino,mineral);totals=logic.planIngredientTotals(p,'2026-01-05');
+  assert.deepEqual(totals.totals.map(row=>row.category),['vitamin','vitamin','mineral','amino-acid']);
   p.entries[1].actual='2.';totals=logic.planIngredientTotals(p,'2026-01-05');
   assert.equal(totals.totals.find(row=>row.unit==='mg').actualUnknown,true);
   assert.equal(logic.planIngredientTotals(p,'2025-12-31').totals.length,0);

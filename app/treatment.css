@@ -47,7 +47,9 @@
 .treatment-table-scroll { overflow-x: auto; }
 .treatment-totals-drawer { display: flex; width: min(100%,1100px); height: 100%; flex-direction: column; overflow: hidden; background: var(--paper); box-shadow: -24px 0 70px rgba(10,18,28,.22); }
 .treatment-totals-body { padding: 24px 34px 40px; overflow-y: auto; }
-.treatment-totals-body > label { max-width: 320px; }
+.treatment-totals-tools { display: grid; grid-template-columns: minmax(220px,320px) minmax(280px,1fr); gap: 16px; align-items: end; }
+.treatment-totals-tools label { margin-top: 0; }
+.treatment-totals-count { color: var(--ink-soft); font-size: .875rem; }
 .treatment-totals-body table { min-width: 900px; }
 .treatment-totals-body th small { display: block; margin-top: 4px; color: var(--ink-soft); font-weight: 500; }
 .treatment-workspace table { border-collapse: collapse; width: 100%; font-size: .9rem; }
@@ -56,4 +58,4 @@
 .treatment-workspace a { color: var(--blue); }
 .treatment-workspace :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 @media(max-width: 850px) { .treatment-layout { grid-template-columns: 1fr; } .treatment-library { max-height: 340px; overflow: auto; } .treatment-card { padding: 18px; } }
-@media(max-width: 550px) { .treatment-grid { grid-template-columns: 1fr; } .treatment-plan-product { grid-template-columns: 1fr; } .treatment-totals-body { padding: 20px; } }
+@media(max-width: 550px) { .treatment-grid { grid-template-columns: 1fr; } .treatment-plan-product { grid-template-columns: 1fr; } .treatment-totals-body { padding: 20px; } .treatment-totals-tools { grid-template-columns: 1fr; gap: 0; } }
