@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.45
+**Manual version:** 1.46
 
 **Last reviewed:** 16 September 2026
 
@@ -819,7 +819,7 @@ If the catalogue does not appear, wait for loading to finish and choose **Catalo
 
 1. Save the medical examination, open **Doctor’s plan & response** from its saved record, then select **Diet & supplements after this examination**. The baseline is attached automatically and cannot be reassigned in this editor.
 2. Name the cycle and record the clinician/consultation, prescribed diet and goals. Leave follow-up unset until it is available.
-3. Use **Add supplement period** to select a catalogue product. The app reads the label serving and displays the matching familiar unit: capsules, tablets, scoops, sachets, drops or mL. When another supplement period is added, its start date defaults to the first supplement period's start date so a same-day prescription does not need to be retyped; the copied date remains editable. Record the prescribed quantity per day, actual quantity per day taken, actual days/week, start date and optional end date. Check the displayed conversion to one label serving against the package. An empty actual dose means unknown; explicit 0 means none. Actual intake is not automatically assumed to match the prescription.
+3. Use **Add supplement period** to select a catalogue product. The app reads the label serving and displays the matching familiar unit: capsules, tablets, scoops, sachets, drops or mL. When another supplement period is added, its start and end dates default to the first supplement period's dates so a shared prescription interval does not need to be retyped; both copied dates remain editable. If the first period has no end date, later periods also default to no end date. Record the prescribed quantity per day, actual quantity per day taken, actual days/week, start date and optional end date. Check the displayed conversion to one label serving against the package. An empty actual dose means unknown; explicit 0 means none. Actual intake is not automatically assumed to match the prescription.
 4. For dose changes or interruptions, end the previous period and add a non-overlapping period for that product. Use a new catalogue entry when its formulation changes.
 5. Record the diet actually followed, deviations and dates, symptoms, adverse effects, medication/exercise changes and significant events. Diet is documented as text; food nutrient totals are not calculated.
 6. Select **Save privately**. The cycle retains copies of its product formulas and selected examinations. Labels and examinations edited or deleted later do not silently rewrite those snapshots.

@@ -80,9 +80,12 @@ test('familiar package units are detected and converted to label servings', () =
   p.entries[0].unitsPerServing='0';assert.throws(()=>logic.validatePlan(p),/number/);
 });
 
-test('new supplement periods default to the first period start date', () => {
+test('new supplement periods default to the first period dates', () => {
   assert.equal(logic.defaultSupplementStart([]),'');
-  assert.equal(logic.defaultSupplementStart([{start:'2026-01-15'},{start:'2026-02-01'}]),'2026-01-15');
+  assert.equal(logic.defaultSupplementEnd([]),'');
+  const entries=[{start:'2026-01-15',end:'2026-05-15'},{start:'2026-02-01',end:'2026-06-01'}];
+  assert.equal(logic.defaultSupplementStart(entries),'2026-01-15');
+  assert.equal(logic.defaultSupplementEnd(entries),'2026-05-15');
 });
 
 test('examination selectors label retained snapshots rather than changed live records', () => {
