@@ -93,6 +93,28 @@ test('regimen totals combine matching substances across supplements and preserve
   assert.equal(logic.planIngredientTotals(p,'2025-12-31').totals.length,0);
 });
 
+test('vitamin D mass converts to IU, combines across products and exposes the EU adult NRV', () => {
+  const p=plan();
+  p.entries[0].product.ingredients[0]={name:'Vitamin D3',form:'Cholecalciferol',category:'vitamin',amount:'0.0125',unit:'mg'};
+  const second=structuredClone(p.entries[0]);second.lineId='line2';second.productId='prod2';second.product.name='Vitamin D label B';
+  second.product.ingredients[0]={name:'Vitamin D3',form:'as cholecalciferol',category:'vitamin',amount:'20000',unit:'IU'};
+  p.entries.push(second);
+  const result=logic.planIngredientTotals(p,'2026-01-05');
+  assert.equal(result.totals.length,1);
+  assert.equal(result.totals[0].unit,'IU');
+  assert.equal(result.totals[0].prescribedTotal,20500);
+  assert.equal(result.totals[0].actualDailyAverage,20500);
+  assert.equal(result.totals[0].dailyReference,'5 mcg (200 IU)');
+  assert.deepEqual(result.totals[0].forms,['Cholecalciferol','as cholecalciferol']);
+  assert.deepEqual(logic.normalizedIngredientQuantity({name:'Vitamin D3',amount:'12.5',unit:'mcg'}),{amount:500,unit:'IU'});
+});
+
+test('EU adult NRVs cover standardized micronutrients without inventing values', () => {
+  assert.equal(logic.euAdultNutrientReference('Vitamin C'),'80 mg');
+  assert.equal(logic.euAdultNutrientReference('Magnesium'),'375 mg');
+  assert.equal(logic.euAdultNutrientReference('L-Glutamine'),null);
+});
+
 test('familiar package units are detected and converted to label servings', () => {
   const cases = [
     ['2 capsules', 'capsule', '2'], ['3 softgel capsules', 'capsule', '3'], ['1 tablet', 'tablet', '1'],

@@ -128,6 +128,47 @@ export function validatePlanDates(p: TreatmentPlan) {
 }
 const day = (date: string) => Date.parse(date + 'T00:00:00Z') / 86400000;
 const keyText = (s: string) => s.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+export const VITAMIN_D_IU_PER_MCG = 40;
+
+function optionalAmount(value: string) {
+  try { return amount(value); } catch { return null; }
+}
+
+const vitaminDName = (name: string) => /^vitamin d(?:2|3)?$/.test(keyText(name));
+
+/** Normalises compatible label quantities before totals are combined.
+ *  Vitamin D mass uses the established 1 mcg = 40 IU conversion; other mass
+ *  quantities retain the existing mg basis because IU factors are substance-specific.
+ */
+export function normalizedIngredientQuantity(ingredient: Pick<Ingredient, 'name' | 'amount' | 'unit'>) {
+  const value = optionalAmount(ingredient.amount);
+  const isMass = ['g', 'mg', 'mcg'].includes(ingredient.unit);
+  if (vitaminDName(ingredient.name) && isMass) {
+    const micrograms = value === null ? null : value * (ingredient.unit === 'g' ? 1_000_000 : ingredient.unit === 'mg' ? 1_000 : 1);
+    return { amount: micrograms === null ? null : micrograms * VITAMIN_D_IU_PER_MCG, unit: 'IU' as const };
+  }
+  return {
+    amount: value === null ? null : value * (ingredient.unit === 'g' ? 1000 : ingredient.unit === 'mcg' ? 0.001 : 1),
+    unit: (isMass ? 'mg' : ingredient.unit) as Ingredient['unit'],
+  };
+}
+
+const EU_ADULT_NRV: Record<string, string> = {
+  'vitamin a': '800 mcg', 'vitamin d': '5 mcg (200 IU)', 'vitamin d2': '5 mcg (200 IU)', 'vitamin d3': '5 mcg (200 IU)',
+  'vitamin e': '12 mg', 'vitamin k': '75 mcg', 'vitamin k2': '75 mcg', 'vitamin c': '80 mg',
+  'vitamin b1': '1.1 mg', thiamin: '1.1 mg', thiamine: '1.1 mg', 'vitamin b2': '1.4 mg', riboflavin: '1.4 mg',
+  'vitamin b3': '16 mg NE', niacin: '16 mg NE', 'nicotinic acid': '16 mg NE', nicotinamide: '16 mg NE',
+  'vitamin b5': '6 mg', 'pantothenic acid': '6 mg', 'vitamin b6': '1.4 mg', 'folic acid': '200 mcg', folate: '200 mcg',
+  'vitamin b12': '2.5 mcg', biotin: '50 mcg', potassium: '2000 mg', chloride: '800 mg', calcium: '800 mg',
+  phosphorus: '700 mg', magnesium: '375 mg', iron: '14 mg', zinc: '10 mg', copper: '1 mg', manganese: '2 mg',
+  fluoride: '3.5 mg', selenium: '55 mcg', chromium: '40 mcg', molybdenum: '50 mcg', iodine: '150 mcg',
+};
+
+/** EU adult nutrient reference value used for food labelling (Regulation 1169/2011, Annex XIII).
+ *  This is a display reference, not a personalised recommendation or upper limit.
+ */
+export function euAdultNutrientReference(name: string) { return EU_ADULT_NRV[keyText(name)] ?? null; }
+
 export function ingredientExposure(plan: TreatmentPlan) {
   const totals = new Map<string, { name: string; form: string; category: string; unit: string; total: number; products: string[]; unknown: boolean; unverified: boolean }>();
   if (!plan.baseline || !plan.followup) return { days: 0, totals: [] as ReturnType<typeof ingredientExposureRows>, unknownEntries: 0 };
@@ -140,14 +181,14 @@ export function ingredientExposure(plan: TreatmentPlan) {
     const noneTaken = taken === 0 || frequency === 0;
     if (!noneTaken && (taken === null || !e.product)) unknownEntries++;
     for (const i of e.product?.ingredients ?? []) {
-      const mass = ['g','mg','mcg'].includes(i.unit); const unit = mass ? 'mg' : i.unit;
+      const normalized = normalizedIngredientQuantity(i); const unit = normalized.unit;
       // Unknown forms and unspecified units cannot safely be merged across products.
       const key = JSON.stringify([keyText(i.name), keyText(i.form), i.category, unit, !i.form.trim() || unit === 'other' ? e.productId : '']);
       const row = totals.get(key) ?? { name: i.name, form: i.form, category: i.category, unit, total: 0, products: [], unknown: false, unverified: false };
-      const a = amount(i.amount);
+      const a = normalized.amount;
       if (!noneTaken) {
         if (taken === null || frequency === null || a === null || unit === 'other') row.unknown = true;
-        else row.total += a * (i.unit === 'g' ? 1000 : i.unit === 'mcg' ? 0.001 : 1) * taken * frequency / 7 * days;
+        else row.total += a * taken * frequency / 7 * days;
       }
       row.unverified ||= !e.product?.verified;
       if (!row.products.includes(e.product!.name)) row.products.push(e.product!.name);
@@ -169,15 +210,12 @@ export type PlanIngredientTotal = {
   prescribedUnknown: boolean;
   actualUnknown: boolean;
   unverified: boolean;
+  dailyReference: string | null;
 };
 
-function optionalAmount(value: string) {
-  try { return amount(value); } catch { return null; }
-}
-
 /** Totals the supplement-label substances active on one regimen date.
- *  Mass units are normalised to mg. Matching recorded ingredient names are
- *  combined across products while their forms remain visible for review.
+ *  Compatible quantities are normalised before matching recorded ingredient
+ *  names are combined; vitamin D mass is converted to IU and other mass to mg.
  */
 export function planIngredientTotals(plan: TreatmentPlan, regimenDate: string) {
   const totals = new Map<string, PlanIngredientTotal>();
@@ -195,8 +233,8 @@ export function planIngredientTotals(plan: TreatmentPlan, regimenDate: string) {
     const actualServings = actualDose === null || unitsPerServing === null || unitsPerServing <= 0 ? null : actualDose / unitsPerServing;
     const noActualIntake = actualServings === 0 || frequency === 0;
     for (const ingredient of entry.product.ingredients) {
-      const mass = ['g', 'mg', 'mcg'].includes(ingredient.unit);
-      const unit = mass ? 'mg' : ingredient.unit;
+      const normalized = normalizedIngredientQuantity(ingredient);
+      const unit = normalized.unit;
       const key = JSON.stringify([keyText(ingredient.name), ingredient.category, unit, unit === 'other' ? entry.productId : '']);
       const row = totals.get(key) ?? {
         name: ingredient.name,
@@ -209,9 +247,9 @@ export function planIngredientTotals(plan: TreatmentPlan, regimenDate: string) {
         prescribedUnknown: false,
         actualUnknown: false,
         unverified: false,
+        dailyReference: euAdultNutrientReference(ingredient.name),
       };
-      const ingredientAmount = optionalAmount(ingredient.amount);
-      const convertedAmount = ingredientAmount === null ? null : ingredientAmount * (ingredient.unit === 'g' ? 1000 : ingredient.unit === 'mcg' ? 0.001 : 1);
+      const convertedAmount = normalized.amount;
       if (prescribedServings === null || convertedAmount === null || unit === 'other') row.prescribedUnknown = true;
       else row.prescribedTotal += convertedAmount * prescribedServings;
       if (!noActualIntake) {

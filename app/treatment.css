@@ -50,7 +50,8 @@
 .treatment-totals-tools { display: grid; grid-template-columns: minmax(220px,320px) minmax(280px,1fr); gap: 16px; align-items: end; }
 .treatment-totals-tools label { margin-top: 0; }
 .treatment-totals-count { color: var(--ink-soft); font-size: .875rem; }
-.treatment-totals-body table { min-width: 900px; }
+.treatment-totals-body table { min-width: 1060px; }
+.treatment-totals-sources { color: var(--ink-soft); font-size: .875rem; }
 .treatment-totals-body th small { display: block; margin-top: 4px; color: var(--ink-soft); font-weight: 500; }
 .treatment-workspace table { border-collapse: collapse; width: 100%; font-size: .9rem; }
 .treatment-workspace th, .treatment-workspace td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 120px; }
