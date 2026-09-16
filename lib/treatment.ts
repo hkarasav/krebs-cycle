@@ -25,6 +25,14 @@ export function treatmentProductChoices(products: TreatmentRecord<Supplement>[],
   if (!choices.some(p => p.id === entry.productId)) choices.push({ id: entry.productId, kind: 'product', revision: 0, data: entry.product });
   return choices;
 }
+export function supplementSearchLabel(product: Pick<Supplement, 'name' | 'brand' | 'formula'>) {
+  return `${product.name} · ${product.brand} · ${product.formula}`;
+}
+export function findSupplementChoice<T extends { data: Supplement }>(choices: T[], query: string): T | undefined {
+  const wanted = query.normalize('NFC').trim().toLocaleLowerCase();
+  if (!wanted) return undefined;
+  return choices.find(choice => supplementSearchLabel(choice.data).normalize('NFC').trim().toLocaleLowerCase() === wanted);
+}
 export function supplementDoseBasis(product?: Pick<Supplement, 'serving'>): { unit: DoseUnit; unitsPerServing: string } {
   const serving = product?.serving.trim().toLowerCase() ?? '';
   const fraction = serving.match(/(?:^|:)\s*(\d+)\s*\/\s*(\d+)\s+(scoops?)/);
@@ -58,6 +66,7 @@ export const TREATMENT_ERRORS: Record<string, [string, string]> = {
   date: ['Use valid dates. Treatment must start on or after the baseline and before follow-up; the end cannot precede the start.', 'Χρησιμοποιήστε έγκυρες ημερομηνίες. Η αγωγή αρχίζει από την αρχική εξέταση και πριν την επανεξέταση· η λήξη δεν προηγείται της έναρξης.'],
   exams: ['Choose a saved baseline and a different, later follow-up examination.', 'Επιλέξτε αποθηκευμένη αρχική εξέταση και διαφορετική, μεταγενέστερη επανεξέταση.'],
   product: ['A selected supplement is unavailable. Reload the catalogue and select it again.', 'Ένα επιλεγμένο συμπλήρωμα δεν είναι διαθέσιμο. Φορτώστε ξανά τον κατάλογο και επιλέξτε το.'],
+  choice: ['Choose each supplement from an autocomplete suggestion before saving.', 'Επιλέξτε κάθε συμπλήρωμα από πρόταση αυτόματης συμπλήρωσης πριν την αποθήκευση.'],
   conflict: ['This record changed in another tab. Your edits are retained; reload before reconciling and saving.', 'Η εγγραφή άλλαξε σε άλλη καρτέλα. Οι αλλαγές σας διατηρούνται· φορτώστε ξανά πριν τις ελέγξετε και αποθηκεύσετε.'],
   unavailable: ['The private treatment store is unavailable. Your unsaved input is retained; try again.', 'Η ιδιωτική αποθήκευση αγωγής δεν είναι διαθέσιμη. Τα μη αποθηκευμένα στοιχεία διατηρούνται· δοκιμάστε ξανά.'],
   signin: ['Sign in to access your private treatment records.', 'Συνδεθείτε για πρόσβαση στις ιδιωτικές εγγραφές αγωγής.'],

@@ -57,6 +57,14 @@ const baseline = exam('before','2026-01-01'), followup = exam('after','2026-01-1
 const entry = () => ({lineId:'line1',productId:'prod1',product:product(),prescribed:'1',actual:'1',daysPerWeek:'7',start:'2026-01-01',end:'',notes:''});
 const plan = () => ({name:'Cycle 1',baselineId:'before',followupId:'after',baseline,followup,clinician:'',diet:'Doctor plan',dietActual:'Reported diet',events:'',entries:[entry()]});
 
+test('supplement autocomplete matches an available full label, not partial free text', () => {
+  const a={id:'a',data:{...product(),name:'Alpha'}}, b={id:'b',data:{...product(),name:'Beta'}};
+  assert.equal(logic.supplementSearchLabel(a.data),'Alpha · Test manufacturer · 2026 label');
+  assert.equal(logic.findSupplementChoice([a,b],'  alpha · test manufacturer · 2026 label  '),a);
+  assert.equal(logic.findSupplementChoice([a,b],'Alpha'),undefined);
+  assert.equal(logic.findSupplementChoice([a,b],''),undefined);
+});
+
 test('exposure uses label servings and clips to days strictly between samples', () => {
   const result=logic.ingredientExposure(plan()); assert.equal(result.days,10); assert.equal(result.totals[0].total,1000);
   const p=plan(); p.entries[0].start='2026-01-06';p.entries[0].end='2026-01-07';p.entries[0].actual='0,5';

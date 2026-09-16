@@ -50,8 +50,13 @@ test('treatment workflow is documented in both manuals and linked from the explo
   for (const phrase of ['73 listed products', '659 structured ingredient entries', 'Original source / transcription notes', 'not live synchronisation', 'not reset or restored']) assert.ok(en.includes(phrase), phrase);
   for (const phrase of ['Serving explanation / source', 'half scoop is 1.2 g', 'unedited', '130 form details']) assert.ok(en.includes(phrase), phrase);
   assert.ok(el.includes('Διευκρίνιση μερίδας / πηγή'));
-  assert.match(workspace, /supplementDoseBasis\(chosen\)/);
+  assert.match(workspace, /supplementDoseBasis\(chosenRecord\.data\)/);
   assert.match(workspace, /Dose conversion:/);
+  assert.match(workspace, /<datalist id=\{listId\}>/);
+  assert.match(workspace, /findSupplementChoice\(choices,value\)/);
+  assert.match(workspace, /<SupplementPhoto product=\{product\} compact \/>/);
+  assert.ok(en.includes('Choose an autocomplete suggestion'));
+  assert.ok(el.includes('πρόταση αυτόματης συμπλήρωσης'));
   assert.ok(en.includes('Existing saved plans retain their original serving-based dose fields and calculations'));
   assert.ok(en.includes("start and end dates default to the first supplement period's dates"));
   assert.ok(el.includes('ημερομηνίες της πρώτης περιόδου'));
@@ -349,7 +354,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.46/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.47/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -444,7 +449,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.46/);
+  assert.match(userManual, /Manual version:\*\* 1\.47/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);

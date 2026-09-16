@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.46
+**Manual version:** 1.47
 
 **Last reviewed:** 16 September 2026
 
@@ -781,7 +781,7 @@ In **Catalogue**, each matched shop product has a thumbnail. Select it to see a 
 
 Photo references are added once to matching existing catalogue records without changing ingredients, quantities, verification status or historical treatment snapshots. Deleted products are not restored. If the product name, brand, formulation or source no longer matches the imported entry, its photo is withheld. New manually entered products and catalogue entries without a matched photo show **Photo unavailable**; a failed image also shows this fallback. No similar-looking package is substituted. Historical snapshots are not retrofitted with current photos.
 
-Photos are identification aids, not proof of a formulation, serving size, ingredient amount or medical suitability. Packaging can change; always check the physical label. **Export saved records** includes photo references, not image files. Photos are not included in the text follow-up report. This is a collected image set, not live synchronisation with the shops.
+Photos are identification aids, not proof of a formulation, serving size, ingredient amount or medical suitability. Packaging can change; always check the physical label. A thumbnail appears beside every selected supplement period in the plan editor and saved follow-up report; unavailable catalogue photos show a clear placeholder. **Export saved records** includes photo references, not image files. Photos are not included in the downloaded text report. This is a collected image set, not live synchronisation with the shops.
 
 ### Build the persistent supplement catalogue
 
@@ -813,13 +813,13 @@ To add a missing product or correct your private copy:
 5. Leave undisclosed ingredient quantities blank, including undisclosed blend components. Record other ingredients, allergens and label cautions. Do not guess a formula or divide a blend's total among its ingredients.
 6. Select **Save privately**. A new formulation should be a new catalogue entry. Editing an entry never rewrites formulas already captured in saved cycles.
 
-If the catalogue does not appear, wait for loading to finish and choose **Catalogue**, then **Reload library**. If an error persists, check that you are signed in. A deleted imported product must be re-entered from its package label; reload will not restore it. If a quantity is blank, check its source note and the package rather than estimating it from the product name or a blend total.
+If the catalogue does not appear, wait for loading to finish and choose **Catalogue**, then **Reload library**. If plan autocomplete does not select a typed value, choose the full product label from its suggestions; partial free text is intentionally not treated as a product. If an error persists, check that you are signed in. A deleted imported product must be re-entered from its package label; reload will not restore it. If a quantity is blank, check its source note and the package rather than estimating it from the product name or a blend total.
 
 ### Record the doctor's plan and actual use
 
 1. Save the medical examination, open **Doctor’s plan & response** from its saved record, then select **Diet & supplements after this examination**. The baseline is attached automatically and cannot be reassigned in this editor.
 2. Name the cycle and record the clinician/consultation, prescribed diet and goals. Leave follow-up unset until it is available.
-3. Use **Add supplement period** to select a catalogue product. The app reads the label serving and displays the matching familiar unit: capsules, tablets, scoops, sachets, drops or mL. When another supplement period is added, its start and end dates default to the first supplement period's dates so a shared prescription interval does not need to be retyped; both copied dates remain editable. If the first period has no end date, later periods also default to no end date. Record the prescribed quantity per day, actual quantity per day taken, actual days/week, start date and optional end date. Check the displayed conversion to one label serving against the package. An empty actual dose means unknown; explicit 0 means none. Actual intake is not automatically assumed to match the prescription.
+3. Use **Add supplement period**, then type a product name, brand or formula in **Find supplement**. Choose an autocomplete suggestion; free text that does not match an available catalogue product cannot be saved as a selection. The chosen supplement's photo or unavailable-photo placeholder appears with its label details. The app reads the label serving and displays the matching familiar unit: capsules, tablets, scoops, sachets, drops or mL. When another supplement period is added, its start and end dates default to the first supplement period's dates so a shared prescription interval does not need to be retyped; both copied dates remain editable. If the first period has no end date, later periods also default to no end date. Record the prescribed quantity per day, actual quantity per day taken, actual days/week, start date and optional end date. Check the displayed conversion to one label serving against the package. An empty actual dose means unknown; explicit 0 means none. Actual intake is not automatically assumed to match the prescription.
 4. For dose changes or interruptions, end the previous period and add a non-overlapping period for that product. Use a new catalogue entry when its formulation changes.
 5. Record the diet actually followed, deviations and dates, symptoms, adverse effects, medication/exercise changes and significant events. Diet is documented as text; food nutrient totals are not calculated.
 6. Select **Save privately**. The cycle retains copies of its product formulas and selected examinations. Labels and examinations edited or deleted later do not silently rewrite those snapshots.

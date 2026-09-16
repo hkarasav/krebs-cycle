@@ -29,6 +29,9 @@
 .supplement-photo figcaption a { color: var(--blue); text-decoration: underline; }
 .supplement-photo-missing { padding: 6px; font-size: .8rem; line-height: 1.4; color: #465160; text-align: center; }
 .treatment-entry { background: var(--paper); padding: 16px; border: 1px solid var(--line); border-radius: 8px; margin: 16px 0; }
+.treatment-plan-product { display: grid; grid-template-columns: 68px minmax(0,1fr); align-items: center; gap: 14px; margin: 12px 0; }
+.treatment-plan-product .treatment-notice { margin: 0; }
+.treatment-choice-help { margin: -6px 0 10px; color: var(--red); font-size: .875rem; }
 .treatment-notice { padding: 16px 20px; border-left: 3px solid var(--amber); background: var(--amber-soft); }
 .treatment-preserve { white-space: pre-wrap; }
 .treatment-report { overflow-wrap: anywhere; }
@@ -39,4 +42,4 @@
 .treatment-workspace a { color: var(--blue); }
 .treatment-workspace :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 @media(max-width: 850px) { .treatment-layout { grid-template-columns: 1fr; } .treatment-library { max-height: 340px; overflow: auto; } .treatment-card { padding: 18px; } }
-@media(max-width: 550px) { .treatment-grid { grid-template-columns: 1fr; } }
+@media(max-width: 550px) { .treatment-grid { grid-template-columns: 1fr; } .treatment-plan-product { grid-template-columns: 1fr; } }
