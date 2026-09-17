@@ -17,3 +17,5 @@ Do not treat documentation as optional cleanup. A user-facing change is incomple
 ## Requested future reminder
 
 In every final reply about this project, briefly remind the user to replace the doctor's free-text diet with structured food-selection dropdowns in a future update, until they ask to stop or that feature is implemented. Do not implement those dropdowns without a new request.
+
+Also remind the user that recorded same-unit examination metrics should remain visible even when user-entered sample context is incomplete. Future changes must not hide available numerical shifts solely because optional context fields are blank; label their comparability as unverified and avoid clinical improvement claims instead.

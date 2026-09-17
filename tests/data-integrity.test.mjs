@@ -380,6 +380,18 @@ test("rendered clinician report is disabled for demo and single-visit timelines"
   assert.match(render(false, datasets), /<button class="button primary">Clinician report<\/button>/);
 });
 
+test("recorded shifts remain visible when sample context is incomplete", () => {
+  const context = { specimenType: "", laboratoryMethod: "", collectionKind: "", collectionTime: "", fastingHours: "", urineNormalization: "", exercise: "", recentIllness: "", medicationContext: "", menstrualContext: "" };
+  const earlier = visit("earlier", "2026-01-01", result({ value: "178.7", unit: "mmol/mol Crea" }));
+  const later = visit("later", "2026-05-01", result({ value: "40.6", unit: "mmol/mol Crea" }));
+  earlier.sampleContext = context;
+  later.sampleContext = context;
+  const html = renderToStaticMarkup(createElement(Dashboard, { current: later, datasets: [earlier, later], isDemo: false, rangeBasis: "lab", onLoad() {}, onEdit() {} }));
+  assert.match(html, /Largest recorded shifts/);
+  assert.match(html, /Comparability not verified/);
+  assert.match(html, /-77[.,]3%/);
+});
+
 test("self comparison never establishes a repeated pattern", () => {
   const a = visit("same", "2026-01-01");
   assert.deepEqual(metaboliteChanges(a, a), []);

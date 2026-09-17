@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.58
+**Manual version:** 1.59
 
 **Last reviewed:** 17 September 2026
 
@@ -16,6 +16,8 @@ The app supports eight or more examinations, with no four-record cap. The timeli
 
 ### When a trajectory cannot be compared
 
+The **Largest recorded shifts** panel shows every metabolite with numerical results and the same recorded unit in both selected examinations, even when optional sample-context fields are incomplete. Its percentage is a mathematical difference between recorded values, not evidence of clinical improvement. Rows lacking sufficient context are labelled **Comparability not verified** and can be selected with the matching status filter. Only context-verified rows may receive “moved into range,” “newly outside,” or other clinical-direction classifications.
+
 **Automatic result context:** For Krebs-cycle, organic-acid and carbohydrate/ketone results reported in `mmol/mol Crea`, `mmol/mol Cr` or `mmol/mol creatinine`, trajectory cards automatically derive missing **Urine** and **Creatinine corrected** context. A small “recognised from the result unit” label distinguishes this inference from laboratory-recorded information. No user entry is needed for these two details in the chart. Recognition applies per result, not to blood measurements elsewhere in the examination. Explicit specimen or normalisation details are never overwritten; conflicting details prevent inference. Original unit spelling, saved records and history remain unchanged; the derived context is recalculated when units change. These three spellings share a chart scale without numerical conversion. The laboratory method cannot be inferred, so its absence can still display **Comparability not verified**. Other clinical and treatment assessments keep their existing recorded-context requirements.
 
 The trajectory shows all examinations in its timeline, not only the currently loaded examination. With matching recorded units and no known sample-context difference, bars show the recorded numerical values even when context is missing, with **Comparability not verified**. Known specimen, method or urine-normalisation differences, or missing/different units, instead show **Values recorded; comparison unavailable.** and separate results labelled with examination name, date and unit, without a shared scale. Open **Review comparison details** to see the affected fields. Only examinations with a numerical result for that metabolite determine these checks.
@@ -26,7 +28,7 @@ Trajectory safeguards: Bar heights require matching recorded units and no known 
 
 Saved supplement selectors show the retained snapshot name, brand and formula, marked **Saved formula**, even if the catalogue product is renamed, edited or deleted. Serving details and exposure calculations use that same snapshot. Selecting a different product uses its current catalogue data; this does not rewrite historical records.
 
-Comparison safety: Missing or different specimen type, laboratory method, or applicable urine normalisation suppresses numerical changes and range-transition classifications in the dashboard, comparison CSV and clinician report. Original examination values remain available. Matching units alone are insufficient. With compatible context, missing or changed selected range endpoints allow numerical changes but require range review instead of improvement or newly-outside claims. This applies independently to Laboratory range and Doctor target; equivalent decimal formatting is accepted. Regenerate previously downloaded reports to apply these corrections.
+Comparison safety: Missing or different specimen type, laboratory method, or applicable urine normalisation suppresses range-transition and clinical-direction classifications, but no longer hides an available same-unit mathematical shift in **Largest recorded shifts** or the comparison CSV. Such rows are explicitly marked **Comparability not verified**. Matching units alone are insufficient for interpreting improvement. With compatible context, missing or changed selected range endpoints allow numerical changes but require range review instead of improvement or newly-outside claims. This applies independently to Laboratory range and Doctor target; equivalent decimal formatting is accepted. Regenerate previously downloaded reports to apply these corrections.
 
 **Application:** [MitoTrace Longitudinal](https://mitotrace-four-month-timeline.charalampos-karasavv.chatgpt.site/)
 
@@ -649,7 +651,7 @@ In a saved treatment cycle, the selected examination's name and date come from t
 
 For supplement ingredient totals, an explicitly recorded **0 actual capsules/tablets/scoops/other displayed units** or **0 actual days/week** means zero intake for that period, even if the label quantity is unknown. This period does not mark the ingredient total incomplete or hide a known daily average. Other periods with genuinely unknown intake or ingredient amounts remain incomplete. Missing product formulas cannot produce ingredient-specific rows.
 
-Missing or different specimen type, method or applicable urine normalisation prevents numerical comparison, as do missing/different units or non-numerical detection states. Missing or changed laboratory limits prevent range-transition conclusions. Review the examination context with the laboratory or clinician; do not fill unknown details with guesses. Saved snapshots are deliberately not rewritten when source records change. Use **New plan version for this examination** when corrected examination snapshots are needed.
+Missing or different specimen type, method or applicable urine normalisation prevents a verified clinical comparison, but same-unit numerical shifts remain visible and are labelled **Comparability not verified**. Missing/different units or non-numerical detection states still prevent calculation of a shift. Missing or changed laboratory limits prevent range-transition conclusions. Review the examination context with the laboratory or clinician; do not fill unknown details with guesses. Saved snapshots are deliberately not rewritten when source records change. Use **New plan version for this examination** when corrected examination snapshots are needed.
 
 ### My context percentage changed after the correction
 

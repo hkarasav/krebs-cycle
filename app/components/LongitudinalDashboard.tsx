@@ -338,7 +338,7 @@ export default function LongitudinalDashboard({
   const [trajectoryQuery, setTrajectoryQuery] = useState("");
   const [measuredOnly, setMeasuredOnly] = useState(false);
   const [changeCategory, setChangeCategory] = useState<"All" | MetaboliteCategory>("All");
-  const [changeStatus, setChangeStatus] = useState<"all" | "improved" | "new" | "persistent" | "changed" | "range-needed">("all");
+  const [changeStatus, setChangeStatus] = useState<"all" | "improved" | "new" | "persistent" | "changed" | "range-needed" | "not-comparable">("all");
   const [showAllChanges, setShowAllChanges] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportPrinting, setReportPrinting] = useState(false);
@@ -446,7 +446,7 @@ export default function LongitudinalDashboard({
     earlier?.outcomes,
     later?.outcomes,
   );
-  const maxChange = Math.max(...changes.map((item) => Math.abs(item.percent ?? 0)), 1);
+  const maxChange = Math.max(...comparisonRows.map((item) => Math.abs(item.percent ?? 0)), 1);
   const qualityAudit = useMemo(() => {
     const missingDates = timeline.filter((item) => !validSampleDate(item.sampleDate)).length;
     const invalidFields = [...new Set(timeline.flatMap(examinationValidationIssues))];
@@ -472,7 +472,7 @@ export default function LongitudinalDashboard({
     ].filter(Boolean);
     return { issues, score: Math.max(0, 100 - missingDates * 12 - duplicateDates * 10 - Math.max(0, methods.size - 1) * 8 - Math.min(35, missingRanges * 2) - Math.min(25, mixedUnits * 5) - Math.min(25, missingUnits * 5) - Math.min(25, invalidFields.length * 5)) };
   }, [rangeBasis, timeline]);
-  const filteredChanges = changes.filter((item) => {
+  const filteredChanges = comparisonRows.filter((item) => {
     const definition = METABOLITES.find((candidate) => candidate.id === item.id);
     const categoryMatches = changeCategory === "All" || definition?.category === changeCategory;
     return categoryMatches && (changeStatus === "all" || item.classification === changeStatus);
@@ -746,7 +746,7 @@ export default function LongitudinalDashboard({
           <div className="panel-heading">
             <div>
               <span className="section-kicker">Measured changes</span>
-              <h3>Largest comparable shifts</h3>
+              <h3>Largest recorded shifts</h3>
             </div>
             <div className="change-filters">
               <label>Category
@@ -763,6 +763,7 @@ export default function LongitudinalDashboard({
                   <option value="persistent">Persistent</option>
                   <option value="changed">Changed within same status</option>
                   <option value="range-needed">Range review needed for classification</option>
+                  <option value="not-comparable">Comparability not verified</option>
                 </select>
               </label>
             </div>
@@ -774,7 +775,7 @@ export default function LongitudinalDashboard({
                   <button className="change-name-button" onClick={() => focusTrajectoryMetabolite(item.id)} title="Show this metabolite in the trajectory">
                     {item.name}<span aria-hidden="true">↓</span>
                   </button>
-                  <small>{item.classification.replace("new", "newly outside").replace("range-needed", "range review needed for classification")}</small>
+                  <small title={item.contextIssues.join(" · ")}>{item.classification === "not-comparable" ? "Comparability not verified" : item.classification.replace("new", "newly outside").replace("range-needed", "range review needed for classification")}</small>
                 </div>
                 <div className="change-track" aria-hidden="true">
                   <i style={{ width: `${Math.max(4, (Math.abs(item.percent ?? 0) / maxChange) * 100)}%` }} />
@@ -788,7 +789,7 @@ export default function LongitudinalDashboard({
             ))}
             {!filteredChanges.length && (
               <p className="empty-comparison">
-                No changes match these filters. Try another category or status.
+                No same-unit numerical results match these filters.
               </p>
             )}
             {filteredChanges.length > 9 && (
