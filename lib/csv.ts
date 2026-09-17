@@ -221,7 +221,7 @@ function isoDate(value: string) {
     const iso = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
     if (validSampleDate(iso)) return iso;
   }
-  throw new Error(`Invalid date "${trimmed}". Use a real YYYY-MM-DD or day/month/year date; month-first dates must be converted to YYYY-MM-DD.`);
+  throw new Error(`Invalid date "${trimmed}". Use a real day/month/year date (dd/mm/yyyy). ISO YYYY-MM-DD is also accepted for compatibility with older exports.`);
 }
 
 function metadataBeforeHeader(rows: string[][], headerIndex: number) {

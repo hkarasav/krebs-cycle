@@ -8,7 +8,9 @@ import { datasetNameKey, DUPLICATE_DATASET_NAME } from "../../lib/dataset-names"
 import LongitudinalDashboard from "./LongitudinalDashboard";
 import { LanguageSelector, useLanguage, matchesLocalizedSearch } from "./LanguageProvider";
 import { examinationValidationIssues, validSampleDate } from "../../lib/examination-validation";
+import { displayDate } from "../../lib/date-format";
 import ModalDrawer from "./ModalDrawer";
+import LocalDateInput from "./LocalDateInput";
 import FoodDiscussionPlanner from "./FoodDiscussionPlanner";
 import MetaboliteTooltip from "./MetaboliteTooltip";
 import {
@@ -163,14 +165,9 @@ function datasetCopy(dataset: DatasetPayload): DatasetPayload {
 function formattedDate(value?: string) {
   if (!value) return "No sample date";
   if (!value.includes("T") && !value.includes(" ") && !validSampleDate(value)) return "Invalid date — review examination";
-  const parsed = new Date(value.includes("T") || value.includes(" ") ? value.replace(" ", "T") : `${value}T00:00:00`);
-  return Number.isNaN(parsed.getTime())
-    ? value
-    : new Intl.DateTimeFormat("en-GB", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      }).format(parsed);
+  if (!value.includes("T") && !value.includes(" ")) return displayDate(value);
+  const parsed = new Date(value.replace(" ", "T"));
+  return Number.isNaN(parsed.getTime()) ? value : `${displayDate(parsed.toISOString().slice(0, 10))} ${parsed.toLocaleTimeString("en-GB")}`;
 }
 
 function statusOfNode(
@@ -283,7 +280,7 @@ function datasetExportRows(dataset: DatasetPayload) {
   return METABOLITES.map((definition) => {
       const measurement = dataset.measurements[definition.id];
       return [
-        dataset.name, dataset.sampleDate, dataset.labName, dataset.notes,
+        dataset.name, displayDate(dataset.sampleDate), dataset.labName, dataset.notes,
         dataset.createdAt ?? "", dataset.updatedAt ?? "",
         dataset.sampleContext?.specimenType ?? "",
         dataset.sampleContext?.laboratoryMethod ?? "",
@@ -296,7 +293,7 @@ function datasetExportRows(dataset: DatasetPayload) {
         dataset.sampleContext?.medicationContext ?? "",
         dataset.sampleContext?.menstrualContext ?? "",
         dataset.intervention?.planName ?? "",
-        dataset.intervention?.startDate ?? "",
+        displayDate(dataset.intervention?.startDate),
         dataset.intervention?.foodsIncreased ?? "",
         dataset.intervention?.foodsReduced ?? "",
         dataset.intervention?.supplements ?? "",
@@ -883,15 +880,12 @@ export function MeasurementDrawer({
           </label>
           <label>
             Sample date
-            <input
-              type="date"
+            <LocalDateInput
               aria-describedby="sample-date-hint"
               value={dataset.sampleDate}
-              onChange={(event) =>
-                onChange({ ...dataset, sampleDate: event.target.value })
-              }
+              onValueChange={(sampleDate) => onChange({ ...dataset, sampleDate })}
             />
-            <small id="sample-date-hint">Date format follows your browser settings. Check the day, month and year before saving.</small>
+            <small id="sample-date-hint">Use day/month/year (dd/mm/yyyy).</small>
           </label>
           <label>
             Laboratory
@@ -1031,7 +1025,7 @@ export function MeasurementDrawer({
               </label>
               <label>
                 Plan start date
-                <input type="date" value={dataset.intervention?.startDate ?? ""} onChange={(event) => updateIntervention("startDate", event.target.value)} />
+                <LocalDateInput value={dataset.intervention?.startDate ?? ""} onValueChange={(value) => updateIntervention("startDate", value)} />
               </label>
               <label>
                 Adherence estimate (%)

@@ -1,8 +1,12 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.57
+**Manual version:** 1.58
 
 **Last reviewed:** 17 September 2026
+
+### Date format
+
+MitoTrace displays and accepts calendar dates consistently as **day/month/year (`dd/mm/yyyy`)** across examinations, treatment plans, supplement periods, label-review dates, regimen dates, reports and CSV exports. Existing saved dates are displayed in this format automatically; the underlying calendar day is not changed. Internally the app retains an unambiguous sortable representation so chronological ordering, interval checks, default supplement dates and treatment calculations continue to work. CSV import accepts `dd/mm/yyyy` and also retains compatibility with older `YYYY-MM-DD` exports. Month-first dates are not accepted because they are ambiguous.
 
 ### Plans belong to examinations
 
@@ -115,7 +119,7 @@ The food guide uses larger labels and explanation text, and long result summarie
 
 The **Sample date** field follows your browser's date format, which may be day/month/year or month/day/year. Check the day, month and year before saving. The stored calendar date and CSV date format are unchanged.
 
-Sample and intervention start dates must be real calendar dates. Blank dates remain allowed but do not establish timing. CSV imports accept YYYY-MM-DD or day/month/year (also with dots or hyphens); convert month-first dates to YYYY-MM-DD before importing to avoid ambiguity. Invalid supplied dates stop the import rather than being silently repaired or removed. Existing invalid saved dates are flagged for correction, sorted after dated examinations, and excluded from elapsed-time and food-history calculations.
+Sample and intervention start dates must be real calendar dates. Blank dates remain allowed but do not establish timing. Enter dates as `dd/mm/yyyy`. CSV imports accept day/month/year (also with dots or hyphens) and older `YYYY-MM-DD` exports. Month-first dates are not accepted. Invalid supplied dates stop the import rather than being silently repaired or removed. Existing invalid saved dates are flagged for correction, sorted after dated examinations, and excluded from elapsed-time and food-history calculations.
 
 ### Start from the latest examination
 

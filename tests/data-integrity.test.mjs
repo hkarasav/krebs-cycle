@@ -13,6 +13,7 @@ const { CYCLE_NODES, CYCLE_STEPS, stepStatus } = await vite.ssrLoadModule("/lib/
 const { default: Dashboard } = await vite.ssrLoadModule("/app/components/LongitudinalDashboard.tsx");
 const { trajectoryReview } = await vite.ssrLoadModule('/lib/trajectory-review.ts');
 const { measurementContext, trajectoryUnitKey } = await vite.ssrLoadModule('/lib/measurement-context.ts');
+const { displayDate, parseDisplayDate } = await vite.ssrLoadModule('/lib/date-format.ts');
 
 test('creatinine units resolve only eligible result context without overwriting evidence', () => {
   const a = { id:'a',name:'A',sampleDate:'2026-01-01',labName:'Lab',notes:'',measurements:{citrate:{value:'100',unit:'mmol/mol Crea',low:'0',high:'200'},epa:{value:'1',unit:'%'}} };
@@ -447,4 +448,11 @@ test("handoffs retain the actual range basis, endpoints, values and units", () =
   assert.match(doctor, /12 mmol\/L \(range 20 to 30 mmol\/L; low\)/);
   assert.match(doctor, /22 mmol\/L \(range 20 to 30 mmol\/L; normal\)/);
   assert.match(doctor, /Moved into range/);
+});
+test('calendar dates display and parse only as day/month/year', () => {
+  assert.equal(displayDate('2026-04-23'), '23/04/2026');
+  assert.equal(parseDisplayDate('23/04/2026'), '2026-04-23');
+  assert.equal(parseDisplayDate('29/02/2024'), '2024-02-29');
+  assert.equal(parseDisplayDate('04/23/2026'), null);
+  assert.equal(parseDisplayDate('31/02/2026'), null);
 });

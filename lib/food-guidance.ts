@@ -1,6 +1,7 @@
 import { getMetaboliteInterpretation } from "./interpretations";
 import { historyContextIssues } from "./longitudinal";
 import { validSampleDate } from "./examination-validation";
+import { displayDate } from "./date-format";
 import { buildMarkerCombinationGuide, COMBINATION_COPY, hasOmega3FoodContext } from "./marker-combinations";
 import {
   METABOLITES,
@@ -464,7 +465,7 @@ export function buildFoodDiscussionBrief(
     "Educational preparation for clinician or registered-dietitian review",
     "",
     `Examination: ${dataset.name ? recorded(dataset.name) : "Untitled examination"}`,
-    `Sample date: ${dataset.sampleDate ? recorded(dataset.sampleDate) : "Not recorded"}`,
+    `Sample date: ${dataset.sampleDate ? recorded(displayDate(dataset.sampleDate)) : "Not recorded"}`,
     `Range basis: ${basis === "lab" ? "Laboratory range" : "Doctor target"}`,
     `Dietary-pattern filter: ${pattern === "unrestricted" ? "None" : pattern}`,
     `Hidden example categories: ${exclusions.length ? exclusions.join(", ") : "None"}`,
@@ -501,7 +502,7 @@ export function buildFoodDiscussionBrief(
       `Selected range: ${recorded(item.rangeLabel)}`,
       `Across examinations: ${item.historySummary}`,
       "Recorded history:",
-      ...item.history.map((point) => `- ${point.sampleDate ? recorded(point.sampleDate) : "No date"}: ${recorded(point.valueLabel)} (${point.status})`),
+      ...item.history.map((point) => `- ${point.sampleDate ? recorded(displayDate(point.sampleDate)) : "No date"}: ${recorded(point.valueLabel)} (${point.status})`),
       `Context recorded: ${item.contextChecks.filter((check) => check.recorded).length} of ${item.contextChecks.length}`,
       ...item.contextChecks.map((check) => `- ${check.recorded ? "Recorded" : "Clarify"}: ${check.label}`),
       "Context completeness is not medical confidence, evidence strength, severity or urgency.",

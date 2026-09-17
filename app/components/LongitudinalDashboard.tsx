@@ -6,6 +6,7 @@ import { trajectoryReview } from '../../lib/trajectory-review';
 import { measurementContext, trajectoryUnitKey } from '../../lib/measurement-context';
 import ModalDrawer from "./ModalDrawer";
 import { examinationValidationIssues, outcomeValue, outcomeResultLabel, validSampleDate } from "../../lib/examination-validation";
+import { displayDate } from "../../lib/date-format";
 import { handoffMeasurementLines } from "../../lib/clinician-handoff";
 import { createReportTranslation, useLanguage } from "./LanguageProvider";
 import {
@@ -237,14 +238,7 @@ const DEMO_SERIES: DatasetPayload[] = [
 function dateLabel(value: string) {
   if (!value) return "Date not recorded";
   if (!validSampleDate(value)) return "Invalid date — review examination";
-  const date = new Date(`${value}T00:00:00`);
-  return Number.isNaN(date.getTime())
-    ? value
-    : new Intl.DateTimeFormat("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      }).format(date);
+  return displayDate(value);
 }
 
 function idFor(dataset: DatasetPayload, index: number) {
@@ -499,7 +493,7 @@ export default function LongitudinalDashboard({
     const rows = comparisonRows.map((item) => {
       const definition = METABOLITES.find((candidate) => candidate.id === item.id);
       return [
-        earlier.name, earlier.sampleDate, earlier.labName, later.name, later.sampleDate,
+        earlier.name, displayDate(earlier.sampleDate), earlier.labName, later.name, displayDate(later.sampleDate),
         later.labName, comparisonSpanLabel(earlier, later),
         rangeBasis === "lab" ? "Laboratory range" : "Doctor target",
         quality.label, quality.score, quality.completenessScore, quality.matchScore ?? "",

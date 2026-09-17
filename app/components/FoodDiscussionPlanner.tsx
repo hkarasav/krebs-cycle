@@ -11,6 +11,7 @@ import {
 } from "../../lib/food-guidance";
 import type { DatasetPayload, RangeBasis } from "../../lib/metabolism";
 import { buildMarkerCombinationGuide, COMBINATION_COPY } from "../../lib/marker-combinations";
+import { displayDate } from "../../lib/date-format";
 import { createReportTranslation, matchesLocalizedSearch, useLanguage } from "./LanguageProvider";
 
 const FOOD_FIT_KEY = "mitotrace-food-fit";
@@ -121,7 +122,7 @@ export default function FoodDiscussionPlanner({
       items,
       dietaryPattern,
       foodExclusions,
-      now.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }),
+      displayDate(now.toISOString().slice(0, 10)),
       isDemo,
       translation.recorded,
     );
@@ -378,7 +379,7 @@ export default function FoodDiscussionPlanner({
                         key={point.key}
                         aria-label={`${point.examinationName}: ${point.valueLabel}, ${point.status}`}
                       >
-                        <small>{point.sampleDate || "No date"}</small>
+                        <small>{displayDate(point.sampleDate, "No date")}</small>
                         <b>{point.valueLabel}</b>
                       </span>
                     ))}

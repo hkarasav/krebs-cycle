@@ -34,7 +34,7 @@ export function examinationValidationIssues(input: unknown): string[] {
   }
   if (issues.length) return issues;
   for (const [label, value] of [["Sample date", dataset.sampleDate], ["Intervention start date", dataset.intervention?.startDate]]) {
-    if (value && !validSampleDate(value)) issues.push(`${label} must be a real calendar date in YYYY-MM-DD format.`);
+    if (value && !validSampleDate(value)) issues.push(`${label} must be a real calendar date entered as dd/mm/yyyy.`);
   }
   for (const key of ["energy", "sleep", "digestion", "mood", "exerciseTolerance", "pain", "weightKg", "waistCm"] as const) {
     const raw = dataset.outcomes?.[key];

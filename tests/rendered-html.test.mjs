@@ -391,7 +391,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.57/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.58/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -402,7 +402,9 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(component, /tabIndex=\{activeRoute === routeId \? 0 : -1\}/);
   assert.match(component, /role="tabpanel"/);
   assert.match(component, /nextTabIndex\(event.key, index, routeIds.length\)/);
-  assert.match(component, /Date format follows your browser settings/);
+  assert.match(component, /Use day\/month\/year \(dd\/mm\/yyyy\)/);
+  assert.match(component, /LocalDateInput/);
+  assert.doesNotMatch(component, /type="date"/);
   assert.doesNotMatch(component, /Displayed as day\/month\/year/);
   assert.match(userManual, /native date picker follows browser and device locale settings/);
   const foodStyles = css.slice(css.indexOf(".food-planner-section {"), css.indexOf(".data-quality-center"));
@@ -486,7 +488,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.57/);
+  assert.match(userManual, /Manual version:\*\* 1\.58/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);
