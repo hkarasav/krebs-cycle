@@ -1,6 +1,6 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.56
+**Manual version:** 1.57
 
 **Last reviewed:** 17 September 2026
 
@@ -367,9 +367,9 @@ Percentage changes are shown only when both numerical results have explicitly re
 2. Select **Export comparison CSV**.
 3. Store or share the downloaded file using an appropriately protected location or channel.
 
-The comparison export includes every metabolite with a measured numerical result in both selected examinations and explicitly recorded matching units. Missing or changed selected ranges produce the classification `range-needed`, not an improvement or newly outside claim. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.
+The comparison export includes every metabolite with a measured numerical result in both selected examinations and explicitly recorded matching units. Incomplete or different sample context no longer blocks the file: affected rows are marked **not verified** in the **Comparability** column, list the missing or different fields under **Comparability reasons**, and use the classification `not-comparable`. Missing or changed selected ranges with compatible context produce `range-needed`, not an improvement or newly outside claim. The file records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.
 
-The button is unavailable while MitoTrace is showing demonstration data or when the selected examinations have no same-unit numerical metabolite results in common. The CSV describes measurements and comparison context; it does not provide a diagnosis or establish causation.
+The button is unavailable while MitoTrace is showing demonstration data, when the same examination is selected twice, or when the selected examinations have no same-unit numerical metabolite results in common. Hover over the disabled button, or focus its surrounding help control with the keyboard, to see the exact reason. The CSV describes measurements and comparison context; it does not provide a diagnosis or establish causation.
 
 ## 11. Individual outcome trajectories
 
@@ -759,9 +759,11 @@ The button remains unavailable until the current examination has at least one ab
 
 ### Export comparison CSV is unavailable
 
-- Save at least two examinations; the illustrative demonstration timeline cannot be exported as personal data.
+- Save at least two examinations and load either saved examination; the illustrative demonstration timeline cannot be exported as personal data.
+- Select two different examinations under **Compare from** and **Compare to**.
 - Confirm that both selected examinations contain at least one numerical result for the same metabolite.
 - Confirm that the shared metabolite uses the same unit in both examinations.
+- Hover over or keyboard-focus the disabled control to read the exact reason. Missing sample context does not block the CSV; affected rows are exported as **not verified**.
 
 ### The encrypted package will not unlock
 

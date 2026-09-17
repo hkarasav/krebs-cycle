@@ -15,6 +15,7 @@ import {
   displayNumber,
   metaboliteChanges,
   normalizeLongitudinalDataset,
+  recordedMetaboliteComparisons,
   sortedDatasets,
   sameExamination,
 } from "../../lib/longitudinal";
@@ -433,11 +434,20 @@ export default function LongitudinalDashboard({
   const earlier = timeline[fromIndex >= 0 ? fromIndex : 0];
   const later = timeline[toIndex >= 0 ? toIndex : timeline.length - 1];
   const changes = metaboliteChanges(earlier, later, rangeBasis);
+  const comparisonRows = recordedMetaboliteComparisons(earlier, later, rangeBasis);
   const quality = comparisonQuality(earlier, later);
   const improved = changes.filter((item) => item.classification === "improved");
   const newlyOutside = changes.filter((item) => item.classification === "new");
   const persistent = changes.filter((item) => item.classification === "persistent");
   const selfComparison = sameExamination(earlier, later);
+  const exportDisabled = usingDemo || selfComparison || !comparisonRows.length;
+  const exportDisabledReason = usingDemo
+    ? (language === "el" ? "Φορτώστε μία αποθηκευμένη εξέταση για εξαγωγή της ιδιωτικής σύγκρισης." : "Load a saved examination to export your private comparison.")
+    : selfComparison
+      ? (language === "el" ? "Επιλέξτε δύο διαφορετικές εξετάσεις." : "Select two different examinations.")
+      : !comparisonRows.length
+        ? (language === "el" ? "Δεν υπάρχουν αριθμητικά αποτελέσματα με την ίδια καταγεγραμμένη μονάδα και στις δύο εξετάσεις." : "No numerical results with the same recorded unit are available in both examinations.")
+        : "";
   const outcomeChange = selfComparison ? null : comparableOutcomeChange(
     earlier?.outcomes,
     later?.outcomes,
@@ -476,17 +486,17 @@ export default function LongitudinalDashboard({
   const visibleChanges = showAllChanges ? filteredChanges : filteredChanges.slice(0, 9);
 
   function downloadComparisonCsv() {
-    if (usingDemo || !earlier || !later || !changes.length) return;
+    if (exportDisabled || !earlier || !later) return;
     const headers = [
       "Compare from", "From date", "From laboratory", "Compare to", "To date",
       "To laboratory", "Comparison span", "Range basis", "Comparison quality",
       "Quality score percent", "Context recorded percent", "Recorded context match percent",
       "Quality reasons", "Shared outcome domains", "Comparable outcome change",
       "Metabolite ID", "Metabolite", "Category", "Earlier value", "Later value",
-      "Unit", "Earlier status", "Later status", "Classification", "Absolute change",
+      "Unit", "Earlier status", "Later status", "Comparability", "Comparability reasons", "Classification", "Absolute change",
       "Percent change",
     ];
-    const rows = changes.map((item) => {
+    const rows = comparisonRows.map((item) => {
       const definition = METABOLITES.find((candidate) => candidate.id === item.id);
       return [
         earlier.name, earlier.sampleDate, earlier.labName, later.name, later.sampleDate,
@@ -497,8 +507,8 @@ export default function LongitudinalDashboard({
         outcomeChange ? displayNumber(outcomeChange.delta) : "", item.id, item.name,
         definition?.category ?? "", earlier.measurements[item.id]?.value ?? item.earlierValue,
         later.measurements[item.id]?.value ?? item.laterValue, item.unit,
-        item.earlierStatus, item.laterStatus,
-        item.classification === "new" ? "newly outside" : item.classification,
+        item.earlierStatus, item.laterStatus, item.comparable ? "verified for numerical comparison" : "not verified",
+        item.contextIssues.join(" | "), item.classification === "new" ? "newly outside" : item.classification,
         displayNumber(item.delta), item.percent === null ? "" : displayNumber(item.percent),
       ];
     });
@@ -612,18 +622,17 @@ export default function LongitudinalDashboard({
           >
             {playing ? "Pause timeline" : "Play cycle changes"}
           </button>
-          <button
-            className="button secondary"
-            onClick={downloadComparisonCsv}
-            disabled={usingDemo || !changes.length}
-            title={usingDemo
-              ? "Save at least two examinations to export your comparison"
-              : changes.length
-                ? "Download all comparable metabolite changes for the selected examinations"
-                : "No same-unit metabolite results are available in both examinations"}
-          >
-            Export comparison CSV
-          </button>
+          <span className={`disabled-button-tooltip${exportDisabled ? " is-disabled" : ""}`} tabIndex={exportDisabled ? 0 : undefined}>
+            <button
+              className="button secondary"
+              onClick={downloadComparisonCsv}
+              disabled={exportDisabled}
+              aria-describedby={exportDisabled ? "comparison-export-help" : undefined}
+            >
+              Export comparison CSV
+            </button>
+            {exportDisabled && <span id="comparison-export-help" className="disabled-button-tooltip-content" role="tooltip">{exportDisabledReason}</span>}
+          </span>
           <button className="button primary" disabled={usingDemo || selfComparison} title={usingDemo || selfComparison ? "Save and select two different real examinations to create a clinician report" : undefined} onClick={() => { if (!usingDemo && !selfComparison) setReportOpen(true); }}>
             Clinician report
           </button>

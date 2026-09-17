@@ -3311,6 +3311,42 @@ summary:focus-visible,
   gap: 10px;
 }
 
+.disabled-button-tooltip {
+  position: relative;
+  display: inline-flex;
+}
+
+.disabled-button-tooltip.is-disabled {
+  cursor: help;
+  outline: none;
+}
+
+.disabled-button-tooltip-content {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  left: 50%;
+  width: min(320px, 80vw);
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: .82rem;
+  line-height: 1.4;
+  text-align: left;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease;
+}
+
+.disabled-button-tooltip.is-disabled:hover .disabled-button-tooltip-content,
+.disabled-button-tooltip.is-disabled:focus .disabled-button-tooltip-content,
+.disabled-button-tooltip.is-disabled:focus-within .disabled-button-tooltip-content {
+  opacity: 1;
+}
+
 .demo-timeline-note {
   display: grid;
   grid-template-columns: auto 1fr auto;

@@ -217,53 +217,68 @@ export type MetaboliteChange = {
   classification: "improved" | "new" | "persistent" | "changed" | "range-needed";
 };
 
-export function metaboliteChanges(
+export type RecordedMetaboliteComparison = Omit<MetaboliteChange, "classification"> & {
+  classification: MetaboliteChange["classification"] | "not-comparable";
+  comparable: boolean;
+  contextIssues: string[];
+};
+
+export function recordedMetaboliteComparisons(
   earlier?: DatasetPayload,
   later?: DatasetPayload,
   rangeBasis: RangeBasis = "lab",
 ) {
-  if (!earlier || !later || sameExamination(earlier, later)) return [] as MetaboliteChange[];
-  if (historyContextIssues(earlier, later).length) return [] as MetaboliteChange[];
+  if (!earlier || !later || sameExamination(earlier, later)) return [] as RecordedMetaboliteComparison[];
   return METABOLITES.flatMap((definition) => {
     const a = earlier.measurements[definition.id];
     const b = later.measurements[definition.id];
     const earlierValue = measuredNumericValue(a);
     const laterValue = measuredNumericValue(b);
     if (earlierValue === null || laterValue === null) return [];
-    if (!a.unit?.trim() || !b.unit?.trim() || a.unit.trim().toLowerCase() !== b.unit.trim().toLowerCase()) {
-      return [];
-    }
+    if (!a.unit?.trim() || !b.unit?.trim() || a.unit.trim().toLowerCase() !== b.unit.trim().toLowerCase()) return [];
+    const contextIssues = historyContextIssues(earlier, later, definition.id);
     const earlierStatus = measurementStatus(a, rangeBasis);
     const laterStatus = measurementStatus(b, rangeBasis);
     const wasOutside = earlierStatus === "high" || earlierStatus === "low";
     const isOutside = laterStatus === "high" || laterStatus === "low";
     const rangeKeys = rangeBasis === "doctor" ? ["doctorLow", "doctorHigh"] as const : ["low", "high"] as const;
     const rangesMatch = rangeKeys.every(key => parseLocalizedNumber(a[key]) === parseLocalizedNumber(b[key]));
-    const classification =
-      !rangesMatch || earlierStatus === "unscored" || laterStatus === "unscored"
+    const classification: RecordedMetaboliteComparison["classification"] = contextIssues.length
+      ? "not-comparable"
+      : !rangesMatch || earlierStatus === "unscored" || laterStatus === "unscored"
         ? "range-needed"
         : wasOutside && laterStatus === "normal"
-        ? "improved"
-        : earlierStatus === "normal" && isOutside
-          ? "new"
-          : wasOutside && isOutside
-            ? "persistent"
-            : "changed";
-    return [
-      {
-        id: definition.id,
-        name: definition.shortName ?? definition.name,
-        earlierValue,
-        laterValue,
-        unit: b.unit,
-        delta: laterValue - earlierValue,
-        percent: earlierValue === 0 ? null : ((laterValue - earlierValue) / Math.abs(earlierValue)) * 100,
-        earlierStatus,
-        laterStatus,
-        classification,
-      },
-    ];
+          ? "improved"
+          : earlierStatus === "normal" && isOutside
+            ? "new"
+            : wasOutside && isOutside
+              ? "persistent"
+              : "changed";
+    return [{
+      id: definition.id,
+      name: definition.shortName ?? definition.name,
+      earlierValue,
+      laterValue,
+      unit: b.unit,
+      delta: laterValue - earlierValue,
+      percent: earlierValue === 0 ? null : ((laterValue - earlierValue) / Math.abs(earlierValue)) * 100,
+      earlierStatus,
+      laterStatus,
+      classification,
+      comparable: !contextIssues.length,
+      contextIssues,
+    }];
   }).sort((a, b) => Math.abs(b.percent ?? 0) - Math.abs(a.percent ?? 0));
+}
+
+export function metaboliteChanges(
+  earlier?: DatasetPayload,
+  later?: DatasetPayload,
+  rangeBasis: RangeBasis = "lab",
+) {
+  return recordedMetaboliteComparisons(earlier, later, rangeBasis)
+    .filter((item) => item.comparable)
+    .map(({ comparable: _comparable, contextIssues: _contextIssues, ...item }) => item as MetaboliteChange);
 }
 
 export function outcomeAverage(outcomes?: Partial<PatientOutcomes>) {

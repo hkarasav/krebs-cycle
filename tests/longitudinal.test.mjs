@@ -12,6 +12,7 @@ const {
   comparableOutcomeChange,
   comparisonQuality,
   metaboliteChanges,
+  recordedMetaboliteComparisons,
 } = await vite.ssrLoadModule("/lib/longitudinal.ts");
 
 after(async () => {
@@ -39,6 +40,18 @@ test("comparison suppresses numerical changes for incompatible or missing contex
     const b = examination({ id: 'b', measurements: { citrate: { ...a.measurements.citrate, value: '75' } }, sampleContext: { ...a.sampleContext, ...context } });
     assert.deepEqual(metaboliteChanges(a, b), []);
   }
+});
+
+test("comparison CSV rows retain same-unit values when context is incomplete", () => {
+  const a = examination({ id: 'a', measurements: { citrate: { value: '178.7', unit: 'mmol/mol Crea', low: '100', high: '350' } }, sampleContext: { specimenType: '', laboratoryMethod: '', urineNormalization: '' } });
+  const b = examination({ id: 'b', measurements: { citrate: { value: '40.6', unit: 'mmol/mol Crea', low: '100', high: '350' } }, sampleContext: { specimenType: '', laboratoryMethod: '', urineNormalization: '' } });
+  const rows = recordedMetaboliteComparisons(a, b);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].comparable, false);
+  assert.equal(rows[0].classification, 'not-comparable');
+  assert.deepEqual(rows[0].contextIssues, ['laboratoryMethod']);
+  assert.equal(rows[0].delta, -138.1);
+  assert.deepEqual(metaboliteChanges(a, b), []);
 });
 
 function examination(overrides = {}) {

@@ -69,7 +69,7 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.56</p>
+<p><strong>Manual version:</strong> 1.57</p>
 <p><strong>Last reviewed:</strong> 17 September 2026</p>
 <h3 id="plans-belong-to-examinations">Plans belong to examinations</h3>
 <p>Under <strong>Doctor’s plan &amp; response</strong>, the <strong>Doctor’s prescriptions after this examination (count)</strong> button opens the first saved prescription for that examination and clears a search that could hide it. When there are several versions, select another from the list below the button. If the count is zero, use <strong>Diet &amp; supplements after this examination</strong> to start one. Unsaved changes still require confirmation before a different record opens. To remove a saved prescription, open it and select <strong>Delete record</strong>; this permanently removes that plan and its response report, while the examination and supplement catalogue remain.</p>
@@ -338,8 +338,8 @@
 <li>Select <strong>Export comparison CSV</strong>.</li>
 <li>Store or share the downloaded file using an appropriately protected location or channel.</li>
 </ol>
-<p>The comparison export includes every metabolite with a measured numerical result in both selected examinations and explicitly recorded matching units. Missing or changed selected ranges produce the classification <code>range-needed</code>, not an improvement or newly outside claim. It records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.</p>
-<p>The button is unavailable while MitoTrace is showing demonstration data or when the selected examinations have no same-unit numerical metabolite results in common. The CSV describes measurements and comparison context; it does not provide a diagnosis or establish causation.</p>
+<p>The comparison export includes every metabolite with a measured numerical result in both selected examinations and explicitly recorded matching units. Incomplete or different sample context no longer blocks the file: affected rows are marked <strong>not verified</strong> in the <strong>Comparability</strong> column, list the missing or different fields under <strong>Comparability reasons</strong>, and use the classification <code>not-comparable</code>. Missing or changed selected ranges with compatible context produce <code>range-needed</code>, not an improvement or newly outside claim. The file records the original values, unit, earlier and later range status, change classification, absolute and percentage change, selected range basis, the conservative comparison-quality score, context-recorded percentage, recorded-context match percentage, quality reasons, shared outcome domains, and comparable outcome change. It is created entirely in the browser and is not uploaded elsewhere.</p>
+<p>The button is unavailable while MitoTrace is showing demonstration data, when the same examination is selected twice, or when the selected examinations have no same-unit numerical metabolite results in common. Hover over the disabled button, or focus its surrounding help control with the keyboard, to see the exact reason. The CSV describes measurements and comparison context; it does not provide a diagnosis or establish causation.</p>
 <h2 id="individual-outcome-trajectories">11. Individual outcome trajectories</h2>
 <p>The outcomes panel charts each recorded outcome separately across examinations:</p>
 <ul>
@@ -636,9 +636,11 @@
 <p>The button remains unavailable until the current examination has at least one above- or below-range numerical result with a usable selected range, or one observed laboratory-based marker combination. Record the results and their ranges, then review the food guide again.</p>
 <h3 id="export-comparison-csv-is-unavailable">Export comparison CSV is unavailable</h3>
 <ul>
-<li>Save at least two examinations; the illustrative demonstration timeline cannot be exported as personal data.</li>
+<li>Save at least two examinations and load either saved examination; the illustrative demonstration timeline cannot be exported as personal data.</li>
+<li>Select two different examinations under <strong>Compare from</strong> and <strong>Compare to</strong>.</li>
 <li>Confirm that both selected examinations contain at least one numerical result for the same metabolite.</li>
 <li>Confirm that the shared metabolite uses the same unit in both examinations.</li>
+<li>Hover over or keyboard-focus the disabled control to read the exact reason. Missing sample context does not block the CSV; affected rows are exported as <strong>not verified</strong>.</li>
 </ul>
 <h3 id="the-encrypted-package-will-not-unlock">The encrypted package will not unlock</h3>
 <ul>
