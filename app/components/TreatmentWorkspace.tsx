@@ -8,7 +8,7 @@ import ModalDrawer from './ModalDrawer';
 import { examinationPlans } from '../../lib/examination-plans';
 import { findSupplementChoice, supplementSearchLabel, treatmentExaminationChoices, treatmentProductChoices } from '../../lib/treatment';
 import { measurementResultLabel, type DatasetPayload, type Measurement } from '../../lib/metabolism';
-import { INGREDIENT_CATEGORIES, INGREDIENT_UNITS, TREATMENT_ERRORS, defaultSupplementEnd, defaultSupplementStart, entryDoseBasis, euAdultNrvCoverage, ingredientExposure, planIngredientTotals, supplementDoseBasis, treatmentResponse, validatePlan, validateSupplement, type DoseUnit, type Ingredient, type Supplement, type TreatmentPlan, type TreatmentRecord } from '../../lib/treatment';
+import { INGREDIENT_CATEGORIES, INGREDIENT_UNITS, TREATMENT_ERRORS, defaultSupplementEnd, defaultSupplementStart, entryDoseBasis, euAdultNrvCoverage, ingredientExposure, planIngredientTotals, supplementDoseBasis, supplementPeriodDateIssue, treatmentResponse, validatePlan, validateSupplement, type DoseUnit, type Ingredient, type Supplement, type SupplementPeriodDateIssue, type TreatmentPlan, type TreatmentRecord } from '../../lib/treatment';
 
 type ProductRecord = TreatmentRecord<Supplement>;
 type PlanRecord = TreatmentRecord<TreatmentPlan>;
@@ -112,8 +112,34 @@ export default function TreatmentWorkspace({ examinationId = '' }: { examination
     setNutrientSearch('');
     setNutrientTotalsOpen(true);
   }
+  function supplementDateMessage(issue: SupplementPeriodDateIssue, baselineDate: string, followupDate: string) {
+    const messages: Record<SupplementPeriodDateIssue, [string, string]> = {
+      'start-required': ['Enter a valid start date for the first supplement.', 'Εισαγάγετε έγκυρη ημερομηνία έναρξης για το πρώτο συμπλήρωμα.'],
+      'start-before-baseline': [`The first supplement cannot start before the examination date (${baselineDate}).`, `Το πρώτο συμπλήρωμα δεν μπορεί να αρχίζει πριν από την ημερομηνία εξέτασης (${baselineDate}).`],
+      'start-on-or-after-followup': [`The first supplement must start before the follow-up examination (${followupDate}).`, `Το πρώτο συμπλήρωμα πρέπει να αρχίζει πριν από την επανεξέταση (${followupDate}).`],
+      'end-invalid': ['Enter a valid end date or leave it blank for ongoing use.', 'Εισαγάγετε έγκυρη ημερομηνία λήξης ή αφήστε την κενή για συνεχιζόμενη λήψη.'],
+      'end-before-start': ['The first supplement end date cannot be before its start date.', 'Η ημερομηνία λήξης του πρώτου συμπληρώματος δεν μπορεί να προηγείται της έναρξης.'],
+    };
+    return messages[issue][language === 'el' ? 1 : 0];
+  }
+  function checkFirstSupplementDates(candidate = plan) {
+    if (!candidate?.entries.length) return true;
+    const baselineDate = candidate.baseline?.sampleDate || datasets.find(d => d.id === candidate.baselineId)?.sampleDate || examination?.sampleDate || '';
+    const followupDate = candidate.followup?.sampleDate || datasets.find(d => d.id === candidate.followupId)?.sampleDate || '';
+    const issue = supplementPeriodDateIssue(candidate.entries[0], baselineDate, followupDate);
+    if (!issue) return true;
+    setError('date');
+    window.alert(supplementDateMessage(issue, baselineDate, followupDate));
+    return false;
+  }
+  function addSupplementPeriod() {
+    if (!plan || (plan.entries.length && !checkFirstSupplementDates(plan))) return;
+    const baselineDate = plan.baseline?.sampleDate || datasets.find(d => d.id === plan.baselineId)?.sampleDate || examination?.sampleDate || '';
+    change({ entries: [...plan.entries, { lineId: crypto.randomUUID(), productId: '', prescribed: '', actual: '', doseUnit: 'serving', unitsPerServing: '1', daysPerWeek: '7', start: defaultSupplementStart(plan.entries, baselineDate), end: defaultSupplementEnd(plan.entries), notes: '' }] });
+  }
   async function save() {
     if (!editing || lock.current) return;
+    if (editing.kind === 'plan' && !checkFirstSupplementDates(editing.data as TreatmentPlan)) return;
     lock.current = true; setBusy(true); setError(''); setSaved(false);
     try {
       if (editing.kind === 'plan' && (editing.data as TreatmentPlan).entries.some(entry => !entry.productId)) throw new Error('choice');
@@ -209,11 +235,11 @@ export default function TreatmentWorkspace({ examinationId = '' }: { examination
               {product && <div className="treatment-notice treatment-serving-notice"><strong>{t('One label serving:','Μία μερίδα ετικέτας:')} {product.serving}</strong><p className="treatment-preserve">{product.servingNotes || t('Serving weight or volume is not additionally recorded. Check the package.','Δεν έχει καταγραφεί επιπλέον βάρος ή όγκος μερίδας. Ελέγξτε τη συσκευασία.')}</p><p>{product.formula}{e.product ? t(' · formula snapshot retained',' · διατήρηση στιγμιοτύπου σύνθεσης'):''}</p></div>}
               <div className={`treatment-plan-product${product?'':' treatment-plan-product-no-photo'}`}>
                 {product && <SupplementPhoto product={product} />}
-                <div className="treatment-supplement-fields"><p className="treatment-dose-conversion">{t('Dose conversion:', 'Μετατροπή δόσης:')} {basis.unitsPerServing} {doseUnitName(basis.unit, basis.unitsPerServing === 1)} = {t('1 label serving', '1 μερίδα ετικέτας')}</p>{input(`${t('Prescribed','Συνταγογραφημένα')} ${doseUnitName(basis.unit)} / ${t('day','ημέρα')} *`,e.prescribed,v=>update({prescribed:v}),'text',true)}{input(`${t('Actual','Πραγματικά')} ${doseUnitName(basis.unit)} / ${t('day taken','ημέρα λήψης')}`,e.actual,v=>update({actual:v}))}{input(t('Actual days / week (0–7) *','Πραγματικές ημέρες / εβδομάδα (0–7) *'),e.daysPerWeek,v=>update({daysPerWeek:v}),'text',true)}{input(t('Start date *','Ημερομηνία έναρξης *'),e.start,v=>update({start:v}),'date',true)}{input(t('End date (blank = ongoing)','Ημερομηνία λήξης (κενό = συνεχίζεται)'),e.end,v=>update({end:v}),'date')}</div>
+                <div className="treatment-supplement-fields"><p className="treatment-dose-conversion">{t('Dose conversion:', 'Μετατροπή δόσης:')} {basis.unitsPerServing} {doseUnitName(basis.unit, basis.unitsPerServing === 1)} = {t('1 label serving', '1 μερίδα ετικέτας')}</p>{input(`${t('Prescribed','Συνταγογραφημένα')} ${doseUnitName(basis.unit)} / ${t('day','ημέρα')} *`,e.prescribed,v=>update({prescribed:v}),'text',true)}{input(`${t('Actual','Πραγματικά')} ${doseUnitName(basis.unit)} / ${t('day taken','ημέρα λήψης')}`,e.actual,v=>update({actual:v}))}{input(t('Actual days / week (0–7) *','Πραγματικές ημέρες / εβδομάδα (0–7) *'),e.daysPerWeek,v=>update({daysPerWeek:v}),'text',true)}<label>{t('Start date *','Ημερομηνία έναρξης *')}<input type="date" required value={e.start} onChange={event=>update({start:event.target.value})} onBlur={()=>index===0&&checkFirstSupplementDates()} /></label><label>{t('End date (blank = ongoing)','Ημερομηνία λήξης (κενό = συνεχίζεται)')}<input type="date" value={e.end} onChange={event=>update({end:event.target.value})} onBlur={()=>index===0&&checkFirstSupplementDates()} /></label></div>
               </div>
               {area(t('Prescribed schedule, actual-use notes and missed doses','Συχνότητα συνταγής, σημειώσεις λήψης και παραλειπόμενες δόσεις'),e.notes,v=>update({notes:v}))}<button type="button" onClick={()=>change({entries:plan.entries.filter((_,j)=>j!==index)})}>{t('Remove this period','Αφαίρεση περιόδου')}</button>
             </div>;})}
-            <button type="button" disabled={!products.length} onClick={()=>change({entries:[...plan.entries,{lineId:crypto.randomUUID(),productId:'',prescribed:'',actual:'',doseUnit:'serving',unitsPerServing:'1',daysPerWeek:'7',start:defaultSupplementStart(plan.entries),end:defaultSupplementEnd(plan.entries),notes:''}]})}>{t('Add supplement period','Προσθήκη περιόδου συμπληρώματος')}</button>
+            <button type="button" disabled={!products.length} onClick={addSupplementPeriod}>{t('Add supplement period','Προσθήκη περιόδου συμπληρώματος')}</button>
             {!products.length && <p>{t('Add a supplement to the catalogue first. Diet-only cycles can be saved without supplements.', 'Προσθέστε πρώτα συμπλήρωμα στον κατάλογο. Κύκλοι μόνο με διατροφή αποθηκεύονται χωρίς συμπληρώματα.')}</p>}
             <p>{t('Saving captures the selected examinations and product formulas. Existing snapshots stay unchanged if the source is edited or deleted. Use New plan version for this examination when corrected examination snapshots are needed.', 'Η αποθήκευση κρατά στιγμιότυπα εξετάσεων και συνθέσεων. Παραμένουν αμετάβλητα αν η πηγή αλλάξει ή διαγραφεί. Χρησιμοποιήστε Νέα έκδοση πλάνου για αυτή την εξέταση όταν χρειάζονται διορθωμένα στιγμιότυπα.')}</p>
           </>}

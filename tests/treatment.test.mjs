@@ -172,10 +172,23 @@ test('familiar package units are detected and converted to label servings', () =
 
 test('new supplement periods default to the first period dates', () => {
   assert.equal(logic.defaultSupplementStart([]),'');
+  assert.equal(logic.defaultSupplementStart([],'2026-01-10'),'2026-01-10');
   assert.equal(logic.defaultSupplementEnd([]),'');
   const entries=[{start:'2026-01-15',end:'2026-05-15'},{start:'2026-02-01',end:'2026-06-01'}];
   assert.equal(logic.defaultSupplementStart(entries),'2026-01-15');
   assert.equal(logic.defaultSupplementEnd(entries),'2026-05-15');
+});
+
+test('the first supplement period is checked before its dates are reused', () => {
+  const baseline='2026-01-15', followup='2026-05-15';
+  assert.equal(logic.supplementPeriodDateIssue({start:'',end:''},baseline,followup),'start-required');
+  assert.equal(logic.supplementPeriodDateIssue({start:'2026-02-30',end:''},baseline,followup),'start-required');
+  assert.equal(logic.supplementPeriodDateIssue({start:'2026-01-14',end:''},baseline,followup),'start-before-baseline');
+  assert.equal(logic.supplementPeriodDateIssue({start:'2026-05-15',end:''},baseline,followup),'start-on-or-after-followup');
+  assert.equal(logic.supplementPeriodDateIssue({start:'2026-01-15',end:'2026-02-30'},baseline,followup),'end-invalid');
+  assert.equal(logic.supplementPeriodDateIssue({start:'2026-01-15',end:'2026-01-14'},baseline,followup),'end-before-start');
+  assert.equal(logic.supplementPeriodDateIssue({start:'2026-01-15',end:''},baseline,followup),null);
+  assert.equal(logic.supplementPeriodDateIssue({start:'2026-01-15',end:'2026-05-15'},baseline,followup),null);
 });
 
 test('examination selectors label retained snapshots rather than changed live records', () => {

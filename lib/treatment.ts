@@ -54,11 +54,20 @@ export function doseAsLabelServings(value: string, entry: TreatmentEntry) {
   const dose = amount(value);
   return dose === null ? null : dose / entryDoseBasis(entry).unitsPerServing;
 }
-export function defaultSupplementStart(entries: TreatmentEntry[]) {
-  return entries[0]?.start ?? '';
+export function defaultSupplementStart(entries: Pick<TreatmentEntry, 'start'>[], baselineDate = '') {
+  return entries[0]?.start || baselineDate;
 }
-export function defaultSupplementEnd(entries: TreatmentEntry[]) {
+export function defaultSupplementEnd(entries: Pick<TreatmentEntry, 'end'>[]) {
   return entries[0]?.end ?? '';
+}
+export type SupplementPeriodDateIssue = 'start-required' | 'start-before-baseline' | 'start-on-or-after-followup' | 'end-invalid' | 'end-before-start';
+export function supplementPeriodDateIssue(entry: Pick<TreatmentEntry, 'start' | 'end'>, baselineDate = '', followupDate = ''): SupplementPeriodDateIssue | null {
+  if (!validSampleDate(entry.start)) return 'start-required';
+  if (validSampleDate(baselineDate) && entry.start < baselineDate) return 'start-before-baseline';
+  if (validSampleDate(followupDate) && entry.start >= followupDate) return 'start-on-or-after-followup';
+  if (entry.end && !validSampleDate(entry.end)) return 'end-invalid';
+  if (entry.end && entry.end < entry.start) return 'end-before-start';
+  return null;
 }
 export const TREATMENT_ERRORS: Record<string, [string, string]> = {
   invalid: ['Review required fields, ingredient categories and units.', 'Ελέγξτε τα υποχρεωτικά πεδία, τις κατηγορίες και τις μονάδες συστατικών.'],

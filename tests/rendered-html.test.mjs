@@ -54,6 +54,9 @@ test('treatment workflow is documented in both manuals and linked from the explo
   assert.match(workspace, /Dose conversion:/);
   assert.match(workspace, /<datalist id=\{listId\}>/);
   assert.match(workspace, /findSupplementChoice\(choices,value\)/);
+  assert.match(workspace, /window\.alert\(supplementDateMessage/);
+  assert.match(workspace, /onClick=\{addSupplementPeriod\}/);
+  assert.match(workspace, /defaultSupplementStart\(plan\.entries, baselineDate\)/);
   assert.match(workspace, /<SupplementPhoto product=\{product\} \/>/);
   const treatmentCss = await readFile(new URL('../app/treatment.css', import.meta.url), 'utf8');
   assert.match(treatmentCss, /\.treatment-plan-product \.supplement-photo-frame\s*\{[^}]*320px/);
@@ -87,7 +90,8 @@ test('treatment workflow is documented in both manuals and linked from the explo
   assert.ok(en.includes('Choose an autocomplete suggestion'));
   assert.ok(el.includes('πρόταση αυτόματης συμπλήρωσης'));
   assert.ok(en.includes('Existing saved plans retain their original serving-based dose fields and calculations'));
-  assert.ok(en.includes("start and end dates default to the first supplement period's dates"));
+  assert.ok(en.includes("start and end dates default to the first supplement period's valid dates"));
+  assert.ok(en.includes('The first supplement period starts with the examination date by default'));
   assert.ok(el.includes('ημερομηνίες της πρώτης περιόδου'));
   assert.ok(el.includes('Τα υπάρχοντα αποθηκευμένα πλάνα διατηρούν'));
 });
@@ -383,7 +387,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.55/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.56/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.doesNotMatch(longitudinal, /recentIllness \|\| "None recorded"/);
@@ -412,7 +416,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(modal, /onCancel=/);
   assert.match(css, /select:focus-visible/);
   assert.match(css, /summary:focus-visible/);
-  assert.match(userManual, /\*\*Last reviewed:\*\* 16 September 2026/);
+  assert.match(userManual, /\*\*Last reviewed:\*\* 17 September 2026/);
   assert.match(userManual, /up to three attempts/);
   assert.match(userManual, /Review comparison details/);
   assert.match(userManual, /Review examination details/);
@@ -478,7 +482,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.55/);
+  assert.match(userManual, /Manual version:\*\* 1\.56/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);
