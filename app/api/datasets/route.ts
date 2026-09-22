@@ -8,6 +8,7 @@ import {
 import { normalizeLongitudinalDataset } from "../../../lib/longitudinal";
 import { examinationValidationIssues } from "../../../lib/examination-validation";
 import { datasetNameKey, DUPLICATE_DATASET_NAME } from "../../../lib/dataset-names";
+import { normalizeBloodTests } from "../../../lib/blood-tests";
 
 type DatasetRow = {
   id: string;
@@ -54,7 +55,7 @@ function toDataset(row: DatasetRow): DatasetPayload {
     measurements = {};
   }
 
-  let metadata: Pick<DatasetPayload, "sampleContext" | "intervention" | "outcomes"> = {};
+  let metadata: Pick<DatasetPayload, "sampleContext" | "intervention" | "outcomes" | "bloodTestCollectedAt" | "bloodTestReport" | "bloodTests"> = {};
   try {
     metadata = JSON.parse(row.metadata_json || "{}") as typeof metadata;
   } catch {
@@ -103,6 +104,9 @@ function validatePayload(payload: Partial<DatasetPayload>) {
     sampleContext: payload.sampleContext ?? {},
     intervention: payload.intervention ?? {},
     outcomes: payload.outcomes ?? {},
+    bloodTestCollectedAt: payload.bloodTestCollectedAt?.trim().slice(0, 40) ?? "",
+    bloodTestReport: payload.bloodTestReport?.trim().slice(0, 200) ?? "",
+    bloodTests: normalizeBloodTests(payload.bloodTests),
   });
   if (metadataSerialized.length > 50_000) {
     return { error: "The examination context is too large to save." } as const;

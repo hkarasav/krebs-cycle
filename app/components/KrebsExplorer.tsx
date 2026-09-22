@@ -56,6 +56,14 @@ import {
 } from "../../lib/metabolism";
 import { collectDatasetPages } from "../../lib/dataset-pages";
 import {
+  BLOOD_TEST_CATEGORIES,
+  BLOOD_TESTS,
+  EMPTY_BLOOD_TEST,
+  enteredBloodTestCount,
+  normalizeBloodTest,
+  type BloodTestResult,
+} from "../../lib/blood-tests";
+import {
   EMPTY_INTERVENTION,
   EMPTY_OUTCOMES,
   EMPTY_SAMPLE_CONTEXT,
@@ -71,6 +79,9 @@ const EMPTY_DATASET: DatasetPayload = {
   sampleContext: EMPTY_SAMPLE_CONTEXT,
   intervention: EMPTY_INTERVENTION,
   outcomes: EMPTY_OUTCOMES,
+  bloodTestCollectedAt: "",
+  bloodTestReport: "",
+  bloodTests: {},
 };
 
 const DEMO_DATASET: DatasetPayload = {
@@ -273,40 +284,46 @@ const DATASET_EXPORT_HEADERS = [
   "Digestion score", "Mood score", "Exercise tolerance score", "Pain score",
   "Weight kg", "Waist cm", "Primary goals", "Metabolite ID", "Metabolite",
   "Category", "Value", "Unit", "Result state", "Reported limit", "Lab low",
-  "Lab high", "Doctor low", "Doctor high",
+  "Lab high", "Doctor low", "Doctor high", "Blood test ID", "Blood test",
+  "Blood category", "Blood value", "Blood unit", "Blood reference",
+  "Blood specimen", "Blood method", "Blood note", "Blood collection date and time",
+  "Blood report",
 ];
 
 function datasetExportRows(dataset: DatasetPayload) {
-  return METABOLITES.map((definition) => {
+  const metadata = [
+    dataset.name, displayDate(dataset.sampleDate), dataset.labName, dataset.notes,
+    dataset.createdAt ?? "", dataset.updatedAt ?? "",
+    dataset.sampleContext?.specimenType ?? "",
+    dataset.sampleContext?.laboratoryMethod ?? "",
+    dataset.sampleContext?.collectionKind ?? "",
+    dataset.sampleContext?.collectionTime ?? "",
+    dataset.sampleContext?.fastingHours ?? "",
+    dataset.sampleContext?.urineNormalization ?? "",
+    dataset.sampleContext?.exercise ?? "",
+    dataset.sampleContext?.recentIllness ?? "",
+    dataset.sampleContext?.medicationContext ?? "",
+    dataset.sampleContext?.menstrualContext ?? "",
+    dataset.intervention?.planName ?? "",
+    displayDate(dataset.intervention?.startDate),
+    dataset.intervention?.foodsIncreased ?? "",
+    dataset.intervention?.foodsReduced ?? "",
+    dataset.intervention?.supplements ?? "",
+    dataset.intervention?.medicationChanges ?? "",
+    dataset.intervention?.exerciseChanges ?? "",
+    dataset.intervention?.adherence ?? "",
+    dataset.intervention?.significantEvents ?? "",
+    dataset.intervention?.clinicianNote ?? "",
+    dataset.outcomes?.energy ?? "", dataset.outcomes?.sleep ?? "",
+    dataset.outcomes?.digestion ?? "", dataset.outcomes?.mood ?? "",
+    dataset.outcomes?.exerciseTolerance ?? "", dataset.outcomes?.pain ?? "",
+    dataset.outcomes?.weightKg ?? "", dataset.outcomes?.waistCm ?? "",
+    dataset.outcomes?.primaryGoals ?? "",
+  ];
+  const metaboliteRows = METABOLITES.map((definition) => {
       const measurement = dataset.measurements[definition.id];
       return [
-        dataset.name, displayDate(dataset.sampleDate), dataset.labName, dataset.notes,
-        dataset.createdAt ?? "", dataset.updatedAt ?? "",
-        dataset.sampleContext?.specimenType ?? "",
-        dataset.sampleContext?.laboratoryMethod ?? "",
-        dataset.sampleContext?.collectionKind ?? "",
-        dataset.sampleContext?.collectionTime ?? "",
-        dataset.sampleContext?.fastingHours ?? "",
-        dataset.sampleContext?.urineNormalization ?? "",
-        dataset.sampleContext?.exercise ?? "",
-        dataset.sampleContext?.recentIllness ?? "",
-        dataset.sampleContext?.medicationContext ?? "",
-        dataset.sampleContext?.menstrualContext ?? "",
-        dataset.intervention?.planName ?? "",
-        displayDate(dataset.intervention?.startDate),
-        dataset.intervention?.foodsIncreased ?? "",
-        dataset.intervention?.foodsReduced ?? "",
-        dataset.intervention?.supplements ?? "",
-        dataset.intervention?.medicationChanges ?? "",
-        dataset.intervention?.exerciseChanges ?? "",
-        dataset.intervention?.adherence ?? "",
-        dataset.intervention?.significantEvents ?? "",
-        dataset.intervention?.clinicianNote ?? "",
-        dataset.outcomes?.energy ?? "", dataset.outcomes?.sleep ?? "",
-        dataset.outcomes?.digestion ?? "", dataset.outcomes?.mood ?? "",
-        dataset.outcomes?.exerciseTolerance ?? "", dataset.outcomes?.pain ?? "",
-        dataset.outcomes?.weightKg ?? "", dataset.outcomes?.waistCm ?? "",
-        dataset.outcomes?.primaryGoals ?? "", definition.id, definition.name,
+        ...metadata, definition.id, definition.name,
         definition.category,
         exportDetectionState(measurement) === "measured" ? normalizeDecimal(measurement?.value) : "",
         measurement?.unit ?? "",
@@ -314,8 +331,21 @@ function datasetExportRows(dataset: DatasetPayload) {
         normalizeDecimal(measurement?.detectionLimit),
         normalizeDecimal(measurement?.low), normalizeDecimal(measurement?.high),
         normalizeDecimal(measurement?.doctorLow), normalizeDecimal(measurement?.doctorHigh),
+        "", "", "", "", "", "", "", "", "", "", "",
       ];
     });
+  const bloodRows = BLOOD_TESTS.flatMap((definition) => {
+    const result = dataset.bloodTests?.[definition.id];
+    if (!result || !Object.values(result).some((value) => value.trim())) return [];
+    return [[
+      ...metadata,
+      "", "", "", "", "", "", "", "", "", "", "",
+      definition.id, definition.name, definition.category, result.value,
+      result.unit, result.referenceRange, result.specimen, result.method,
+      result.note, dataset.bloodTestCollectedAt ?? "", dataset.bloodTestReport ?? "",
+    ]];
+  });
+  return [...metaboliteRows, ...bloodRows];
 }
 
 function exportDataset(dataset: DatasetPayload) {
@@ -818,6 +848,21 @@ export function MeasurementDrawer({
     });
   }
 
+  function updateBloodTest(id: string, field: keyof BloodTestResult, value: string) {
+    const definition = BLOOD_TESTS.find((item) => item.id === id);
+    const current = normalizeBloodTest(dataset.bloodTests?.[id] ?? {
+      ...EMPTY_BLOOD_TEST,
+      specimen: definition?.defaultSpecimen ?? "",
+    });
+    onChange({
+      ...dataset,
+      bloodTests: {
+        ...(dataset.bloodTests ?? {}),
+        [id]: { ...current, [field]: value },
+      },
+    });
+  }
+
   return (
     <ModalDrawer labelledBy="entry-title" scrollPage onClose={() => { if (!saving) onClose(); }}>
       <section
@@ -1100,6 +1145,69 @@ export function MeasurementDrawer({
                 <textarea value={dataset.outcomes?.primaryGoals ?? ""} onChange={(event) => updateOutcome("primaryGoals", event.target.value)} placeholder="Choose these before reviewing the next result" />
               </label>
             </div>
+          </details>
+
+          <details className="context-entry-panel blood-test-panel">
+            <summary>
+              <span>4</span>
+              <div>
+                <strong>Blood and biochemical examinations</strong>
+                <small>{enteredBloodTestCount(dataset.bloodTests)} of {BLOOD_TESTS.length} results entered</small>
+              </div>
+            </summary>
+            <div className="blood-test-meta">
+              <label>
+                Collection date and time
+                <input
+                  type="datetime-local"
+                  value={dataset.bloodTestCollectedAt ?? ""}
+                  onChange={(event) => onChange({ ...dataset, bloodTestCollectedAt: event.target.value })}
+                />
+              </label>
+              <label>
+                Report or panel name
+                <input
+                  value={dataset.bloodTestReport ?? ""}
+                  onChange={(event) => onChange({ ...dataset, bloodTestReport: event.target.value })}
+                  placeholder="e.g. BIO report"
+                />
+              </label>
+            </div>
+            <p className="blood-test-boundary">Record the result, unit and reference wording exactly as printed. These examinations are stored separately from metabolomic markers and are not used in Krebs-cycle pattern calculations.</p>
+            {BLOOD_TEST_CATEGORIES.map((bloodCategory) => {
+              const definitions = BLOOD_TESTS.filter((definition) => definition.category === bloodCategory);
+              const count = definitions.filter((definition) => dataset.bloodTests?.[definition.id]?.value?.trim()).length;
+              return (
+                <details className="blood-test-category" key={bloodCategory} open={bloodCategory === "Complete blood count"}>
+                  <summary>{bloodCategory} <small>{count} of {definitions.length}</small></summary>
+                  <div className="blood-test-table-wrap">
+                    <table className="blood-test-table">
+                      <thead>
+                        <tr><th>Examination</th><th>Result</th><th>Unit</th><th>Laboratory reference</th><th>Specimen</th><th>Method / note</th></tr>
+                      </thead>
+                      <tbody>
+                        {definitions.map((definition) => {
+                          const result = normalizeBloodTest(dataset.bloodTests?.[definition.id] ?? { ...EMPTY_BLOOD_TEST, specimen: definition.defaultSpecimen });
+                          return (
+                            <tr key={definition.id}>
+                              <th scope="row"><strong>{definition.shortName ?? definition.name}</strong>{definition.shortName && <small>{definition.name}</small>}</th>
+                              <td><input value={result.value} onChange={(event) => updateBloodTest(definition.id, "value", event.target.value)} aria-label={`${definition.name} blood result`} /></td>
+                              <td><input value={result.unit} onChange={(event) => updateBloodTest(definition.id, "unit", event.target.value)} aria-label={`${definition.name} blood unit`} /></td>
+                              <td><textarea value={result.referenceRange} onChange={(event) => updateBloodTest(definition.id, "referenceRange", event.target.value)} aria-label={`${definition.name} laboratory reference`} /></td>
+                              <td><input value={result.specimen || definition.defaultSpecimen} onChange={(event) => updateBloodTest(definition.id, "specimen", event.target.value)} aria-label={`${definition.name} specimen`} /></td>
+                              <td className="blood-test-detail-cell">
+                                <input value={result.method} onChange={(event) => updateBloodTest(definition.id, "method", event.target.value)} placeholder="Method" aria-label={`${definition.name} method`} />
+                                <textarea value={result.note} onChange={(event) => updateBloodTest(definition.id, "note", event.target.value)} placeholder="Laboratory note" aria-label={`${definition.name} note`} />
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              );
+            })}
           </details>
         </div>
 

@@ -19,13 +19,15 @@ const api = await vite.ssrLoadModule('/app/api/datasets/route.ts');
 const itemApi = await vite.ssrLoadModule('/app/api/datasets/[id]/route.ts');
 const draft = await vite.ssrLoadModule('/lib/draft-protection.ts');
 after(async () => { await vite.close(); db.close(); delete globalThis.__datasetSavingDB; });
-const exam = (name) => ({ name, sampleDate: '2026-01-01', labName: 'Lab', notes: '', measurements: { citrate: { value: '150', unit: 'mg/L', low: '0', high: '100' } } });
+const exam = (name) => ({ name, sampleDate: '2026-01-01', labName: 'Lab', notes: '', measurements: { citrate: { value: '150', unit: 'mg/L', low: '0', high: '100' } }, bloodTestCollectedAt: '2026-01-01T08:30', bloodTestReport: 'BIO', bloodTests: { wbc: { value: '4.2', unit: 'x10^3/µL', referenceRange: '4.0-10.5', specimen: 'Whole blood', method: '', note: '' } } });
 const request = (method, data, owner = 'patient@example.com') => new Request('https://test.invalid/api/datasets', { method, headers: { 'content-type': 'application/json', 'oai-authenticated-user-email': owner }, body: JSON.stringify(data) });
 
 test('names are unique per patient across new records, edits, Greek case and whitespace', async () => {
   const created = await api.POST(request('POST', exam('Πρώτες εξετάσεις')));
   assert.equal(created.status, 201);
   const original = (await created.json()).dataset;
+  assert.equal(original.bloodTests.wbc.value, '4.2');
+  assert.equal(JSON.parse(db.prepare('SELECT metadata_json FROM metabolite_datasets WHERE id = ?').get(original.id).metadata_json).bloodTestReport, 'BIO');
   assert.equal((await api.POST(request('POST', exam('  Πρώτες   εξετάσεις  ')))).status, 409);
   assert.equal((await api.POST(request('POST', exam('Πρώτες εξετάσεις'.toLocaleUpperCase('el-GR'))))).status, 409);
   assert.equal((await api.POST(request('POST', exam('Πρώτες εξετάσεις'), 'other@example.com'))).status, 201);

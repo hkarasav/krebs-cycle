@@ -69,8 +69,8 @@
 <li><a href="#safety-reminder">20. Safety reminder</a></li></ol>
     </aside>
     <article><h1>MitoTrace Longitudinal User Manual</h1>
-<p><strong>Manual version:</strong> 1.59</p>
-<p><strong>Last reviewed:</strong> 17 September 2026</p>
+<p><strong>Manual version:</strong> 1.60</p>
+<p><strong>Last reviewed:</strong> 22 September 2026</p>
 <h3 id="date-format">Date format</h3>
 <p>MitoTrace displays and accepts calendar dates consistently as <strong>day/month/year (<code>dd/mm/yyyy</code>)</strong> across examinations, treatment plans, supplement periods, label-review dates, regimen dates, reports and CSV exports. Existing saved dates are displayed in this format automatically; the underlying calendar day is not changed. Internally the app retains an unambiguous sortable representation so chronological ordering, interval checks, default supplement dates and treatment calculations continue to work. CSV import accepts <code>dd/mm/yyyy</code> and also retains compatibility with older <code>YYYY-MM-DD</code> exports. Month-first dates are not accepted because they are ambiguous.</p>
 <h3 id="plans-belong-to-examinations">Plans belong to examinations</h3>
@@ -93,6 +93,7 @@
 <li>sample collection conditions;</li>
 <li>diet, supplement, medication, and exercise changes;</li>
 <li>patient-reported outcomes;</li>
+<li>complete blood count, glucose, lipid, iron, mineral, thyroid and parathyroid examinations stored separately from metabolomic markers;</li>
 <li>longitudinal comparisons and metabolite trajectories;</li>
 <li>an evidence-guided food discussion planner for carefully bounded result–food links; and</li>
 <li>clinician-ready reports.</li>
@@ -220,6 +221,11 @@
 <p>Use the same scoring approach at each examination. Pain is displayed as reported; a lower value may be preferable.</p>
 <p>The six outcome scores must be numbers from 1 to 10; weight and waist must be positive numbers. These checks apply during CSV import and saving, including private storage. Existing invalid values are not rewritten: they are excluded from numerical charts and summaries, identified in the data-quality review, and labelled as invalid in encrypted reports. Correct them against the original examination before saving again.</p>
 <p>Adherence must be between 0 and 100 percent, and fasting duration must be zero or a positive number of hours. Blank values remain allowed. Decimal points and commas are accepted. Invalid values stop CSV import and saving; malformed non-text context fields are rejected with a validation message.</p>
+<h3 id="blood-and-biochemical-examinations">Blood and biochemical examinations</h3>
+<p>Expand <strong>4 Blood and biochemical examinations</strong> in the examination editor. This panel stores blood results with the visit that produced them and keeps them separate from metabolomic markers. It provides dedicated fields for the complete blood count and differential, HbA1c, total/HDL/LDL cholesterol, triglycerides, ApoB, uric acid, calcium, iron, ferritin, PTH, TSH, anti-thyroglobulin and anti-TPO.</p>
+<p>For every examination, record the result, unit, laboratory reference wording, specimen, method and any laboratory note exactly as printed. Reference wording is free text so one-sided limits such as <code>&lt;4.11</code> and category-based lipid thresholds can be preserved without inventing a low or high endpoint. The panel also records the collection date/time and source report name. Blood results do not enter Krebs-cycle flags, metabolite trajectories, marker-combination rules or food guidance.</p>
+<p>The first saved examination's previously transcribed <code>26661 BIO</code> panel is migrated into these structured fields when that examination is loaded. Correcting the existing examination persists that migration on the same record and retains the previous version in history. The same empty fields are available for every later saved examination. Do not copy values between visits: each visit must be transcribed from its own report.</p>
+<p>Single-examination and complete-timeline CSV exports include entered blood results. Re-importing a MitoTrace export restores recognised blood-examination rows alongside metabolite rows. Unknown blood-examination names are reported for review rather than silently merged.</p>
 <h2 id="entering-metabolite-results">6. Entering metabolite results</h2>
 <h3 id="measurement-fields">Measurement fields</h3>
 <p>For each metabolite, enter only information present on the report or explicitly supplied by the clinician:</p>

@@ -1,3 +1,5 @@
+import { type BloodTestResult } from "./blood-tests";
+
 export type MetaboliteCategory =
   | "Krebs cycle"
   | "Carbohydrate & ketones"
@@ -86,6 +88,9 @@ export type DatasetPayload = {
   sampleContext?: Partial<SampleContext>;
   intervention?: Partial<InterventionContext>;
   outcomes?: Partial<PatientOutcomes>;
+  bloodTestCollectedAt?: string;
+  bloodTestReport?: string;
+  bloodTests?: Record<string, BloodTestResult>;
   createdAt?: string;
   updatedAt?: string;
   revisionCount?: number;

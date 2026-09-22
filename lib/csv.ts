@@ -6,6 +6,7 @@ import {
   type DetectionState,
   type MetaboliteDefinition,
 } from "./metabolism";
+import { BLOOD_TESTS, normalizeBloodTest } from "./blood-tests";
 
 export type CsvImportResult = {
   dataset: DatasetPayload;
@@ -155,6 +156,12 @@ const METABOLITE_BY_CSV_NAME = new Map(
   METABOLITES.flatMap((definition) =>
     metaboliteKeys(definition).map((key) => [key, definition] as const),
   ),
+);
+
+const BLOOD_TEST_BY_CSV_NAME = new Map(
+  BLOOD_TESTS.flatMap((definition) => [definition.id, definition.name, definition.shortName]
+    .filter((value): value is string => Boolean(value))
+    .map((value) => [normalizedLabel(value), definition] as const)),
 );
 
 function headerColumn(headers: string[], names: string[]) {
@@ -366,6 +373,21 @@ export function importDatasetCsv(
   }
 
   const measurements: DatasetPayload["measurements"] = {};
+  const bloodTests: NonNullable<DatasetPayload["bloodTests"]> = {};
+  const bloodColumns = {
+    id: headerColumn(headers, ["blood test id"]),
+    name: headerColumn(headers, ["blood test", "blood examination"]),
+    value: headerColumn(headers, ["blood value"]),
+    unit: headerColumn(headers, ["blood unit"]),
+    referenceRange: headerColumn(headers, ["blood reference"]),
+    specimen: headerColumn(headers, ["blood specimen"]),
+    method: headerColumn(headers, ["blood method"]),
+    note: headerColumn(headers, ["blood note"]),
+    collectedAt: headerColumn(headers, ["blood collection date and time"]),
+    report: headerColumn(headers, ["blood report"]),
+  };
+  let bloodTestCollectedAt = "";
+  let bloodTestReport = "";
   let importedCount = 0;
   let skippedCount = 0;
   const skippedAnalytes: string[] = [];
@@ -374,7 +396,28 @@ export function importDatasetCsv(
 
   for (const row of dataRows) {
     const sourceName = cellAt(row, columns.metabolite);
-    if (!sourceName) continue;
+    if (!sourceName) {
+      const bloodSource = cellAt(row, bloodColumns.id) || cellAt(row, bloodColumns.name);
+      if (!bloodSource) continue;
+      const definition = BLOOD_TEST_BY_CSV_NAME.get(normalizedLabel(bloodSource));
+      if (!definition) {
+        skippedCount += 1;
+        skippedAnalytes.push(restoreSpreadsheetText(bloodSource));
+        continue;
+      }
+      bloodTests[definition.id] = normalizeBloodTest({
+        value: cellAt(row, bloodColumns.value),
+        unit: cellAt(row, bloodColumns.unit),
+        referenceRange: cellAt(row, bloodColumns.referenceRange),
+        specimen: cellAt(row, bloodColumns.specimen),
+        method: cellAt(row, bloodColumns.method),
+        note: cellAt(row, bloodColumns.note),
+      });
+      bloodTestCollectedAt ||= cellAt(row, bloodColumns.collectedAt);
+      bloodTestReport ||= cellAt(row, bloodColumns.report);
+      importedCount += 1;
+      continue;
+    }
     const normalizedName = normalizedLabel(sourceName);
     const definition =
       METABOLITE_BY_CSV_NAME.get(normalizedName) ??
@@ -500,6 +543,9 @@ export function importDatasetCsv(
         waistCm: metadata.get("waist cm") ?? "",
         primaryGoals: metadata.get("primary goals") ?? "",
       },
+      bloodTestCollectedAt,
+      bloodTestReport,
+      bloodTests,
       measurements,
     },
     importedCount,

@@ -1,8 +1,8 @@
 # MitoTrace Longitudinal User Manual
 
-**Manual version:** 1.59
+**Manual version:** 1.60
 
-**Last reviewed:** 17 September 2026
+**Last reviewed:** 22 September 2026
 
 ### Date format
 
@@ -41,6 +41,7 @@ MitoTrace is a private educational tool for recording metabolomics laboratory re
 - sample collection conditions;
 - diet, supplement, medication, and exercise changes;
 - patient-reported outcomes;
+- complete blood count, glucose, lipid, iron, mineral, thyroid and parathyroid examinations stored separately from metabolomic markers;
 - longitudinal comparisons and metabolite trajectories;
 - an evidence-guided food discussion planner for carefully bounded result–food links; and
 - clinician-ready reports.
@@ -213,6 +214,16 @@ Use the same scoring approach at each examination. Pain is displayed as reported
 The six outcome scores must be numbers from 1 to 10; weight and waist must be positive numbers. These checks apply during CSV import and saving, including private storage. Existing invalid values are not rewritten: they are excluded from numerical charts and summaries, identified in the data-quality review, and labelled as invalid in encrypted reports. Correct them against the original examination before saving again.
 
 Adherence must be between 0 and 100 percent, and fasting duration must be zero or a positive number of hours. Blank values remain allowed. Decimal points and commas are accepted. Invalid values stop CSV import and saving; malformed non-text context fields are rejected with a validation message.
+
+### Blood and biochemical examinations
+
+Expand **4 Blood and biochemical examinations** in the examination editor. This panel stores blood results with the visit that produced them and keeps them separate from metabolomic markers. It provides dedicated fields for the complete blood count and differential, HbA1c, total/HDL/LDL cholesterol, triglycerides, ApoB, uric acid, calcium, iron, ferritin, PTH, TSH, anti-thyroglobulin and anti-TPO.
+
+For every examination, record the result, unit, laboratory reference wording, specimen, method and any laboratory note exactly as printed. Reference wording is free text so one-sided limits such as `<4.11` and category-based lipid thresholds can be preserved without inventing a low or high endpoint. The panel also records the collection date/time and source report name. Blood results do not enter Krebs-cycle flags, metabolite trajectories, marker-combination rules or food guidance.
+
+The first saved examination's previously transcribed `26661 BIO` panel is migrated into these structured fields when that examination is loaded. Correcting the existing examination persists that migration on the same record and retains the previous version in history. The same empty fields are available for every later saved examination. Do not copy values between visits: each visit must be transcribed from its own report.
+
+Single-examination and complete-timeline CSV exports include entered blood results. Re-importing a MitoTrace export restores recognised blood-examination rows alongside metabolite rows. Unknown blood-examination names are reported for review rather than silently merged.
 
 ## 6. Entering metabolite results
 

@@ -12,7 +12,7 @@ function ownerForRequest(request: Request) {
 function snapshotToDataset(raw: string, revisionId: string, revisionDate: string): DatasetPayload | null {
   try {
     const row = JSON.parse(raw) as Record<string, string>;
-    const metadata = JSON.parse(row.metadata_json || "{}") as Pick<DatasetPayload, "sampleContext" | "intervention" | "outcomes">;
+    const metadata = JSON.parse(row.metadata_json || "{}") as Pick<DatasetPayload, "sampleContext" | "intervention" | "outcomes" | "bloodTestCollectedAt" | "bloodTestReport" | "bloodTests">;
     const measurements = normalizeMeasurementsForStorage(JSON.parse(row.measurements_json || "{}") as Record<string, Measurement>);
     return normalizeLongitudinalDataset({
       id: row.id,

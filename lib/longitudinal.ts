@@ -12,6 +12,7 @@ import {
 } from "./metabolism";
 import { outcomeValue, validSampleDate } from "./examination-validation";
 import { measurementContext } from './measurement-context';
+import { migrateLegacyBloodPanel, normalizeBloodTests } from "./blood-tests";
 
 export function sameExamination(a?: DatasetPayload, b?: DatasetPayload) {
   return Boolean(a && b && (a === b || (a.id && b.id && a.id === b.id)));
@@ -70,16 +71,20 @@ export const EMPTY_OUTCOMES: PatientOutcomes = {
 };
 
 export function normalizeLongitudinalDataset(dataset: DatasetPayload): DatasetPayload {
+  const migrated = migrateLegacyBloodPanel(dataset);
   return {
-    ...dataset,
-    sampleContext: { ...EMPTY_SAMPLE_CONTEXT, ...(dataset.sampleContext ?? {}) },
-    intervention: { ...EMPTY_INTERVENTION, ...(dataset.intervention ?? {}) },
+    ...migrated,
+    sampleContext: { ...EMPTY_SAMPLE_CONTEXT, ...(migrated.sampleContext ?? {}) },
+    intervention: { ...EMPTY_INTERVENTION, ...(migrated.intervention ?? {}) },
     outcomes: {
       ...EMPTY_OUTCOMES,
-      ...(dataset.outcomes ?? {}),
-      weightKg: normalizeDecimal(dataset.outcomes?.weightKg),
-      waistCm: normalizeDecimal(dataset.outcomes?.waistCm),
+      ...(migrated.outcomes ?? {}),
+      weightKg: normalizeDecimal(migrated.outcomes?.weightKg),
+      waistCm: normalizeDecimal(migrated.outcomes?.waistCm),
     },
+    bloodTestCollectedAt: migrated.bloodTestCollectedAt?.trim() ?? "",
+    bloodTestReport: migrated.bloodTestReport?.trim() ?? "",
+    bloodTests: normalizeBloodTests(migrated.bloodTests),
   };
 }
 

@@ -6,6 +6,7 @@ import {
   normalizeMeasurementsForStorage,
   type DatasetPayload,
 } from "../../../../lib/metabolism";
+import { normalizeBloodTests } from "../../../../lib/blood-tests";
 
 function ownerForRequest(request: Request) {
   const email = request.headers.get("oai-authenticated-user-email");
@@ -73,6 +74,9 @@ export async function PUT(
       sampleContext: payload.sampleContext ?? {},
       intervention: payload.intervention ?? {},
       outcomes: payload.outcomes ?? {},
+      bloodTestCollectedAt: payload.bloodTestCollectedAt?.trim().slice(0, 40) ?? "",
+      bloodTestReport: payload.bloodTestReport?.trim().slice(0, 200) ?? "",
+      bloodTests: normalizeBloodTests(payload.bloodTests),
     });
     if (metadataSerialized.length > 50_000) {
       return Response.json(

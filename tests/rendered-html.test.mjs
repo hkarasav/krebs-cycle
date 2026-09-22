@@ -393,7 +393,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /Importing a CSV/);
   assert.match(userManual, /Creating an encrypted clinician package/);
   assert.match(userManual, /Safety reminder/);
-  assert.match(userManual, /\*\*Manual version:\*\* 1\.59/);
+  assert.match(userManual, /\*\*Manual version:\*\* 1\.60/);
   assert.match(userManual, /same recorded unit in both selected examinations/);
   assert.match(userManual, /blank or whitespace-only recent-illness field counts as missing context/);
   assert.match(publishedManual, /blank or whitespace-only recent-illness field counts as missing context/);
@@ -425,7 +425,7 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(modal, /onCancel=/);
   assert.match(css, /select:focus-visible/);
   assert.match(css, /summary:focus-visible/);
-  assert.match(userManual, /\*\*Last reviewed:\*\* 17 September 2026/);
+  assert.match(userManual, /\*\*Last reviewed:\*\* 22 September 2026/);
   assert.match(userManual, /up to three attempts/);
   assert.match(userManual, /Review comparison details/);
   assert.match(userManual, /Review examination details/);
@@ -491,7 +491,12 @@ test("ships the MitoTrace explorer instead of the starter preview", async () => 
   assert.match(userManual, /How the complete timeline is used/);
   assert.match(userManual, /This ordering prioritises review, not medical severity/);
   assert.match(userManual, /The food guide says units differ/);
-  assert.match(userManual, /Manual version:\*\* 1\.59/);
+  assert.match(userManual, /Manual version:\*\* 1\.60/);
+  assert.match(component, /Blood and biochemical examinations/);
+  assert.match(component, /BLOOD_TEST_CATEGORIES\.map/);
+  assert.match(userManual, /Blood results do not enter Krebs-cycle flags/);
+  assert.match(userManual, /previously transcribed `26661 BIO` panel is migrated/);
+  assert.match(publishedManual, /Blood and biochemical examinations/);
   assert.match(userManual, /opposite limit alone cannot establish absence/);
   assert.match(userManual, /Individual EPA\/DHA food cards use the same/);
   assert.match(userManual, /Reviewing marker combinations/);

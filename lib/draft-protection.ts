@@ -1,5 +1,6 @@
 import { normalizeMeasurement, normalizeMeasurementsForStorage, type DatasetPayload } from './metabolism';
 import { normalizeLongitudinalDataset } from './longitudinal';
+import { normalizeBloodTests } from './blood-tests';
 
 export const DRAFT_KEY = 'mitotrace-examination-draft';
 export type ExaminationDraft = { dataset: DatasetPayload; savedAt: string | null };
@@ -20,7 +21,7 @@ export function examinationContent(dataset: DatasetPayload) {
   const d = normalizeLongitudinalDataset(dataset);
   const empty = stable(normalizeMeasurement());
   const measurements = Object.fromEntries(Object.entries(normalizeMeasurementsForStorage(d.measurements)).filter(([,m]) => stable(m) !== empty));
-  return stable({ name: d.name?.trim() ?? '', sampleDate: d.sampleDate ?? '', labName: d.labName?.trim() ?? '', notes: d.notes?.trim() ?? '', measurements, sampleContext: d.sampleContext, intervention: d.intervention, outcomes: d.outcomes });
+  return stable({ name: d.name?.trim() ?? '', sampleDate: d.sampleDate ?? '', labName: d.labName?.trim() ?? '', notes: d.notes?.trim() ?? '', measurements, sampleContext: d.sampleContext, intervention: d.intervention, outcomes: d.outcomes, bloodTestCollectedAt: d.bloodTestCollectedAt ?? '', bloodTestReport: d.bloodTestReport ?? '', bloodTests: normalizeBloodTests(d.bloodTests) });
 }
 export function draftHasChanges(draft: ExaminationDraft, saved: DatasetPayload[]) {
   const original = saved.find(d => d.id && d.id === draft.dataset.id);

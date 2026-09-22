@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 const vite = await createServer({ appType: "custom", configFile: false, logLevel: "silent", server: { middlewareMode: true } });
 const { normalizeMeasurement, measurementStatus, measuredNumericValue, measurementResultLabel, enteredMeasurementCount, DETECTION_LABELS } = await vite.ssrLoadModule("/lib/metabolism.ts");
-const { metaboliteChanges, comparisonQuality } = await vite.ssrLoadModule("/lib/longitudinal.ts");
+const { metaboliteChanges, comparisonQuality, normalizeLongitudinalDataset } = await vite.ssrLoadModule("/lib/longitudinal.ts");
 const { buildFoodDiscussionGuide, buildFoodDiscussionBrief } = await vite.ssrLoadModule("/lib/food-guidance.ts");
 const { CYCLE_NODES, CYCLE_STEPS, stepStatus } = await vite.ssrLoadModule("/lib/cycle.ts");
 const { default: Dashboard } = await vite.ssrLoadModule("/app/components/LongitudinalDashboard.tsx");
@@ -90,6 +90,33 @@ const { translateUiText } = await vite.ssrLoadModule("/app/components/LanguagePr
 const pairDataset = () => ({ name: "Test", sampleDate: "2026-09-11", labName: "Test", notes: "",
   sampleContext: { specimenType: "Plasma", laboratoryMethod: "Test method" },
   measurements: Object.fromEntries(["epa", "dha"].map(id => [id, { value: "1", unit: "%", low: "2", high: "4", doctorLow: "0", doctorHigh: "5" }])) });
+
+test("legacy BIO notes populate dedicated blood-examination fields without becoming metabolites", () => {
+  const dataset = normalizeLongitudinalDataset({
+    name: "First exams before Keto", sampleDate: "2025-11-21", labName: "Metabolomic Medicine",
+    notes: "Biochemical and haematology panel (sample collected 21/11/2025 16:52; source: BIO report):\nCBC data",
+    measurements: {},
+  });
+  assert.equal(Object.keys(dataset.bloodTests).length, 34);
+  assert.deepEqual(dataset.bloodTests.wbc, {
+    value: "3.46", unit: "x10^3/µL", referenceRange: "4.00-10.50",
+    specimen: "Whole blood", method: "", note: "Leukopenia; verified microscopically by a doctor.",
+  });
+  assert.equal(dataset.bloodTests["anti-thyroglobulin"].value, "<2.00");
+  assert.equal(dataset.bloodTestCollectedAt, "2025-11-21T16:52");
+  assert.equal(Object.keys(dataset.measurements).length, 0);
+});
+
+test("CSV import restores dedicated blood examinations separately from metabolites", () => {
+  const csv = "Metabolite;Value;Unit;Blood test ID;Blood test;Blood value;Blood unit;Blood reference;Blood specimen;Blood method;Blood note;Blood collection date and time;Blood report\n"
+    + "Citrate;10;mmol/L;;;;;;;;;;\n"
+    + ";;;wbc;White blood cells;3.46;x10^3/µL;4.00-10.50;Whole blood;;Leukopenia;2025-11-21T16:52;26661 BIO";
+  const imported = importDatasetCsv(csv, "blood.csv");
+  assert.equal(imported.importedCount, 2);
+  assert.equal(imported.dataset.measurements.citrate.value, "10");
+  assert.equal(imported.dataset.bloodTests.wbc.referenceRange, "4.00-10.50");
+  assert.equal(imported.dataset.bloodTestReport, "26661 BIO");
+});
 test("marker combinations use only same-examination lab flags, not doctor targets", () => {
   const d = pairDataset();
   const omega = buildMarkerCombinationGuide(d)[0];

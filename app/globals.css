@@ -4016,6 +4016,27 @@ summary:focus-visible,
 .context-fields label { padding-top: 12px; }
 .context-fields .wide-field { grid-column: 1 / -1; }
 .context-fields textarea { min-height: 68px; resize: vertical; }
+.blood-test-panel { grid-column: 1 / -1; }
+.blood-test-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; padding: 14px 16px 0; border-top: 1px solid var(--line); }
+.blood-test-meta label { display: grid; gap: 7px; font-weight: 800; }
+.blood-test-meta input,
+.blood-test-table input,
+.blood-test-table textarea { width: 100%; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); padding: 9px 10px; font: inherit; }
+.blood-test-boundary { margin: 14px 16px; padding: 11px 13px; border-left: 3px solid var(--amber); background: var(--amber-soft); color: var(--ink-soft); }
+.blood-test-category { margin: 0 16px 14px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.blood-test-category > summary { justify-content: space-between; padding: 12px 14px; background: var(--paper-soft); font-weight: 900; }
+.blood-test-category > summary small { margin-left: auto; }
+.blood-test-table-wrap { overflow-x: auto; }
+.blood-test-table { width: 100%; min-width: 1040px; border-collapse: collapse; }
+.blood-test-table th,
+.blood-test-table td { padding: 10px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.blood-test-table thead th { border-top: 0; color: var(--ink-soft); font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; }
+.blood-test-table tbody th { width: 180px; }
+.blood-test-table tbody th strong,
+.blood-test-table tbody th small { display: block; }
+.blood-test-table tbody th small { margin-top: 3px; color: var(--ink-soft); font-weight: 500; }
+.blood-test-table textarea { min-height: 48px; resize: vertical; }
+.blood-test-detail-cell { display: grid; gap: 7px; }
 .detection-state-field { display: grid; gap: 4px; margin-top: 7px; color: var(--ink-soft); font-size: 10px; font-weight: 800; }
 .detection-state-field select { min-height: 34px; padding: 5px 7px; font-size: 11px; }
 .detection-limit-input { min-height: 34px; margin-top: 5px; padding: 5px 7px; font-size: 11px; }
@@ -4084,6 +4105,9 @@ summary:focus-visible,
 :root[data-theme="dark"] .context-fields input,
 :root[data-theme="dark"] .context-fields select,
 :root[data-theme="dark"] .context-fields textarea,
+:root[data-theme="dark"] .blood-test-meta input,
+:root[data-theme="dark"] .blood-test-table input,
+:root[data-theme="dark"] .blood-test-table textarea,
 :root[data-theme="dark"] .detection-state-field select,
 :root[data-theme="dark"] .detection-limit-input,
 :root[data-theme="dark"] .trend-panel-controls select,
